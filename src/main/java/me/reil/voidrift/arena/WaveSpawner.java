@@ -302,13 +302,17 @@ public final class WaveSpawner {
             ActiveEvent event, ArenaDefinition arena, List<Entity> entities, int budget) {
         int used = 0;
         while (used < budget) {
+            List<ArenaDefinition.MobPool> candidates = new ArrayList<>();
+            for (ArenaDefinition.MobPool candidate : arena.getMobPools())
+                if (regularAllowance(event, candidate, entities) > 0) candidates.add(candidate);
             ArenaDefinition.MobPool pool =
-                    pickMob(arena.getMobPools(), event.getCurrentWave(), Boolean.FALSE);
+                    pickMob(candidates, event.getCurrentWave(), Boolean.FALSE);
             if (pool == null) return;
             List<ArenaDefinition.SpawnPoint> points = groupPoints(arena, pool);
             if (points.isEmpty()) return;
             int burst =
                     "ALL".equals(pool.getSpawnMode()) ? Math.min(points.size(), budget - used) : 1;
+            burst = Math.min(burst, regularAllowance(event, pool, entities));
             for (int i = 0; i < burst; i++) {
                 used++;
                 int at =
@@ -334,6 +338,30 @@ public final class WaveSpawner {
                 }
             }
         }
+    }
+
+    private int regularAllowance(
+            ActiveEvent event, ArenaDefinition.MobPool pool, List<Entity> entities) {
+        if (event.getDefinition().getMobMechanic() != EventType.DUNGEON_RUN
+                || !event.getDefinition().hasQuestChain()) return Integer.MAX_VALUE;
+        int remaining =
+                plugin.getObjectiveTracker()
+                        .remainingDungeonMobs(
+                                event,
+                                pool.getMobId(),
+                                "ELITEMOBS".equalsIgnoreCase(pool.getMobType()));
+        if (remaining == Integer.MAX_VALUE) return remaining;
+        for (Entity entity : entities) {
+            if (entity == null || entity.isDead() || !entity.isValid()) continue;
+            if (entity.hasMetadata("voidrift.mob.boss")
+                    && entity.getMetadata("voidrift.mob.boss").get(0).asBoolean()) continue;
+            if (entity.hasMetadata("voidrift.mob.id")
+                    && pool.getMobId()
+                            .equalsIgnoreCase(
+                                    entity.getMetadata("voidrift.mob.id").get(0).asString()))
+                remaining--;
+        }
+        return Math.max(0, remaining);
     }
 
     private List<ArenaDefinition.SpawnPoint> groupPoints(
@@ -616,7 +644,7 @@ public final class WaveSpawner {
                     plugin.getLogger()
                             .warning(
                                     "WaveSpawner: EliteMobs is unavailable, spawning fallback"
-                                        + " ZOMBIE for '"
+                                            + " ZOMBIE for '"
                                             + pool.getMobId()
                                             + "'.");
                     entity = location.getWorld().spawnEntity(location, EntityType.ZOMBIE);
@@ -629,7 +657,7 @@ public final class WaveSpawner {
                     plugin.getLogger()
                             .warning(
                                     "WaveSpawner: MythicMobs is unavailable, spawning fallback"
-                                        + " ZOMBIE for '"
+                                            + " ZOMBIE for '"
                                             + pool.getMobId()
                                             + "'.");
                     entity = location.getWorld().spawnEntity(location, EntityType.ZOMBIE);

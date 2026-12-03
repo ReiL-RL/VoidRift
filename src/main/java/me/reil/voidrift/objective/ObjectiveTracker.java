@@ -804,6 +804,30 @@ public final class ObjectiveTracker {
         return def.getObjectives();
     }
 
+    /** Remaining regular enemies needed by active dungeon goals, before subtracting living mobs. */
+    public int remainingDungeonMobs(ActiveEvent event, String mobId, boolean elite) {
+        long total = 0;
+        for (UUID participant : event.getParticipants()) {
+            List<Objective> goals = getTrackObjectives(event, participant);
+            int offset = getTrackObjectiveOffset(event, participant);
+            int needed = 0;
+            for (int i = 0; i < goals.size(); i++) {
+                if (!graphTracks(event, participant, i)) continue;
+                Objective goal = goals.get(i);
+                if (goal.getType() == ObjectiveType.SURVIVE_TIME) return Integer.MAX_VALUE;
+                if (goal.getType() != ObjectiveType.KILL_MOBS
+                        && goal.getType() != ObjectiveType.KILL_STREAK
+                        && !(elite && goal.getType() == ObjectiveType.KILL_ELITE)) continue;
+                if (!matchesTarget(goal, mobId, null)) continue;
+                int progress = graphValue(event, participant, offset + i, goal);
+                needed = Math.max(needed, Math.max(0, goal.getAmount() - progress));
+            }
+            total = Math.min(Integer.MAX_VALUE, total + needed);
+            if (event.getDefinition().isSharedQuest()) break;
+        }
+        return (int) total;
+    }
+
     private List<Objective> getTrackObjectives(ActiveEvent event, UUID playerId) {
         if (event == null || event.getDefinition() == null)
             return java.util.Collections.emptyList();

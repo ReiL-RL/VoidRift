@@ -98,6 +98,57 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void dungeonSpawnsOnlyRemainingKillQuotaAndStopsOutsideCombatStages() throws Exception {
+        EventDefinition def = definition();
+        def.setMechanics(EventMechanics.load(StrictYaml.parse("mob-spawning: DUNGEON_RUN\n")));
+        def.setSharedQuest(true);
+        def.setQuestChain(
+                Arrays.asList(
+                        new QuestStage(
+                                Collections.singletonList(
+                                        new Objective(ObjectiveType.KILL_MOBS, 2, "ZOMBIE")),
+                                "Guards"),
+                        new QuestStage(
+                                Collections.singletonList(goal(ObjectiveType.SURVIVE_TIME, 20)),
+                                "Defend"),
+                        new QuestStage(
+                                Collections.singletonList(
+                                        new Objective(ObjectiveType.KILL_BOSS, 1, "RAVAGER")),
+                                "Boss")));
+        start(def);
+        SpawnGroupsTest fixture = new SpawnGroupsTest();
+        fixture.setup();
+        when(fixture.plugin.getObjectiveTracker()).thenReturn(tracker);
+        ArenaDefinition arena = fixture.arena("ALL", false);
+        java.lang.reflect.Method spawn =
+                WaveSpawner.class.getDeclaredMethod(
+                        "spawnRegularBatch",
+                        ActiveEvent.class,
+                        ArenaDefinition.class,
+                        List.class,
+                        int.class);
+        spawn.setAccessible(true);
+        List<org.bukkit.entity.Entity> mobs = new ArrayList<>();
+        assertEquals(0, tracker.remainingDungeonMobs(event, "HUSK", false));
+        spawn.invoke(fixture.spawner, event, arena, mobs, 10);
+        assertEquals(2, mobs.size());
+        spawn.invoke(fixture.spawner, event, arena, mobs, 10);
+        assertEquals(2, mobs.size());
+        when(mobs.get(0).isDead()).thenReturn(true);
+        tracker.onMobKill("probe", first.getUniqueId(), "ZOMBIE", null, false);
+        assertEquals(1, tracker.remainingDungeonMobs(event, "ZOMBIE", false));
+        spawn.invoke(fixture.spawner, event, arena, mobs, 10);
+        assertEquals(2, mobs.size());
+        when(mobs.get(1).isDead()).thenReturn(true);
+        tracker.onMobKill("probe", second.getUniqueId(), "ZOMBIE", null, false);
+        assertEquals(Integer.MAX_VALUE, tracker.remainingDungeonMobs(event, "ZOMBIE", false));
+        event.advanceQuestStage(); // The timed defence has ended; only the boss remains.
+        assertEquals(0, tracker.remainingDungeonMobs(event, "ZOMBIE", false));
+        spawn.invoke(fixture.spawner, event, arena, mobs, 10);
+        assertEquals(2, mobs.size());
+    }
+
+    @Test
     public void graphBossGoalIsUnavailableUntilItsStageAndKillThenCompletesIt() throws Exception {
         EventDefinition def = definition();
         def.setSharedQuest(true);
