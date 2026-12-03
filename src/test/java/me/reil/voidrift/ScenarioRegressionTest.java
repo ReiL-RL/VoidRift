@@ -98,6 +98,79 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void graphBossGoalIsUnavailableUntilItsStageAndKillThenCompletesIt() throws Exception {
+        EventDefinition def = definition();
+        def.setSharedQuest(true);
+        def.setQuestChain(
+                Arrays.asList(
+                        new QuestStage(
+                                Collections.singletonList(
+                                        new Objective(ObjectiveType.COLLECT_ITEM, 1, "DIAMOND")),
+                                "Key"),
+                        new QuestStage(
+                                Collections.singletonList(
+                                        new Objective(ObjectiveType.KILL_BOSS, 1, "RAVAGER")),
+                                "Boss")));
+        List<Map<String, Object>> chain =
+                Arrays.asList(
+                        ScenarioGraphTest.map(
+                                "graph-id",
+                                "key",
+                                "objectives",
+                                Collections.singletonList(
+                                        ScenarioGraphTest.map("type", "COLLECT_ITEM"))),
+                        ScenarioGraphTest.map(
+                                "graph-id",
+                                "boss",
+                                "objectives",
+                                Collections.singletonList(
+                                        ScenarioGraphTest.map("type", "KILL_BOSS"))));
+        def.setGraph(
+                new me.reil.voidrift.graph.ScenarioGraph(
+                        ScenarioGraphTest.map(
+                                "nodes",
+                                Arrays.asList(
+                                        ScenarioGraphTest.node("start", "START"),
+                                        ScenarioGraphTest.map(
+                                                "id", "key", "type", "GOAL", "stage", "key"),
+                                        ScenarioGraphTest.map(
+                                                "id", "boss", "type", "GOAL", "stage", "boss"),
+                                        ScenarioGraphTest.node("win", "SUCCESS")),
+                                "edges",
+                                Arrays.asList(
+                                        ScenarioGraphTest.link("start", "key"),
+                                        ScenarioGraphTest.link("key", "boss"),
+                                        ScenarioGraphTest.link("boss", "win"))),
+                        chain));
+        ActiveEvent empty = new ActiveEvent(def);
+        assertTrue(tracker.getCurrentObjectives(empty).isEmpty());
+        SpawnGroupsTest fixture = new SpawnGroupsTest();
+        fixture.setup();
+        when(fixture.plugin.getObjectiveTracker()).thenReturn(tracker);
+        ArenaDefinition arena = fixture.arena("RANDOM", true);
+        java.lang.reflect.Method spawn =
+                WaveSpawner.class.getDeclaredMethod(
+                        "spawnConfiguredBosses",
+                        ActiveEvent.class,
+                        ArenaDefinition.class,
+                        List.class);
+        spawn.setAccessible(true);
+        List<org.bukkit.entity.Entity> mobs = new ArrayList<>();
+        assertEquals(0, spawn.invoke(fixture.spawner, empty, arena, mobs));
+        start(def);
+        assertEquals(
+                ObjectiveType.COLLECT_ITEM, tracker.getCurrentObjectives(event).get(0).getType());
+        assertEquals(0, spawn.invoke(fixture.spawner, event, arena, mobs));
+        tracker.onMobKill("probe", first.getUniqueId(), "RAVAGER", "RAVAGER", false);
+        assertFalse(done(first));
+        tracker.onItemCollect("probe", first.getUniqueId(), "DIAMOND");
+        assertEquals(ObjectiveType.KILL_BOSS, tracker.getCurrentObjectives(event).get(0).getType());
+        assertEquals(1, spawn.invoke(fixture.spawner, event, arena, mobs));
+        tracker.onMobKill("probe", first.getUniqueId(), "RAVAGER", "RAVAGER", false);
+        assertTrue(done(first));
+    }
+
+    @Test
     public void graphDoesNotCarryFractionalDamageIntoAnInactiveGoal() {
         EventDefinition def = definition();
         def.setSharedQuest(false);

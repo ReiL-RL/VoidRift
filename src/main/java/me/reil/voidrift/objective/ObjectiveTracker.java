@@ -769,8 +769,14 @@ public final class ObjectiveTracker {
      * track current stage.
      */
     public List<Objective> getCurrentObjectives(ActiveEvent event) {
-        if (event.getDefinition().getGraph() != null && event.getParticipants().isEmpty())
-            return graphObjectives(event);
+        if (event.getDefinition().getGraph() != null) {
+            // Future graph goals must not trigger spawning before a participant reaches them.
+            List<Objective> active = new ArrayList<>();
+            for (UUID participant : event.getParticipants())
+                for (Objective goal : getCurrentObjectives(event, participant))
+                    if (!active.contains(goal)) active.add(goal);
+            return active;
+        }
         UUID id =
                 event.getParticipants().isEmpty()
                         ? new UUID(0, 0)

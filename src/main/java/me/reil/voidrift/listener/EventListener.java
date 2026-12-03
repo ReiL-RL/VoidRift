@@ -164,7 +164,7 @@ public final class EventListener implements Listener {
             plugin.getLootChestManager()
                     .onBossKill(active, entity.getLocation(), killer, entity.getUniqueId());
             plugin.getWaveSpawner().onBossKilled(active);
-        } else if (entity.hasMetadata("voidrift.mob.boss")) {
+        } else if (Boolean.parseBoolean(metadata(entity, "voidrift.mob.boss"))) {
             plugin.getLogger()
                     .warning(
                             "LootChestManager: killed mob in event '"
