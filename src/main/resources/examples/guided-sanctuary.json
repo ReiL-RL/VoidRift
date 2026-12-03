@@ -1,0 +1,319 @@
+{
+  "format": "voidrift-drafts",
+  "version": 4,
+  "drafts": [
+    {
+      "id": "guided_sanctuary",
+      "event": {
+        "display-name": "Испытание хранителей",
+        "scope": "ARENA",
+        "type": "CUSTOM",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Победите 12 хранителей святилища.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "target": "HUSK",
+                "amount": 12
+              }
+            ],
+            "graph-id": "step_2_task_1"
+          },
+          {
+            "message": "Страж пробудился! Победите его.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "target": "RAVAGER",
+                "amount": 1
+              }
+            ],
+            "graph-id": "step_5_task_1"
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "DUNGEON_RUN"
+        },
+        "description": "Очистите святилище, дождитесь пробуждения босса и заберите реликвию.",
+        "enabled": false,
+        "graph": {
+          "enabled": true,
+          "nodes": [
+            {
+              "id": "start",
+              "type": "START",
+              "x": 40,
+              "y": 80
+            },
+            {
+              "id": "step_1",
+              "type": "SPAWN_MOBS",
+              "x": 620,
+              "y": 40,
+              "mob-group": "guards",
+              "count": 12,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_2",
+              "type": "GOAL",
+              "x": 40,
+              "y": 320,
+              "stage": "step_2_task_1"
+            },
+            {
+              "id": "step_3",
+              "type": "DELAY",
+              "x": 330,
+              "y": 320,
+              "seconds": 10
+            },
+            {
+              "id": "step_4",
+              "type": "SPAWN_MOBS",
+              "x": 620,
+              "y": 320,
+              "mob-group": "warden",
+              "count": 1,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_5",
+              "type": "GOAL",
+              "x": 40,
+              "y": 600,
+              "stage": "step_5_task_1"
+            },
+            {
+              "id": "step_6",
+              "type": "REWARD",
+              "x": 330,
+              "y": 600,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "PLAYER",
+                "types": {
+                  "common": 70,
+                  "rare": 22,
+                  "legendary": 7,
+                  "mythic": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": [],
+                "rolls": 1,
+                "roll-mode": "WEIGHTED"
+              }
+            },
+            {
+              "id": "success",
+              "type": "SUCCESS",
+              "x": 320,
+              "y": 80
+            }
+          ],
+          "edges": [
+            {
+              "from": "start",
+              "to": "step_1",
+              "port": "next"
+            },
+            {
+              "from": "step_1",
+              "to": "step_2",
+              "port": "next"
+            },
+            {
+              "from": "step_2",
+              "to": "step_3",
+              "port": "next"
+            },
+            {
+              "from": "step_3",
+              "to": "step_4",
+              "port": "next"
+            },
+            {
+              "from": "step_4",
+              "to": "step_5",
+              "port": "next"
+            },
+            {
+              "from": "step_5",
+              "to": "step_6",
+              "port": "next"
+            },
+            {
+              "from": "step_6",
+              "to": "success",
+              "port": "next"
+            }
+          ]
+        }
+      },
+      "mobs": [
+        {
+          "id": "HUSK",
+          "provider": "VANILLA",
+          "group-id": "guards",
+          "group-name": "Хранители святилища",
+          "name": "Хранитель",
+          "boss": false,
+          "weight": 1,
+          "wave": 0,
+          "extra-spawns": 2,
+          "spawn-mode": "ROUND_ROBIN"
+        },
+        {
+          "id": "RAVAGER",
+          "provider": "VANILLA",
+          "group-id": "warden",
+          "group-name": "Пробуждённый страж",
+          "name": "Страж святилища",
+          "boss": true,
+          "weight": 1,
+          "wave": 0,
+          "spawn-mode": "RANDOM"
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [
+          {
+            "material": "IRON_INGOT",
+            "amount": 3,
+            "weight": 1
+          }
+        ],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {
+        "common": {
+          "name": "Обычный",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_common",
+          "roll-mode": "WEIGHTED",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "IRON_INGOT",
+              "amount": 8,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "rare": {
+          "name": "Редкий",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_rare",
+          "roll-mode": "WEIGHTED",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "DIAMOND",
+              "amount": 2,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "legendary": {
+          "name": "Легендарный",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_legendary",
+          "roll-mode": "WEIGHTED",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "DIAMOND",
+              "amount": 5,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "mythic": {
+          "name": "Мифический",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_mythic",
+          "roll-mode": "WEIGHTED",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "NETHERITE_INGOT",
+              "amount": 1,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        }
+      }
+    }
+  ]
+}

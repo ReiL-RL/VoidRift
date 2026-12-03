@@ -101,6 +101,15 @@ public final class ScenarioSimulation implements GraphRun.Host {
     }
 
     public void action(ScenarioGraph.Node node) {
+        if (node.type.equals("SPAWN_MOBS")) {
+            record(
+                    "Пробное появление "
+                            + node.spawnGroup
+                            + " × "
+                            + node.spawnCount
+                            + ". Настоящие мобы не создаются.");
+            return;
+        }
         record(
                 "Пробная награда "
                         + node.id

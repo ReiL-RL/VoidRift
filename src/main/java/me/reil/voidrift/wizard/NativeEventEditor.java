@@ -511,8 +511,8 @@ public final class NativeEventEditor implements Listener {
         card(
                 v,
                 Material.ARMOR_STAND,
-                "Модели и декорации",
-                "Каталог VoidRift: части, анимации и размещение.",
+                "Старые модели — совместимость",
+                "Для новых сундуков выбери блок SopCustomBlocks в типе награды.",
                 () -> plugin.getModelEditor().home(p));
         card(
                 v,
@@ -3542,7 +3542,7 @@ public final class NativeEventEditor implements Listener {
                         "ALL",
                         "Во всех точках за цикл"),
                 "Обычные мобы: общий лимит и количество сохраняются. Боссы: по одному на точку, в"
-                    + " череде — последовательно.",
+                        + " череде — последовательно.",
                 again);
         card(
                 v,
@@ -4603,6 +4603,66 @@ public final class NativeEventEditor implements Listener {
                         "0 — до конца события. Иначе нужен выход timeout.",
                         again);
         }
+        if (type.equals("SPAWN_MOBS")) {
+            Map<String, String> groups = new LinkedHashMap<>();
+            for (Map<String, Object> mob : l(c.plan.data, "mobs"))
+                groups.put(
+                        me.reil.voidrift.draft.SpawnGroups.key(mob),
+                        me.reil.voidrift.draft.SpawnGroups.label(mob));
+            choice(
+                    v,
+                    p,
+                    c,
+                    "Кого создать",
+                    node,
+                    "mob-group",
+                    groups,
+                    "Группа и её собственные точки.",
+                    again);
+            number(
+                    v,
+                    p,
+                    c,
+                    "Количество мобов",
+                    node,
+                    "count",
+                    1,
+                    512,
+                    false,
+                    "Учитывается лимит живых мобов арены; оставшиеся ждут места.",
+                    again);
+            choice(
+                    v,
+                    p,
+                    c,
+                    "Появление",
+                    node,
+                    "spawn-mode",
+                    options(
+                            "ONCE",
+                            "Один раз без пополнения",
+                            "REFILL",
+                            "Поддерживать натиск до конца задания"),
+                    "В этом месте последовательности.",
+                    again);
+            if ("REFILL".equals(node.get("spawn-mode"))) {
+                Map<String, String> goals = new LinkedHashMap<>();
+                for (Map<String, Object> goal : l(m(c.plan.event(), "graph"), "nodes"))
+                    if ("GOAL".equals(goal.get("type")))
+                        goals.put(
+                                String.valueOf(goal.get("id")), String.valueOf(goal.get("stage")));
+                choice(
+                        v,
+                        p,
+                        c,
+                        "До завершения задания",
+                        node,
+                        "until-node",
+                        goals,
+                        "Выбери задание сразу после появления мобов.",
+                        again);
+            }
+        }
         if (type.equals("REWARD"))
             card(
                     v,
@@ -5243,9 +5303,36 @@ public final class NativeEventEditor implements Listener {
                         "FANTASY",
                         "Встроенный фэнтези-сундук",
                         "MODEL",
-                        "Модель из каталога VoidRift"),
+                        "Модель из каталога VoidRift",
+                        "SOP_CUSTOM_BLOCKS",
+                        "Блок SopCustomBlocks"),
                 "Модель меняет внешний вид, содержимое задаётся ниже.",
                 again);
+        if ("SOP_CUSTOM_BLOCKS".equals(profile.get("visual"))) {
+            Map<String, String> blocks = new LinkedHashMap<>();
+            if (plugin.getSopCustomBlocksHook() != null)
+                for (String block : plugin.getSopCustomBlocksHook().ids()) blocks.put(block, block);
+            if (!blocks.isEmpty())
+                choice(
+                        v,
+                        p,
+                        c,
+                        "Блок SopCustomBlocks",
+                        profile,
+                        "model",
+                        blocks,
+                        "Каждый тип сундука может использовать свой блок.",
+                        again);
+            text(
+                    v,
+                    p,
+                    c,
+                    "ID блока SopCustomBlocks",
+                    profile,
+                    "model",
+                    "ID блока из SopCustomBlocks. Свой для каждого типа сундука.",
+                    again);
+        }
         if ("MODEL".equals(profile.get("visual"))) {
             card(
                     v,
@@ -5750,7 +5837,7 @@ public final class NativeEventEditor implements Listener {
                             + " своего варианта.");
         YamlConfiguration bundle = new YamlConfiguration();
         bundle.set("format", "voidrift-drafts");
-        bundle.set("version", 3);
+        bundle.set("version", 4);
         bundle.set("drafts", Collections.singletonList(c.plan.portable()));
         repository.importBundle(bundle, exists);
         c.base = repository.revision(spec.id);

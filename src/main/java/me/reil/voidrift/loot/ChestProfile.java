@@ -23,12 +23,14 @@ public final class ChestProfile {
         document = source;
         name = text(source, "name", id);
         if (name.isEmpty() || name.length() > 100) fail("Название типа сундука: 1..100 символов");
-        visual = text(source, "visual", "VANILLA").replace("SOP_CUSTOM_BLOCKS", "MODEL");
-        if (!Arrays.asList("VANILLA", "FANTASY", "MODEL").contains(visual))
-            fail("Внешний вид: VANILLA / FANTASY / MODEL");
+        visual = text(source, "visual", "VANILLA");
+        if (!Arrays.asList("VANILLA", "FANTASY", "MODEL", "SOP_CUSTOM_BLOCKS").contains(visual))
+            fail("Внешний вид: VANILLA / FANTASY / MODEL / SOP_CUSTOM_BLOCKS");
         model = text(source, "model", "");
-        if (visual.equals("MODEL") && !model.matches("[a-z0-9][a-z0-9_-]{0,63}"))
-            fail("Укажи ID модели из каталога VoidRift");
+        if (visual.equals("MODEL") && !model.matches("[a-z0-9][a-z0-9_-]{0,63}")
+                || visual.equals("SOP_CUSTOM_BLOCKS")
+                        && !model.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,95}"))
+            fail("Укажи ID модели или блока SopCustomBlocks");
         rollMode = text(source, "roll-mode", "WEIGHTED");
         if (!Arrays.asList("WEIGHTED", "CHANCE").contains(rollMode))
             fail("Добыча: WEIGHTED или CHANCE");

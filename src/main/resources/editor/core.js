@@ -109,7 +109,6 @@
     if(bossRange)delete draft.boss.rolls;if(chestRange)delete draft.chests.rolls;
     for(const rows of [draft.loot,draft.boss.table])for(const row of rows||[]){row.amount??=1;row.weight??=1;}
     draft["chest-types"] ||= {};
-    for(const profile of Object.values(draft["chest-types"]))if(profile.visual==="SOP_CUSTOM_BLOCKS")profile.visual="MODEL";
     draft.event["random-pool"] ||= { weight: 1, "cooldown-seconds": 3600, "min-online": 1 };
     draft.event.mechanics ||= { "mob-spawning": draft.event.type === "CUSTOM" && draft.mobs.length ? "DUNGEON_RUN" : "INHERIT" };
     return draft;
@@ -275,7 +274,7 @@
       if(!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(id)||!object(p)){errors.push("Проверь ID и настройки типа сундука.");continue;}
       if(!String(p.name??id).length||String(p.name??id).length>100)errors.push(id+": название 1–100 символов.");
       if(!["VANILLA","FANTASY","MODEL","SOP_CUSTOM_BLOCKS"].includes(p.visual??"VANILLA"))errors.push(id+": выбери внешний вид.");
-      if(["MODEL","SOP_CUSTOM_BLOCKS"].includes(p.visual)&&!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(p.model||""))errors.push(id+": укажи ID модели VoidRift.");
+      if(p.visual==="MODEL"&&!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(p.model||"")||p.visual==="SOP_CUSTOM_BLOCKS"&&!/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(p.model||""))errors.push(id+": укажи ID модели или блока SopCustomBlocks.");
       if(!["WEIGHTED","CHANCE"].includes(p["roll-mode"]??"WEIGHTED")||!integer(p.rolls??2,1,54))errors.push(id+": проверь способ выбора и число наград.");
       table(p.table||[],id);const r=p.rewards||{};
       if(!number(r.money??0,0,1e9)||!Array.isArray(r.commands||[])||(r.commands||[]).length>32||(r.commands||[]).some(s=>typeof s!=="string"||!s.trim()||s.length>1024||s.includes("\n")))errors.push(id+": проверь деньги и команды.");
@@ -301,7 +300,7 @@
   function mobKey(m){return m["group-id"]||pointKey(m.id);}
   function mobLabel(m){return m["group-name"]||m.name||MOB_NAMES[m.id]||m.id;}
   function newGroupId(d){let n=1;while(d.mobs.some(m=>mobKey(m)==="group_"+n))n++;return "group_"+n;}
-  function bundleVersion(drafts){if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
+  function bundleVersion(drafts){if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
   function bundle(drafts) {
     if (!Array.isArray(drafts) || !drafts.length || drafts.length > 64) throw new Error("В одном файле может быть 1–64 черновика.");
     const ids = new Set();
@@ -310,7 +309,7 @@
   }
   function parse(text) {
     const value = JSON.parse(text);
-    if (!value || !["voidrift-drafts","voidrift-editor"].includes(value.format) || ![1,2,3].includes(value.version) || !Array.isArray(value.drafts) || value.drafts.length>256) throw new Error("Открой файл черновиков VoidRift версии 1, 2 или 3.");
+    if (!value || !["voidrift-drafts","voidrift-editor"].includes(value.format) || ![1,2,3,4].includes(value.version) || !Array.isArray(value.drafts) || value.drafts.length>256) throw new Error("Открой файл черновиков VoidRift версии 1–4.");
     for(const d of value.drafts) {
       if (d?.event && !d.event["quest-chain"] && Array.isArray(d.event.objectives)) { d.event["quest-chain"] = [{ message: "Задача события", "complete-on": d.event["complete-on"] || "ALL", objectives: d.event.objectives }]; delete d.event.objectives; }
       if (d?.boss && (typeof d.boss !== "object" || Array.isArray(d.boss) || d.boss.table != null && (!Array.isArray(d.boss.table) || !d.boss.table.every(item => item && typeof item.material === "string")) || d.boss.rewards != null && (typeof d.boss.rewards !== "object" || d.boss.rewards.commands != null && (!Array.isArray(d.boss.rewards.commands) || !d.boss.rewards.commands.every(c => typeof c === "string"))))) throw new Error("Повреждены настройки награды за босса.");
@@ -326,7 +325,7 @@
     return value.drafts;
   }
   function archive(drafts){return{format:"voidrift-editor",version:1,drafts:clone(drafts)};}
-  const GRAPH_TYPES={START:"Старт",GOAL:"Задание",DELAY:"Подождать",CONDITION:"Проверить условие",WAIT_CONDITION:"Дождаться условия",REWARD:"Выдать награду",SET_VARIABLE:"Изменить переменную",PARALLEL:"Запустить параллельно",MERGE:"Объединить ветки",MESSAGE:"Сообщение",SUCCESS:"Успех",FAILURE:"Провал"};
+  const GRAPH_TYPES={START:"Старт",GOAL:"Задание",DELAY:"Подождать",CONDITION:"Проверить условие",WAIT_CONDITION:"Дождаться условия",REWARD:"Выдать награду",SPAWN_MOBS:"Появление мобов",SET_VARIABLE:"Изменить переменную",PARALLEL:"Запустить параллельно",MERGE:"Объединить ветки",MESSAGE:"Сообщение",SUCCESS:"Успех",FAILURE:"Провал"};
   function graphJoin(n){return n.type==="MERGE"?(n.join??"ALL"):(n["input-mode"]??"ANY");}
   function graphPorts(n){return ["SUCCESS","FAILURE"].includes(n.type)?[]:n.type==="CONDITION"?["yes","no"]:["GOAL","WAIT_CONDITION"].includes(n.type)&&n["timeout-seconds"]>0?["next","timeout"]:["next"];}
   function graphEnabled(d){return !!d.event.graph&&d.event.graph.enabled!==false;}
@@ -351,6 +350,7 @@
       for(const [key,fallback,min,max] of [["seconds",5,1,86400],["timeout-seconds",0,0,86400]]){const value=n[key]??fallback;if(!Number.isInteger(value)||value<min||value>max)errors.push("Граф: "+n.id+" · "+key+" от "+min+" до "+max);}
       if(n.type==="CONDITION"&&(!["SCORE","PARTICIPANTS","CHANCE"].includes(n.condition??"SCORE")||!Number.isFinite(n.value??1)||(n.value??1)<0||(n.value??1)>(n.condition==="CHANCE"?100:1e9)))errors.push("Граф: проверь условие "+n.id);
       if(n.conditions)errors.push(...validateConditions(n.conditions).map(e=>n.id+": "+e));
+      if(n.type==="SPAWN_MOBS"){if(!hasArena(d)||!d.mobs.some(m=>mobKey(m)===n["mob-group"]))errors.push(n.id+": выбери существующую группу мобов на арене.");if(!Number.isInteger(n.count)||n.count<1||n.count>512)errors.push(n.id+": количество мобов 1–512.");if(!["ONCE","REFILL"].includes(n["spawn-mode"]||"ONCE"))errors.push(n.id+": выбери режим появления.");if(n["spawn-mode"]==="REFILL"&&!(g.nodes||[]).some(g=>g.id===n["until-node"]&&g.type==="GOAL"))errors.push(n.id+": выбери задание для окончания натиска.");}
       if(n.type==="REWARD")errors.push(...validateStepReward(n.reward,d).map(e=>n.id+": "+e));
       if(n.type==="SET_VARIABLE") {
         errors.push(...validateConditions({fact:"variable",key:n["variable-key"],value:1}).map(e=>n.id+": "+e));
@@ -369,6 +369,7 @@
     for(const n of nodes.values())for(const port of graphPorts(n)){const count=outgoing.get(n.id).filter(e=>e.port===port).length;if(!count)errors.push("Граф: свяжи выход «"+port+"» узла "+n.id+"; добавь хотя бы один переход.");}
     const visited=new Set(),visiting=new Set();const walk=id=>{if(visiting.has(id)){errors.push("Граф: циклы запрещены.");return;}if(visited.has(id))return;visiting.add(id);for(const e of outgoing.get(id)||[])walk(e.to);visiting.delete(id);visited.add(id);};if(starts.length===1)walk(starts[0].id);if(visited.size!==nodes.size)errors.push("Граф: есть узлы без пути от старта.");
     const descendants=(id,port)=>{const seen=new Set(),queue=(outgoing.get(id)||[]).filter(e=>e.port===port).map(e=>e.to);while(queue.length){const next=queue.shift();if(seen.has(next))continue;seen.add(next);for(const edge of outgoing.get(next)||[])queue.push(edge.to);}return seen;};
+    for(const n of nodes.values())if(n.type==="SPAWN_MOBS"&&n["spawn-mode"]==="REFILL"&&!descendants(n.id,"next").has(n["until-node"]))errors.push(n.id+": натиск должен завершаться последующим заданием.");
     for(const fork of nodes.values())if(graphPorts(fork).length===2){const [a,b]=graphPorts(fork),left=descendants(fork.id,a),right=descendants(fork.id,b);for(const merge of nodes.values())if(graphJoin(merge)==="ALL"){let yes=false,no=false;for(const edge of incoming.get(merge.id)){if(edge.from===fork.id){yes ||= (edge.port??"next")===a;no ||= (edge.port??"next")===b;}else{yes ||= left.has(edge.from)&&!right.has(edge.from);no ||= right.has(edge.from)&&!left.has(edge.from);}}if(yes&&no)errors.push("Граф: узел "+merge.id+" ждёт взаимоисключающие выходы "+fork.id+". Выбери «После любого входа».");}}
     return [...new Set(errors)];
   }
@@ -415,7 +416,7 @@
   }
   function orderedScenario(d) {
     if(!graphEnabled(d))return null;const graph=d.event.graph,order=[],seen=new Set();let cursor=graph.nodes.find(n=>n.type==="START");
-    while(cursor&&!seen.has(cursor.id)) {seen.add(cursor.id);order.push(cursor);if(!["START","GOAL","DELAY","MESSAGE","REWARD","WAIT_CONDITION","SET_VARIABLE","SUCCESS"].includes(cursor.type))return null;const edges=graph.edges.filter(e=>e.from===cursor.id);if(cursor.type==="SUCCESS"){if(edges.length)return null;break;}if(edges.length!==1||(edges[0].port??"next")!=="next"||graphPorts(cursor).length!==1)return null;cursor=graph.nodes.find(n=>n.id===edges[0].to);}
+    while(cursor&&!seen.has(cursor.id)) {seen.add(cursor.id);order.push(cursor);if(!["START","GOAL","DELAY","MESSAGE","REWARD","WAIT_CONDITION","SET_VARIABLE","SPAWN_MOBS","SUCCESS"].includes(cursor.type))return null;const edges=graph.edges.filter(e=>e.from===cursor.id);if(cursor.type==="SUCCESS"){if(edges.length)return null;break;}if(edges.length!==1||(edges[0].port??"next")!=="next"||graphPorts(cursor).length!==1)return null;cursor=graph.nodes.find(n=>n.id===edges[0].to);}
     return order.length===graph.nodes.length&&order.at(-1)?.type==="SUCCESS"?order:null;
   }
   function relinkScenario(d,order){d.event.graph.nodes=order;d.event.graph.edges=order.slice(0,-1).map((n,i)=>({from:n.id,to:order[i+1].id,port:"next"}));}
@@ -425,13 +426,15 @@
     const graph=ensureScenario(d);if(graph.nodes.length>=128)throw new Error("Максимум 128 шагов.");let index=1;while(graph.nodes.some(n=>n.id==="step_"+index))index++;const id="step_"+index,n={id,type,x:40+(graph.nodes.length%3)*290,y:40+Math.floor(graph.nodes.length/3)*280};
     if(type==="GOAL") {if(d.event["quest-chain"].length>=32)throw Error("Максимум 32 задания.");const task=stage("Выполни задание","TRAVEL_DISTANCE",10);let suffix=1;while(d.event["quest-chain"].some(s=>s["graph-id"]===id+"_task_"+suffix))suffix++;task["graph-id"]=id+"_task_"+suffix;d.event["quest-chain"].push(task);n.stage=task["graph-id"];}
     if(type==="DELAY")n.seconds=5;
+    if(type==="SPAWN_MOBS"){n["mob-group"]=d.mobs.length?mobKey(d.mobs[0]):"";n.count=1;n["spawn-mode"]="ONCE";}
     if(type==="SET_VARIABLE"){n["variable-key"]="quest.value";n["variable-operation"]="SET";n["variable-value"]=0;}
     if(["CONDITION","WAIT_CONDITION"].includes(type))n.conditions=legacyCondition({});
     if(type==="MERGE")n.join="ALL";
     if(type==="REWARD")n.reward={delivery:"INVENTORY",recipients:"CURRENT",access:"PERSONAL","location-mode":"PLAYER",rolls:1,"roll-mode":"WEIGHTED",table:[{material:"IRON_INGOT",amount:1,weight:1,chance:100}],money:0,commands:[],types:{}};
     return n;
   }
-  function appendScenarioStep(d,type) {ensureScenario(d);const order=orderedScenario(d);if(!order)throw new Error("Развилки сохраняются. Добавь шаг в режиме схемы.");if(!["GOAL","DELAY","MESSAGE","REWARD","WAIT_CONDITION","SET_VARIABLE"].includes(type))throw Error("Для развилок используй схему связей.");const node=newScenarioNode(d,type);order.splice(-1,0,node);relinkScenario(d,order);return node;}
+  function insertScenarioAction(d,anchor,type,after=false){ensureScenario(d);const order=orderedScenario(d);if(!order)throw Error("Для развилок используй схему связей.");const at=order.findIndex(n=>n.id===anchor);if(at<1||order[at].type==="SUCCESS")throw Error("Выбери этап.");const n=newScenarioNode(d,type);if(type==="SPAWN_MOBS"&&!after&&order[at].type==="GOAL"){const goal=d.event["quest-chain"].find(s=>s["graph-id"]===order[at].stage)?.objectives?.find(g=>["KILL_MOBS","KILL_ELITE","KILL_BOSS","SURVIVE_TIME"].includes(g.type));if(goal){const boss=goal.type==="KILL_BOSS",pool=d.mobs.find(m=>!!m.boss===boss&&(!goal.target||m.id.toLowerCase()===goal.target.toLowerCase()));if(pool)n["mob-group"]=mobKey(pool);n.count=goal.type==="SURVIVE_TIME"?6:goal.amount;if(goal.type==="SURVIVE_TIME"){n["spawn-mode"]="REFILL";n["until-node"]=order[at].id;}}}order.splice(at+(after?1:0),0,n);relinkScenario(d,order);return n;}
+  function appendScenarioStep(d,type) {ensureScenario(d);const order=orderedScenario(d);if(!order)throw new Error("Развилки сохраняются. Добавь шаг в режиме схемы.");if(!["GOAL","DELAY","MESSAGE","REWARD","WAIT_CONDITION","SET_VARIABLE","SPAWN_MOBS"].includes(type))throw Error("Для развилок используй схему связей.");const node=newScenarioNode(d,type);order.splice(-1,0,node);relinkScenario(d,order);return node;}
   function moveScenarioStep(d,id,delta) {const order=orderedScenario(d);if(!order)throw new Error("В сложной схеме порядок задают связи.");const at=order.findIndex(n=>n.id===id),to=at+delta;if(at<1||to<1||to>=order.length-1)return;[order[at],order[to]]=[order[to],order[at]];relinkScenario(d,order);}
   function removeScenarioStep(d,id) {const graph=d.event.graph,node=graph.nodes.find(n=>n.id===id);if(!node||["START","SUCCESS"].includes(node.type))throw new Error("Старт и итог нельзя удалить из простого сценария.");const order=orderedScenario(d);if(order)relinkScenario(d,order.filter(n=>n.id!==id));else{graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.edges=graph.edges.filter(e=>e.from!==id&&e.to!==id);}if(node.type==="GOAL")d.event["quest-chain"]=d.event["quest-chain"].filter(s=>s["graph-id"]!==node.stage);}
   function copyGraphNode(d,id){const n=d.event.graph.nodes.find(n=>n.id===id);if(!n||["START","SUCCESS"].includes(n.type))throw Error("Выбери задание или действие для копирования.");return {node:clone(n),stage:n.type==="GOAL"?clone(d.event["quest-chain"].find(s=>s["graph-id"]===n.stage)):null};}
@@ -485,7 +488,7 @@
     for(const p of [options["entry-portal"],options["exit-portal"],...(Array.isArray(options.portals)?options.portals:[])].filter(Boolean))for(const [key,label,type,fallback,min,max] of PORTAL_FIELDS)if(p[key]!==undefined&&(type==="number"?(!Number.isFinite(p[key])||p[key]<min||p[key]>max||key==="preview-seconds"&&!Number.isInteger(p[key])):typeof p[key]!=="string"||p[key].length>1024))errors.push("Проверь: "+label);return errors;
   }
 
-  const api = { SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
+  const api = { insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RiftEditor = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

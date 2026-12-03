@@ -1,0 +1,68 @@
+# Add these definitions to SopCustomBlocks/blocks.yml; keep your other blocks.
+voidrift_common:
+  material: PAPER
+  custom-item-key: 'sopcustomblocks:chests/fantasy/common'
+  replacement-block: BARRIER
+  name: 'Обычный сундук'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_rare:
+  material: PAPER
+  custom-item-key: 'sopcustomblocks:chests/fantasy/rare'
+  replacement-block: BARRIER
+  name: 'Редкий сундук'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_legendary:
+  material: PAPER
+  custom-item-key: 'sopcustomblocks:chests/fantasy/legendary'
+  replacement-block: BARRIER
+  name: 'Легендарный сундук'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_mythic:
+  material: PAPER
+  custom-item-key: 'sopcustomblocks:chests/fantasy/mythic'
+  replacement-block: BARRIER
+  name: 'Мифический сундук'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5

@@ -179,6 +179,8 @@ public final class VoidRiftPlugin extends JavaPlugin {
         this.citizensHook = new CitizensHook(this);
         this.sopItemsHook = new SopItemsHook(this);
         this.sopCustomBlocksHook = new me.reil.voidrift.integration.SopCustomBlocksHook(this);
+        this.lootChestManager.protectCustomBlockChests();
+        this.lootChestManager.recoverCustomBlockChests();
         try {
             this.modelManager = new me.reil.voidrift.models.ModelManager(this);
         } catch (java.io.IOException ex) {

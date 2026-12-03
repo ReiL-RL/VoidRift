@@ -18,6 +18,7 @@ public final class ScenarioGraph {
                             "MERGE",
                             "MESSAGE",
                             "REWARD",
+                            "SPAWN_MOBS",
                             "SET_VARIABLE",
                             "SUCCESS",
                             "FAILURE"));
@@ -28,6 +29,8 @@ public final class ScenarioGraph {
         public final double value;
         public final ConditionRule rules;
         public final StepReward reward;
+        public final String spawnGroup, spawnMode, spawnUntil;
+        public final int spawnCount;
         public final String variableKey, variableOperation;
         public final Object variableValue;
 
@@ -53,6 +56,14 @@ public final class ScenarioGraph {
                             ? ConditionRule.read(raw.get("conditions"))
                             : ConditionRule.legacy(condition, value);
             reward = type.equals("REWARD") ? new StepReward(raw.get("reward")) : null;
+            spawnGroup = text(raw, "mob-group", "");
+            spawnCount = type.equals("SPAWN_MOBS") ? integer(raw, "count", 1, 1, 512) : 1;
+            spawnMode = text(raw, "spawn-mode", "ONCE");
+            spawnUntil = text(raw, "until-node", "");
+            if (type.equals("SPAWN_MOBS") && !Arrays.asList("ONCE", "REFILL").contains(spawnMode))
+                fail("Появление: ONCE / REFILL");
+            if (type.equals("SPAWN_MOBS") && !spawnGroup.matches("[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"))
+                fail("Появление мобов: выбери группу");
             variableKey = text(raw, "variable-key", "");
             variableOperation = text(raw, "variable-operation", "SET");
             variableValue = raw.containsKey("variable-value") ? raw.get("variable-value") : 0;
@@ -171,6 +182,12 @@ public final class ScenarioGraph {
         if (usedStages.size() != chain.size())
             fail("Граф: подключи каждый этап узлом «Выполнить этап» или удали лишний этап.");
         start = entry;
+        for (Node node : parsed.values())
+            if (node.type.equals("SPAWN_MOBS")
+                    && node.spawnMode.equals("REFILL")
+                    && (!parsed.containsKey(node.spawnUntil)
+                            || !parsed.get(node.spawnUntil).type.equals("GOAL")))
+                fail("Пополнение мобов: выбери задание, до завершения которого идёт натиск");
         nodes = Collections.unmodifiableMap(parsed);
         List<Edge> links = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -205,6 +222,13 @@ public final class ScenarioGraph {
         Set<String> visiting = new HashSet<>(), visited = new LinkedHashSet<>();
         visit(start, visiting, visited);
         if (visited.size() != nodes.size()) fail("Граф: есть узлы без пути от старта");
+        for (Node node : nodes.values())
+            if (node.type.equals("SPAWN_MOBS")
+                    && node.spawnMode.equals("REFILL")
+                    && !descendants(node.id, "next").contains(node.spawnUntil))
+                fail(
+                        "Натиск должен завершаться последующим заданием, доступным из действия"
+                                + " появления");
         for (Node fork : nodes.values())
             if (fork.ports().size() == 2) {
                 List<String> ports = new ArrayList<>(fork.ports());

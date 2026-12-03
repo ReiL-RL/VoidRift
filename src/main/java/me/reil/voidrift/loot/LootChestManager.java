@@ -48,6 +48,8 @@ import java.util.UUID;
 public final class LootChestManager implements org.bukkit.event.Listener {
 
     private final VoidRiftPlugin plugin;
+    private final Set<Location> customBlockVisuals = new HashSet<>();
+    private final Map<Location, Material> reusedCustomBlocks = new LinkedHashMap<>();
     private final BossDamage bossDamage = new BossDamage();
 
     public BossDamage getBossDamage() {
@@ -175,6 +177,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             return true;
         } catch (RuntimeException error) {
             activeChests.remove(chest);
+            removeCustomVisual(selected);
             modelVisuals.remove(selected);
             fantasy.remove(selected);
             if (block.getType() == Material.CHEST) block.setType(original);
@@ -257,7 +260,10 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                                             + point.getName());
                     continue;
                 }
-                if (block.getType() != Material.CHEST && !"POINTS".equals(mode)) {
+                if (block.getType() != Material.CHEST
+                        && !"POINTS".equals(mode)
+                        && (plugin.getSopCustomBlocksHook() == null
+                                || !plugin.getSopCustomBlocksHook().isCustomBlock(loc))) {
                     plugin.getLogger()
                             .warning(
                                     "LootChestManager: skipped STATIC loot point at "
@@ -398,12 +404,27 @@ public final class LootChestManager implements org.bukkit.event.Listener {
         if (loc == null || loc.getWorld() == null) return;
         Block block = loc.getBlock();
         Material originalType = block.getType();
+        ChestProfile selectedProfile = selectProfile(event, "random", pointId);
+        me.reil.voidrift.integration.SopCustomBlocksHook customHook =
+                plugin.getSopCustomBlocksHook();
+        boolean existingCustom = customHook != null && customHook.isCustomBlock(loc);
+        if (existingCustom
+                && (pluginPlaced
+                        || selectedProfile == null
+                        || !selectedProfile.visual.equals("SOP_CUSTOM_BLOCKS")
+                        || !selectedProfile.model.equals(customHook.getBlockId(loc)))) {
+            plugin.getLogger()
+                    .warning(
+                            "Статическая точка содержит другой кастомный блок; пропущена: "
+                                    + pointId);
+            return;
+        }
 
         if (pluginPlaced) {
             if (!canPlaceChest(block)) return;
             plugin.getArenaRollbackManager().recordState(block.getState());
             block.setType(Material.CHEST);
-        } else if (block.getType() != Material.CHEST) {
+        } else if (block.getType() != Material.CHEST && !existingCustom) {
             return;
         }
         if ("PERSONAL".equalsIgnoreCase(arenaString(event, "random.access", "SHARED"))
@@ -422,7 +443,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                         particle,
                         pluginPlaced);
         chest.context = event;
-        chest.profile = selectProfile(event, "random", pointId);
+        chest.profile = selectedProfile;
         if (!fillChest(chest, event)) {
             restoreBlock(chest);
             plugin.getLogger()
@@ -460,7 +481,13 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             ActiveEvent event = plugin.getEventManager().getActiveEvent(chest.eventId);
             if (chest.eligible != null && !chest.eligible.contains(player.getUniqueId()))
                 return true;
-            if (!chest.personal) return false;
+            if (!chest.personal) {
+                if (chest.sharedInventory != null) {
+                    player.openInventory(chest.sharedInventory);
+                    return true;
+                }
+                return false;
+            }
             if (chest.eligible == null
                     && (event == null || !event.isParticipant(player.getUniqueId()))) return true;
             Inventory inventory = chest.personalInventories.get(player.getUniqueId());
@@ -496,7 +523,8 @@ public final class LootChestManager implements org.bukkit.event.Listener {
 
     public Location inventoryLocation(Inventory inventory) {
         for (ActiveLootChest chest : activeChests)
-            if (chest.personalInventories.containsValue(inventory)) return chest.location;
+            if (chest.sharedInventory == inventory
+                    || chest.personalInventories.containsValue(inventory)) return chest.location;
         return inventory.getLocation();
     }
 
@@ -504,6 +532,12 @@ public final class LootChestManager implements org.bukkit.event.Listener {
     public void protectOpen(org.bukkit.event.inventory.InventoryOpenEvent event) {
         Inventory inventory = event.getInventory();
         for (ActiveLootChest chest : activeChests) {
+            if (chest.sharedInventory == inventory) {
+                if (chest.eligible != null
+                        && !chest.eligible.contains(event.getPlayer().getUniqueId()))
+                    event.setCancelled(true);
+                return;
+            }
             if (chest.personalInventories.containsValue(inventory)) {
                 if (chest.personalInventories.get(event.getPlayer().getUniqueId()) != inventory)
                     event.setCancelled(true);
@@ -543,8 +577,11 @@ public final class LootChestManager implements org.bukkit.event.Listener {
 
     private boolean protectedAt(Location at) {
         for (ActiveLootChest chest : activeChests)
-            if ((chest.personal || chest.eligible != null) && isSameBlock(chest.location, at))
-                return true;
+            if ((chest.personal
+                            || chest.eligible != null
+                            || chest.profile != null
+                                    && chest.profile.visual.equals("SOP_CUSTOM_BLOCKS"))
+                    && isSameBlock(chest.location, at)) return true;
         return false;
     }
 
@@ -575,7 +612,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
         Inventory top = event.getView().getTopInventory();
         boolean personal = false;
         for (ActiveLootChest chest : activeChests)
-            if (chest.personalInventories.containsValue(top)) {
+            if (chest.sharedInventory == top || chest.personalInventories.containsValue(top)) {
                 personal = true;
                 break;
             }
@@ -592,7 +629,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
     public void preventPersonalDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
         Inventory top = event.getView().getTopInventory();
         for (ActiveLootChest chest : activeChests)
-            if (chest.personalInventories.containsValue(top))
+            if (chest.sharedInventory == top || chest.personalInventories.containsValue(top))
                 for (int slot : event.getRawSlots())
                     if (slot < top.getSize()) {
                         event.setCancelled(true);
@@ -905,6 +942,8 @@ public final class LootChestManager implements org.bukkit.event.Listener {
     }
 
     private void restoreBlock(ActiveLootChest chest) {
+        boolean ownedCustom = customBlockVisuals.contains(chest.getLocation());
+        removeCustomVisual(chest.getLocation());
         modelVisuals.remove(chest.getLocation());
         fantasy.remove(chest.getLocation());
         for (Inventory inventory : chest.personalInventories.values()) {
@@ -913,6 +952,11 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             inventory.clear();
         }
         chest.personalInventories.clear();
+        if (chest.sharedInventory != null) {
+            for (org.bukkit.entity.HumanEntity viewer :
+                    new ArrayList<>(chest.sharedInventory.getViewers())) viewer.closeInventory();
+            chest.sharedInventory.clear();
+        }
         Location loc = chest.getLocation();
         if (loc.getWorld() != null) {
             Block block = loc.getBlock();
@@ -922,11 +966,16 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                     block.setType(chest.getOriginalType());
                 }
             }
+            if (ownedCustom && !customBlockVisuals.contains(loc))
+                block.setType(chest.getOriginalType());
+            Material reused = reusedCustomBlocks.remove(loc);
+            if (reused != null) block.setType(reused);
         }
     }
 
     private void fillPhysicalChest(ActiveLootChest chest, List<ItemStack> items) {
         if (chest == null || items == null) return;
+        if (chest.profile != null && chest.profile.visual.equals("SOP_CUSTOM_BLOCKS")) return;
         Location loc = chest.getLocation();
         if (loc == null || loc.getWorld() == null) return;
         if (writeItemsToPhysicalChest(chest, items)) return;
@@ -1233,6 +1282,33 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                 || points != null && !points.getKeys(false).isEmpty();
     }
 
+    public List<String> validateScenarioModels(me.reil.voidrift.event.EventDefinition definition) {
+        List<String> issues = new ArrayList<>();
+        if (definition.getGraph() == null) return issues;
+        Set<String> used = new HashSet<>();
+        for (me.reil.voidrift.graph.ScenarioGraph.Node node : definition.getGraph().nodes.values())
+            if (node.reward != null && node.reward.delivery.equals("CHEST"))
+                used.addAll(node.reward.types.keySet());
+        for (String id : used) {
+            ChestProfile profile = definition.getChestCatalog().get(id);
+            if (profile.visual.equals("SOP_CUSTOM_BLOCKS")
+                    && (plugin.getSopCustomBlocksHook() == null
+                            || !plugin.getSopCustomBlocksHook().isAvailable()
+                            || plugin.getSopCustomBlocksHook().getItem(profile.model) == null))
+                issues.add(
+                        "Тип сундука " + id + ": недоступен блок SopCustomBlocks " + profile.model);
+            if (profile.visual.equals("MODEL")
+                    && (plugin.getModelManager() == null
+                            || !plugin.getModelManager().ids().contains(profile.model)))
+                issues.add(
+                        "Тип сундука "
+                                + id
+                                + ": недоступна старая модель VoidRift "
+                                + profile.model);
+        }
+        return issues;
+    }
+
     public List<String> validateSettings(ArenaDefinition arena) {
         List<String> issues = new ArrayList<>();
         File file = new File(plugin.getDataFolder(), "arenas.yml");
@@ -1263,6 +1339,15 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             }
             for (String id : used) {
                 ChestProfile type = catalog.get(id);
+                if (type.visual.equals("SOP_CUSTOM_BLOCKS")
+                        && (plugin.getSopCustomBlocksHook() == null
+                                || !plugin.getSopCustomBlocksHook().isAvailable()
+                                || plugin.getSopCustomBlocksHook().getItem(type.model) == null))
+                    issues.add(
+                            "Тип сундука "
+                                    + id
+                                    + ": блок SopCustomBlocks недоступен: "
+                                    + type.model);
                 if (type.visual.equals("MODEL")
                         && (plugin.getModelManager() == null
                                 || !plugin.getModelManager().ids().contains(type.model)))
@@ -1319,9 +1404,175 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             if (chest.type == ChestType.BOSS) fantasy.add(chest.location);
             return;
         }
-        if (chest.profile.visual.equals("FANTASY")) fantasy.add(chest.location);
+        if (chest.profile.visual.equals("SOP_CUSTOM_BLOCKS")) {
+            me.reil.voidrift.integration.SopCustomBlocksHook hook = plugin.getSopCustomBlocksHook();
+            if (hook == null || !hook.isAvailable())
+                throw new IllegalStateException("SopCustomBlocks недоступен");
+            if (hook.isCustomBlock(chest.location)) {
+                if (!chest.profile.model.equals(hook.getBlockId(chest.location)))
+                    throw new IllegalStateException("В точке стоит другой блок SopCustomBlocks");
+                reusedCustomBlocks.put(chest.location.clone(), chest.getOriginalType());
+            } else {
+                recordCustomChest(chest);
+                customBlockVisuals.add(chest.location.clone());
+                if (!hook.placeBlock(chest.profile.model, chest.location)) {
+                    customBlockVisuals.remove(chest.location);
+                    forgetCustomChest(chest.location);
+                    throw new IllegalStateException(
+                            "Не удалось установить блок SopCustomBlocks: " + chest.profile.model);
+                }
+            }
+            clearPhysicalChest(chest.location.getBlock());
+            if (!chest.personal) {
+                chest.sharedInventory = Bukkit.createInventory(null, 54, "VoidRift - shared loot");
+                for (ItemStack item : chest.lootItems)
+                    for (ItemStack leftover : chest.sharedInventory.addItem(item).values()) {
+                        if (chest.context != null)
+                            plugin.getLootOrigins().mark(leftover, chest.context);
+                        protectDrop(
+                                chest.location
+                                        .getWorld()
+                                        .dropItemNaturally(
+                                                chest.location.clone().add(.5, 1, .5), leftover),
+                                chest.eligible);
+                    }
+            }
+        } else if (chest.profile.visual.equals("FANTASY")) fantasy.add(chest.location);
         else if (chest.profile.visual.equals("MODEL"))
             modelVisuals.add(chest.location, chest.profile.model);
+    }
+
+    public void protectCustomBlockChests() {
+        plugin.getSopCustomBlocksHook()
+                .protectBlocks(
+                        at -> {
+                            for (ActiveLootChest chest : activeChests)
+                                if (chest.profile != null
+                                        && chest.profile.visual.equals("SOP_CUSTOM_BLOCKS")
+                                        && isSameBlock(chest.location, at)) return true;
+                            return false;
+                        });
+    }
+
+    private File customLedgerFile() {
+        return new File(plugin.getDataFolder(), "active-custom-chests.yml");
+    }
+
+    private String customLedgerKey(Location at) {
+        return "entries."
+                + UUID.nameUUIDFromBytes(
+                        (at.getWorld().getName()
+                                        + ":"
+                                        + at.getBlockX()
+                                        + ":"
+                                        + at.getBlockY()
+                                        + ":"
+                                        + at.getBlockZ())
+                                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private YamlConfiguration customLedger() {
+        try {
+            return customLedgerFile().exists()
+                    ? me.reil.voidrift.config.StrictYaml.load(customLedgerFile())
+                    : new YamlConfiguration();
+        } catch (RuntimeException error) {
+            throw new IllegalStateException("Не удалось прочитать реестр событийных блоков", error);
+        }
+    }
+
+    private void saveCustomLedger(YamlConfiguration data) {
+        try {
+            me.reil.voidrift.config.YamlFiles.save(customLedgerFile(), data);
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException("Не удалось сохранить реестр событийных блоков", error);
+        }
+    }
+
+    private void recordCustomChest(ActiveLootChest chest) {
+        YamlConfiguration data = customLedger();
+        String key = customLedgerKey(chest.location);
+        data.set(key + ".world", chest.location.getWorld().getName());
+        data.set(key + ".x", chest.location.getBlockX());
+        data.set(key + ".y", chest.location.getBlockY());
+        data.set(key + ".z", chest.location.getBlockZ());
+        data.set(key + ".block", chest.profile.model);
+        data.set(key + ".original", chest.getOriginalType().name());
+        saveCustomLedger(data);
+    }
+
+    private void forgetCustomChest(Location at) {
+        YamlConfiguration data = customLedger();
+        data.set(customLedgerKey(at), null);
+        saveCustomLedger(data);
+    }
+
+    /**
+     * The external plugin persists its blocks; stale event-owned blocks must not survive a crash.
+     */
+    public void recoverCustomBlockChests() {
+        if (!customLedgerFile().exists()) return;
+        me.reil.voidrift.integration.SopCustomBlocksHook hook = plugin.getSopCustomBlocksHook();
+        if (hook == null || !hook.isAvailable()) {
+            plugin.getLogger()
+                    .warning("Остались событийные блоки; для уборки нужен SopCustomBlocks.");
+            return;
+        }
+        YamlConfiguration data = customLedger();
+        ConfigurationSection entries = data.getConfigurationSection("entries");
+        if (entries == null) return;
+        for (String id : new HashSet<>(entries.getKeys(false))) {
+            ConfigurationSection row = entries.getConfigurationSection(id);
+            org.bukkit.World world = Bukkit.getWorld(row.getString("world", ""));
+            if (world == null) continue;
+            Location at = new Location(world, row.getInt("x"), row.getInt("y"), row.getInt("z"));
+            if (customBlockVisuals.contains(at)) continue;
+            String current = hook.getBlockId(at);
+            if (current != null && !current.equals(row.getString("block"))) continue;
+            if (current != null && !hook.removeBlock(at)) continue;
+            Material original = Material.matchMaterial(row.getString("original", "AIR"));
+            if (original == null) continue;
+            if (current != null || at.getBlock().getType() == Material.CHEST)
+                at.getBlock().setType(original);
+            data.set("entries." + id, null);
+        }
+        saveCustomLedger(data);
+    }
+
+    @org.bukkit.event.EventHandler
+    public void recoverCustomChestsOnWorldLoad(org.bukkit.event.world.WorldLoadEvent event) {
+        // Startup records are separate from live ownership; never remove current-run chests.
+        recoverCustomBlockChests();
+    }
+
+    private void removeCustomVisual(Location location) {
+        if (!customBlockVisuals.contains(location)) return;
+        org.bukkit.block.BlockState state = location.getBlock().getState();
+        if (plugin.getSopCustomBlocksHook().removeBlock(location)) {
+            customBlockVisuals.remove(location);
+            state.update(true, false);
+            forgetCustomChest(location);
+        }
+    }
+
+    @org.bukkit.event.EventHandler(
+            priority = org.bukkit.event.EventPriority.HIGHEST,
+            ignoreCancelled = false)
+    public void onCustomChestClick(org.bukkit.event.player.PlayerInteractEntityEvent action) {
+        for (ActiveLootChest chest : activeChests) {
+            if (chest.profile == null || !chest.profile.visual.equals("SOP_CUSTOM_BLOCKS"))
+                continue;
+            me.reil.voidrift.integration.SopCustomBlocksHook hook = plugin.getSopCustomBlocksHook();
+            if (hook == null || !hook.isVisualEntity(chest.location, action.getRightClicked()))
+                continue;
+            action.setCancelled(true);
+            if (!handleChestOpen(action.getPlayer(), chest.location)
+                    && chest.location.getBlock().getState() instanceof Chest)
+                action.getPlayer()
+                        .openInventory(
+                                ((Chest) chest.location.getBlock().getState()).getBlockInventory());
+            return;
+        }
     }
 
     private Location configuredPoint(ActiveEvent event, String path, ArenaDefinition arena) {
@@ -1645,6 +1896,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
         private final String particleName;
         private final boolean pluginPlaced;
         private List<ItemStack> lootItems;
+        private Inventory sharedInventory;
         private boolean personal;
         private Set<UUID> eligible;
         private final Map<UUID, Inventory> personalInventories = new LinkedHashMap<>();

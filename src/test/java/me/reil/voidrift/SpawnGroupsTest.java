@@ -16,6 +16,107 @@ import java.util.logging.Logger;
 
 public class SpawnGroupsTest {
     @Test
+    public void explicitWaveClearsOnlyAfterTheFiniteRequestAndLivingMobsAreGone() throws Exception {
+        ArenaDefinition arena = arena("ROUND_ROBIN", false);
+        ArenaManager manager = mock(ArenaManager.class);
+        when(manager.getArena(any())).thenReturn(arena);
+        spawner = new WaveSpawner(plugin, manager);
+        when(event.getDefinition().getMobMechanic()).thenReturn(EventType.WAVE_SURVIVAL);
+        java.util.concurrent.atomic.AtomicInteger wave =
+                new java.util.concurrent.atomic.AtomicInteger();
+        when(event.getCurrentWave()).thenAnswer(call -> wave.get());
+        doAnswer(
+                        call -> {
+                            wave.incrementAndGet();
+                            return null;
+                        })
+                .when(event)
+                .nextWave();
+        spawner.queueGroup(event, "gate", 2, "", false, UUID.randomUUID());
+        processOrders(arena);
+        assertEquals(1, wave.get());
+        assertEquals(2, created.size());
+        processOrders(arena);
+        verify(plugin.getObjectiveTracker(), never()).onWaveReached(anyString(), anyInt());
+        for (Entity entity : created) when(entity.isDead()).thenReturn(true);
+        processOrders(arena);
+        assertEquals(2, wave.get());
+        processOrders(arena);
+        verify(plugin.getObjectiveTracker(), times(1)).onWaveReached("run", 1);
+    }
+
+    @Test
+    public void explicitBossRushStillWaitsForThePreviousBoss() throws Exception {
+        ArenaDefinition arena = arena("ALL", true);
+        ArenaManager manager = mock(ArenaManager.class);
+        when(manager.getArena(any())).thenReturn(arena);
+        spawner = new WaveSpawner(plugin, manager);
+        when(event.getDefinition().getMobMechanic()).thenReturn(EventType.BOSS_RUSH);
+        spawner.queueGroup(event, "gate", 3, "", false, UUID.randomUUID());
+        processOrders(arena);
+        assertEquals(1, created.size());
+        processOrders(arena);
+        assertEquals(1, created.size());
+        when(created.get(0).isDead()).thenReturn(true);
+        processOrders(arena);
+        assertEquals(2, created.size());
+    }
+
+    @Test
+    public void explicitFiniteOrdersRespectCapacityAndNeverRefillAfterKills() throws Exception {
+        ArenaDefinition arena = arena("ALL", false);
+        ArenaManager manager = mock(ArenaManager.class);
+        when(manager.getArena(any())).thenReturn(arena);
+        spawner = new WaveSpawner(plugin, manager);
+        spawner.queueGroup(event, "gate", 12, "", false, UUID.randomUUID());
+        processOrders(arena);
+        assertEquals(10, created.size());
+        processOrders(arena);
+        assertEquals(10, created.size());
+        for (Entity entity : new ArrayList<>(created)) when(entity.isDead()).thenReturn(true);
+        processOrders(arena);
+        assertEquals(12, created.size());
+        for (Entity entity : created) when(entity.isDead()).thenReturn(true);
+        processOrders(arena);
+        assertEquals(12, created.size());
+    }
+
+    @Test
+    public void refillStopsAfterItsGoalAndCleanupCancelsPendingOrders() throws Exception {
+        ArenaDefinition arena = arena("RANDOM", false);
+        ArenaManager manager = mock(ArenaManager.class);
+        when(manager.getArena(any())).thenReturn(arena);
+        spawner = new WaveSpawner(plugin, manager);
+        UUID actor = UUID.randomUUID();
+        when(event.isParticipant(actor)).thenReturn(true);
+        when(plugin.getObjectiveTracker().isScenarioNodeActive(event, actor, "guard"))
+                .thenReturn(true);
+        spawner.queueGroup(event, "gate", 2, "guard", true, actor);
+        processOrders(arena);
+        assertEquals(2, created.size());
+        when(created.get(0).isDead()).thenReturn(true);
+        processOrders(arena);
+        assertEquals(3, created.size());
+        when(plugin.getObjectiveTracker().isScenarioNodeActive(event, actor, "guard"))
+                .thenReturn(false);
+        for (Entity entity : created) when(entity.isDead()).thenReturn(true);
+        processOrders(arena);
+        assertEquals(3, created.size());
+        spawner.queueGroup(event, "gate", 12, "", false, actor);
+        spawner.cleanup(event);
+        processOrders(arena);
+        assertEquals(3, created.size());
+    }
+
+    private void processOrders(ArenaDefinition arena) throws Exception {
+        java.lang.reflect.Method method =
+                WaveSpawner.class.getDeclaredMethod(
+                        "processOrders", ActiveEvent.class, ArenaDefinition.class);
+        method.setAccessible(true);
+        method.invoke(spawner, event, arena);
+    }
+
+    @Test
     public void bossRoundRobinMovesToNextPositionOnNextRun() throws Exception {
         ArenaDefinition arena = arena("ROUND_ROBIN", true);
         List<Entity> mobs = new ArrayList<>();
@@ -38,6 +139,7 @@ public class SpawnGroupsTest {
     WaveSpawner spawner;
     ActiveEvent event;
     List<Integer> positions;
+    List<Entity> created;
 
     @Before
     public void setup() {
@@ -52,12 +154,14 @@ public class SpawnGroupsTest {
         when(world.getChunkAt(any(Location.class))).thenReturn(chunk);
         when(world.getChunkAt(anyInt(), anyInt())).thenReturn(chunk);
         positions = new ArrayList<>();
+        created = new ArrayList<>();
         when(world.spawnEntity(any(Location.class), any(EntityType.class)))
                 .thenAnswer(
                         call -> {
                             positions.add(((Location) call.getArgument(0)).getBlockX());
                             Entity entity = mock(Entity.class);
                             when(entity.getWorld()).thenReturn(world);
+                            when(entity.getLocation()).thenReturn(call.getArgument(0));
                             when(entity.isValid()).thenReturn(true);
                             Map<String, MetadataValue> meta = new HashMap<>();
                             doAnswer(
@@ -74,6 +178,7 @@ public class SpawnGroupsTest {
                                             x ->
                                                     Collections.singletonList(
                                                             meta.get(x.getArgument(0))));
+                            created.add(entity);
                             return entity;
                         });
         spawner = new WaveSpawner(plugin, mock(ArenaManager.class));

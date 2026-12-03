@@ -13,6 +13,42 @@ import java.util.*;
 
 public class ChestCatalogTest {
     @Test
+    public void guidedExampleIsAcceptedByTheServerAndKeepsFourIndependentBlockTypes() {
+        org.bukkit.configuration.file.YamlConfiguration file =
+                StrictYaml.load(
+                        new java.io.File("src/main/resources/examples/guided-sanctuary.json"));
+        DraftSpec draft = new DraftSpec(file.getMapList("drafts").get(0));
+        assertEquals(4, file.getInt("version"));
+        assertEquals(4, draft.chestTypes.size());
+        new me.reil.voidrift.graph.ScenarioGraph(
+                draft.event.get("graph"), (List<?>) draft.event.get("quest-chain"));
+        Map<String, Object> block = (Map<String, Object>) draft.chestTypes.get("mythic");
+        assertEquals("voidrift_mythic", block.get("model"));
+    }
+
+    @Test
+    public void eachRarityPreservesItsOwnCustomBlockAndLootProfile() {
+        Map<String, Object> types = new LinkedHashMap<>();
+        for (String id : Arrays.asList("common", "rare", "legendary", "mythic")) {
+            Map<String, Object> settings = profile("CHANCE");
+            settings.put("visual", "SOP_CUSTOM_BLOCKS");
+            settings.put("model", id + "_chest");
+            types.put(id, settings);
+        }
+        ChestCatalog catalog = new ChestCatalog(types);
+        for (String id : types.keySet()) {
+            assertEquals("SOP_CUSTOM_BLOCKS", catalog.get(id).visual);
+            assertEquals(id + "_chest", catalog.get(id).model);
+            assertEquals(1, catalog.get(id).roll(new Random(1)).size());
+        }
+        assertEquals(types, catalog.toMap());
+        Map<String, Object> upper = profile("CHANCE");
+        upper.put("visual", "SOP_CUSTOM_BLOCKS");
+        upper.put("model", "My_Rare_Chest");
+        assertEquals("My_Rare_Chest", ChestProfile.read("custom", upper).model);
+    }
+
+    @Test
     public void runtimeChanceFractionsAndImplicitDefaultsMigrateWithoutChangingRewards() {
         Map<String, Object> settings = new LinkedHashMap<>();
         List<Map<String, Object>> rows = new ArrayList<>();

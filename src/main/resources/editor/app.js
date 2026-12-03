@@ -60,13 +60,18 @@
   }
   function section(title, content) { return node("section", { class: "section" }, [node("h3", { text: title }), ...content]); }
   function applySteps(container) {
-    const labels = ["Основное", "Сценарий", "Арена", "Мобы и боссы", "Награды", "Запуск", "Проверка"];
+    const labels = ["Идея события", "Этапы события", "Место проведения", "Мобы и боссы", "Награды и сундуки", "Условия запуска", "Проверка и сохранение"];
+    const order=[0,2,1,3,4,5,6], position=order.indexOf(activeStep);
+    const descriptions=["Дай событию имя, выбери правила участия и общий замысел.","Построй последовательность: что появляется, что нужно сделать и что произойдёт дальше.","Выбери обычный мир или отдельную локацию. Координаты отметишь позже в Minecraft.","Создай группы существ и их точки. Когда они появляются — укажи в этапах события.","Настрой способы выдачи, типы сундуков, блоки SopCustomBlocks и содержимое каждого типа.","Реши, кто и когда запускает событие: вручную, по расписанию или случайно.","Проверь результат и скачай файл. Мастер в Minecraft поможет расставить оставшиеся точки."];
     const sections = [...container.children].filter(el => !el.classList.contains("editor-head") && el.id !== "validation");
     const nav = node("nav", { class: "step-nav", "aria-label": "Шаги настройки" });
     const mapping = {"Сценарий события":1,"Основное":0,"Оформление и объявления":0,"Очки и дополнительные действия":1,"Награды за участие и рейтинг":4,"Условия участия":0,"Дополнительные действия":1,"Правила войны островов":0,"Арена и порталы":2,"Мобы и боссы":3,"Лимиты и пополнение мобов":3,"Каталог типов сундуков":4,"Добыча из сундука":4,"Сундуки на арене":4,"Награда за босса":4,"Завершение и награды":4,"Запуск":5};
-    labels.forEach((text, index) => { const b = button((index + 1) + ". " + text, () => { activeStep = index; renderEditor(); $("step-heading")?.focus(); }); b.setAttribute("aria-current", index === activeStep ? "step" : "false"); nav.append(b); });
+    order.forEach((index, number) => { const text=labels[index]; const b = button((number + 1) + ". " + text, () => { activeStep = index; renderEditor(); $("step-heading")?.focus(); }); b.setAttribute("aria-current", index === activeStep ? "step" : "false"); nav.append(b); });
     const heading = node("h3", { text: labels[activeStep], id: "step-heading", tabindex: "-1", class: "step-title" });
-    container.insertBefore(nav, sections[0]); container.insertBefore(heading, sections[0]);
+    container.insertBefore(nav, sections[0]);
+    const intro=node("header",{class:"wizard-intro"},[node("span",{class:"section-caption",text:"ШАГ "+(position+1)+" ИЗ 7"}),heading,node("p",{text:descriptions[activeStep]})]);
+    container.insertBefore(intro, sections[0]);
+    const progress=node("progress",{max:7,value:position+1,"aria-label":"Шаг настройки"});intro.append(progress);
     for (const el of sections) {
       const title = el.querySelector("h3")?.textContent;
       const step = el.tagName === "DETAILS" || el.classList.contains("editor-foot") ? 6 : mapping[title] ?? 1;
@@ -79,9 +84,10 @@
       container.append(node("p", { class: "review-note", text: "Скачай файл и загрузи его через панель хостинга в plugins/VoidRift/imports. В игре выполни /riftadmin import имя-файла.json, затем открой /riftadmin → Черновики с сайта. Мастер поможет отметить точки и установить событие. Порты и отдельный хостинг редактора не нужны." }));
       if (window.RiftConnection?.available) container.append(button("Отправить выбранный черновик на сервер", () => $("server-choice").showModal(), "primary"));
     }
+    document.body.classList.toggle("guided-layout", !(activeStep===1 && container.querySelector(".graph-editor")));
     const controls = node("div", { class: "step-controls" });
-    if (activeStep > 0) controls.append(button("← Назад", () => { activeStep--; renderEditor(); $("step-heading")?.focus(); }));
-    if (activeStep < 6) controls.append(button("Далее: " + labels[activeStep + 1] + " →", () => { activeStep++; renderEditor(); $("step-heading")?.focus(); }, "primary"));
+    if (position > 0) controls.append(button("← Назад", () => { activeStep=order[position-1]; renderEditor(); $("step-heading")?.focus(); }));
+    if (position < 6) controls.append(button("Далее: " + labels[order[position+1]] + " →", () => { activeStep=order[position+1]; renderEditor(); $("step-heading")?.focus(); }, "primary"));
     container.append(controls);
   }
   function renderList() {
@@ -100,6 +106,8 @@
   }
   function renderPlan() {
     const d = current(), box = $("plan-content"); box.replaceChildren(); if (!d) return;
+    const preview=$("event-preview");
+    if(preview){const sequence=C.orderedScenario(d);preview.replaceChildren(node("h3",{text:"Получится событие"}),node("strong",{text:d.event["display-name"]||"Без названия"}),node("p",{text:d.event.scope==="GLOBAL"?"В обычных мирах сервера":d.event.scope==="UNSET"?"Место ещё не выбрано":"В отдельной локации"}),node("ol",{},(sequence||[]).filter(n=>!["START","SUCCESS"].includes(n.type)).map(n=>node("li",{text:n.type==="SPAWN_MOBS"?"Создать "+n.count+" · "+(d.mobs.find(m=>C.mobKey(m)===n["mob-group"])?.["group-name"]||n["mob-group"]||"выбери мобов"):n.type==="GOAL"?(d.event["quest-chain"].find(s=>s["graph-id"]===n.stage)?.message||"Выполнить задание"):n.type==="DELAY"?"Подождать "+(n.seconds??5)+" сек.":C.GRAPH_TYPES[n.type]}))));if(!sequence)preview.append(node("p",{text:"Сценарий с развилками — открой схему связей."}));}
     const points = C.requirements(d);
     box.append(node("p", { class: "muted small", text: d.event.scope==="UNSET"?"Сначала выбери место проведения на первом шаге. После этого появится план настройки.":points.length ? "Сначала сохрани файл. В игре плагин проведёт по этим точкам и сохранит продолжение." : d.event.type==="ISLAND_WAR"?"Нужен подключённый SkyBound. Участники регистрируют свои острова; координаты арены и порталы не нужны.":"Арена и порталы не нужны. Действия будут считаться в выбранных мирах." }));
     if (points.length) box.append(node("ol", { class: "point-list" }, points.map(p => node("li", { text: p.label }))));
@@ -191,7 +199,8 @@
     for(const [id,p] of Object.entries(catalog)) {
       p.table ||= [];p.rewards ||= {};p.rewards.commands ||= [];
       const details=node("details",{class:"chest-type"},node("summary",{text:(p.name||id)+" · "+id}));
-      const fields=node("div",{class:"fields"});fields.append(field("Название типа",p.name||id,value=>{p.name=value;}),selectField("Внешний вид",p.visual||"VANILLA",{VANILLA:"Обычный сундук Minecraft",FANTASY:"Встроенный фэнтези-сундук",MODEL:"Своя модель VoidRift"},value=>{p.visual=value;renderEditor();}));
+      const fields=node("div",{class:"fields"});fields.append(field("Название типа",p.name||id,value=>{p.name=value;}),selectField("Внешний вид",p.visual||"VANILLA",{VANILLA:"Обычный сундук Minecraft",SOP_CUSTOM_BLOCKS:"Блок SopCustomBlocks",...(p.visual==="FANTASY"?{FANTASY:"Старый фэнтези-сундук (совместимость)"}:{}),...(p.visual==="MODEL"?{MODEL:"Старая модель VoidRift (совместимость)"}:{})},value=>{p.visual=value;renderEditor();}));
+      if(p.visual==="SOP_CUSTOM_BLOCKS")fields.append(field("ID блока SopCustomBlocks",p.model||"",value=>{p.model=value.trim();},{help:"Создай блок в SopCustomBlocks и укажи его ID. Каждый тип сундука может использовать свой блок. Награды и доступ задаются здесь.",placeholder:"legendary_chest"}));
       if(p.visual==="MODEL")fields.append(field("ID модели VoidRift",p.model||"",value=>{p.model=value.trim();},{help:"Создай модель через /riftadmin → Модели и декорации и перенеси её ID. Части и анимация хранятся в VoidRift, награды — здесь.",placeholder:"fantasy_chest"}));
       fields.append(field("Деньги за открытие",p.rewards.money??0,value=>{p.rewards.money=value;},{type:"number",min:0,max:1e9,step:".01",help:"Личный запас — один раз каждому владельцу; общий — первому открывшему."}),field("Команды за открытие",p.rewards.commands.join("\n"),value=>{p.rewards.commands=value.split("\n").map(s=>s.trim()).filter(Boolean);},{textarea:true,wide:true,help:"Одна команда в строке, без /. Доступны {player}, {chest_type}, {chest_name}. Максимум 32."}));
       details.append(fields,lootFields(p,p.table));
@@ -202,7 +211,7 @@
         const saved=JSON.parse(JSON.stringify(d));delete catalog[id];delete d.boss.types?.[id];delete d.chests.types?.[id];for(const point of d.chests.placements||[])if(point.type===id)delete point.type;changed();renderEditor();notify("Тип удалён.",()=>{Object.keys(d).forEach(k=>delete d[k]);Object.assign(d,saved);changed();renderEditor();});
       },"danger"),button("Оставить тип",()=>renderEditor()));},"danger"));details.append(remove);box.append(details);
     }
-    let newId="";const add=node("div",{class:"fields"});add.append(field("ID нового типа","",value=>{newId=value.trim();},{placeholder:"common, rare, legendary или свой ID",help:"Строчная латиница, цифры, _ и -. До 48 символов."}),button("Добавить тип",()=>{
+    let newId="";const add=node("div",{class:"fields"});add.append(field("ID нового типа","",value=>{newId=value.trim();},{placeholder:"common, rare, legendary, mythic или свой ID",help:"Строчная латиница, цифры, _ и -. До 48 символов."}),button("Добавить тип",()=>{
       if(!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(newId)||Object.hasOwn(catalog,newId)||Object.keys(catalog).length>=32){notify("Нужен уникальный ID типа. Максимум 32 типа.");return;}
       catalog[newId]={name:({common:"Обычный",rare:"Редкий",legendary:"Легендарный"})[newId]||newId,visual:"VANILLA","roll-mode":"WEIGHTED",rolls:2,table:[{material:"IRON_INGOT",amount:1,weight:1,chance:100}],rewards:{money:0,commands:[]}};changed();renderEditor();
     }));box.append(add);return box;
@@ -254,7 +263,7 @@
         row.append(node("p",{class:"help",text:m["spawn-mode"]==="ALL"?(m.boss?"По боссу на каждую точку, с учётом лимита боссов. В череде боссы выходят по одному.":"Группа занимает точки по очереди внутри одного цикла, пока хватает общего количества и лимита. Точки не умножают число мобов."):"Одна группа — свой набор точек. Несколько групп могут использовать одинаковый вид моба."}));
         row.append(field("Имя моба в игре",m.name||"",value=>{m.name=value;},{help:"Необязательно, цвет через &."}));
         row.append(selectField("Источник моба",m.provider||"VANILLA",{VANILLA:"Minecraft",ELITEMOBS:"EliteMobs",MYTHICMOBS:"MythicMobs"},value=>{m._sources||={};m._sources[m.provider||"VANILLA"]={id:m.id,model:m["model-id"]||"",level:m["elite-level"]};m.provider=value;delete m["elite-level"];const saved=m._sources[value];m.id=saved?.id||(["VANILLA","ELITEMOBS"].includes(value)?"ZOMBIE":"");if(value==="ELITEMOBS"&&(!saved||saved.level!==undefined))m["elite-level"]=saved?.level??10;if(value==="VANILLA")m["model-id"]=saved?.model||"";else delete m["model-id"];renderEditor();}));
-        const changeId=value=>{const old=m.id;m.id=(m.provider&&m.provider!=="VANILLA")?value.trim():value.trim().toUpperCase();e["quest-chain"].forEach(stage=>stage.objectives.forEach(goal=>{if(goal.target===old)goal.target=m.id;}));};
+        const changeId=value=>{const old=m.id,oldKey=C.mobKey(m);m.id=(m.provider&&m.provider!=="VANILLA")?value.trim():value.trim().toUpperCase();e["quest-chain"].forEach(stage=>stage.objectives.forEach(goal=>{if(goal.target===old)goal.target=m.id;}));for(const n of e.graph?.nodes||[])if(n.type==="SPAWN_MOBS"&&n["mob-group"]===oldKey)n["mob-group"]=C.mobKey(m);};
         if((m.provider||"VANILLA")==="VANILLA") {
           const mobs={...C.MOB_NAMES,_OTHER:"Другой вид Minecraft"};
           row.append(selectField("Вид моба Minecraft",m.id in mobs?m.id:"_OTHER",mobs,value=>{changeId(value);renderEditor();}));
@@ -266,8 +275,8 @@
           else row.append(field("Файл моба EliteMobs",m.id,changeId,{help:"Имя файла из custombosses с .yml. Несмотря на название папки, это может быть обычный моб. Роль в событии выбирается отдельно ниже."}));
         }else row.append(field("ID моба MythicMobs",m.id,changeId,{help:"Внутренний ID MythicMobs. Модель и способности задаются в самом мобе."}));
         row.append(selectField("Роль",m.boss?"boss":"mob",{mob:"Обычный моб",boss:"Босс"},value=>{m.boss=value==="boss";renderEditor();}));
-        if(C.mobMechanic(d)==="WAVE_SURVIVAL")row.append(field("На какой волне появляется",m.wave||0,value=>{m.wave=value;},{type:"number",min:0,help:"0 — подходит для любой волны."}));
-        if(!m.boss)row.append(field("Как часто выбирать этого моба",m.weight??1,value=>{m.weight=value;},{type:"number",min:0,max:10000,help:"Вес 0 исключает обычного моба из выбора. 10 выбирается чаще, чем 1."}));
+        if(C.mobMechanic(d)==="WAVE_SURVIVAL"&&!e.graph?.nodes?.some(n=>n.type==="SPAWN_MOBS"))row.append(field("На какой волне появляется",m.wave||0,value=>{m.wave=value;},{type:"number",min:0,help:"0 — подходит для любой волны."}));
+        if(!m.boss&&!e.graph?.nodes?.some(n=>n.type==="SPAWN_MOBS"))row.append(field("Как часто выбирать этого моба",m.weight??1,value=>{m.weight=value;},{type:"number",min:0,max:10000,help:"Вес 0 исключает обычного моба из выбора. 10 выбирается чаще, чем 1."}));
         row.append(button("Копировать группу",()=>{if(d.mobs.length>=32){notify("Максимум 32 группы.");return;}const copy=C.clone(m);copy["group-id"]=C.newGroupId(d);copy["group-name"]=(C.mobLabel(m)+" — копия").slice(0,128);d.mobs.push(copy);changed();renderEditor();}));row.append(button("Удалить моба",()=>{d.mobs.splice(index,1);changed();renderEditor();},"danger"));mobs.append(row);
       });
       mobs.append(button("+ Добавить моба / босса", () => { d.mobs.push({ "group-id":C.newGroupId(d),id: "ZOMBIE", boss: false, wave: 0, weight: 1 }); changed(); renderEditor(); }));
@@ -344,7 +353,7 @@
     if(m.mode==="RANDOM"){const r=m.random||={chance:1,"min-count":0,"max-count":2};box.append(field("Общий шанс включения модификаторов, %",(r.chance??1)*100,v=>{r.chance=v/100;},{type:"number",min:0,max:100,step:".1"}),field("Минимум модификаторов за запуск",r["min-count"]??0,v=>{r["min-count"]=v;},{type:"number",min:0,max:8}),field("Максимум модификаторов за запуск",r["max-count"]??2,v=>{r["max-count"]=v;},{type:"number",min:0,max:8}),names(r,"allowed","Из каких выбирать: пусто — все с шансами ниже"));if(!r.allowed.length){const defaultEnabled=r.types==null;r.types||={};for(const [id,label] of Object.entries(C.MODIFIERS)){r.types[id]||={enabled:defaultEnabled,chance:1};const t=r.types[id];box.append(choices(label,t.enabled===false?"NO":"YES",{YES:"Участвует в выборе",NO:"Исключить"},v=>{t.enabled=v==="YES";}),field(label+": шанс попасть в выбор, %",(t.chance??1)*100,v=>{t.chance=v/100;},{type:"number",min:0,max:100,step:".1"}));}}}return box;
   }
 
-  function fullSpawnFields(d){const a=d["arena-settings"]||={},box=node("div",{class:"fields"});for(const [key,label,fallback] of C.SPAWN_FIELDS){const save=v=>{a[key]=v;for(const [other,,def] of C.SPAWN_FIELDS)if(key.replace(/-(min|max)$/,"")===other.replace(/-(min|max)$/,"")&&a[other]===undefined)a[other]=def;};if(typeof fallback==="boolean")box.append(choices(label,(a[key]??fallback)?"YES":"NO",{YES:"Да",NO:"Нет"},v=>{save(v==="YES");}));else box.append(field(label,a[key]??fallback,save,{type:"number",min:0,max:key==="interval"?3600:10000}));}return box;}
+  function fullSpawnFields(d){const a=d["arena-settings"]||={},box=node("div",{class:"fields"});for(const [key,label,fallback] of C.SPAWN_FIELDS){if(d.event.graph?.nodes?.some(n=>n.type==="SPAWN_MOBS")&&!["max-mobs","boss-count","interval"].includes(key))continue;const save=v=>{a[key]=v;for(const [other,,def] of C.SPAWN_FIELDS)if(key.replace(/-(min|max)$/,"")===other.replace(/-(min|max)$/,"")&&a[other]===undefined)a[other]=def;};if(typeof fallback==="boolean")box.append(choices(label,(a[key]??fallback)?"YES":"NO",{YES:"Да",NO:"Нет"},v=>{save(v==="YES");}));else box.append(field(label,a[key]??fallback,save,{type:"number",min:0,max:key==="interval"?3600:10000}));}return box;}
 
   function finalRewardFields(d){const e=d.event;
     const finish = node("div", { class: "fields" });
@@ -363,6 +372,12 @@
     if(n.type==="GOAL") {
       const s=d.event["quest-chain"].find(s=>s["graph-id"]===n.stage);if(!s){box.append(node("p",{text:"Не найдено задание шага."}));return box;}
       box.append(goalStageFields(d,s),field("Срок задания, секунд",n["timeout-seconds"]||0,v=>{n["timeout-seconds"]=v;renderEditor();},{type:"number",min:0,max:86400,help:"0 — без отдельного срока. Для выхода по истечении времени используй схему связей."}));
+    } else if(n.type==="SPAWN_MOBS") {
+      const groups=Object.fromEntries(d.mobs.map(m=>[C.mobKey(m),C.mobLabel(m)+" · "+m.id]));
+      box.append(selectField("Кого создать",n["mob-group"]||"",{"":"Выбери группу",...groups},v=>{n["mob-group"]=v;}),field("Количество мобов",n.count??1,v=>{n.count=v;},{type:"number",min:1,max:512}),selectField("Как появляются",n["spawn-mode"]||"ONCE",{ONCE:"Указанное количество, без пополнения",REFILL:"Поддерживать указанное число живых до конца задания"},v=>{n["spawn-mode"]=v;renderEditor();}));
+      if(n["spawn-mode"]==="REFILL")box.append(selectField("До завершения какого задания",n["until-node"]||"",Object.fromEntries([["","Выбери следующее задание"],...d.event.graph.nodes.filter(g=>g.type==="GOAL").map(g=>[g.id,d.event["quest-chain"].find(s=>s["graph-id"]===g.stage)?.message||g.id])]),v=>{n["until-node"]=v;}));
+      box.append(node("details",{class:"inline-mob-library"},[node("summary",{text:"Создать или изменить группы мобов"}),mobFields(d)]));
+      box.append(node("p",{class:"help",text:"Появление начинается в этом месте последовательности. Для задержки добавь паузу перед ним. Точки этой группы отметишь в игре. Если мобов больше лимита арены, оставшиеся ждут свободного места. Явные появления заменяют автоматическое пополнение всего события."}),button("Настроить группы и точки мобов",()=>{activeStep=3;renderEditor();}));
     } else if(n.type==="REWARD") {n.reward||={delivery:"INVENTORY",table:[],money:0,commands:[]};box.append(stepRewardFields(d,n.reward));}
     else if(n.type==="DELAY")box.append(field("Сколько ждать, секунд",n.seconds??5,v=>{n.seconds=v;},{type:"number",min:1,max:86400}));
     else if(["CONDITION","WAIT_CONDITION"].includes(n.type)) {n.conditions||=C.legacyCondition(n);box.append(conditionFields(n,"conditions"));if(n.type==="WAIT_CONDITION")box.append(field("Срок ожидания, секунд",n["timeout-seconds"]||0,v=>{n["timeout-seconds"]=v;renderEditor();},{type:"number",min:0,max:86400,help:"0 — до конца события. При отдельном сроке подключи выход «Время истекло» в схеме."}));}

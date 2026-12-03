@@ -171,6 +171,16 @@ public final class DraftSpec {
                 mob.put("id", entity);
                 mobs.add(mob);
             }
+        if (graph instanceof Map && ((Map<?, ?>) graph).get("nodes") instanceof List)
+            for (Object value : (List<?>) ((Map<?, ?>) graph).get("nodes")) {
+                if (!(value instanceof Map)
+                        || !"SPAWN_MOBS".equals(((Map<?, ?>) value).get("type"))) continue;
+                Map<?, ?> node = (Map<?, ?>) value;
+                if (!spatial) fail("Появление мобов требует отдельной локации");
+                String group = String.valueOf(node.get("mob-group"));
+                if (mobs.stream().noneMatch(mob -> SpawnGroups.key(mob).equals(group)))
+                    fail("Группа появления не найдена: " + group);
+            }
         if (mobs.size() > 32) fail("Не больше 32 типов мобов в одном черновике");
         Map<String, Object> mechanics =
                 event.get("mechanics") instanceof Map

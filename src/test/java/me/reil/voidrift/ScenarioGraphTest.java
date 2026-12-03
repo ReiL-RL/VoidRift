@@ -10,6 +10,50 @@ import java.util.*;
 
 public class ScenarioGraphTest {
     @Test
+    public void delayedMobActionRunsOnceAtItsPlaceInTheScenario() {
+        List<Map<String, Object>> nodes =
+                Arrays.asList(
+                        node("start", "START"),
+                        map("id", "pause", "type", "DELAY", "seconds", 10),
+                        map(
+                                "id",
+                                "spawn",
+                                "type",
+                                "SPAWN_MOBS",
+                                "mob-group",
+                                "guards",
+                                "count",
+                                12),
+                        node("win", "SUCCESS"));
+        ScenarioGraph graph =
+                new ScenarioGraph(
+                        map(
+                                "nodes",
+                                nodes,
+                                "edges",
+                                Arrays.asList(
+                                        link("start", "pause"),
+                                        link("pause", "spawn"),
+                                        link("spawn", "win"))),
+                        Collections.emptyList());
+        List<String> actions = new ArrayList<>();
+        Host host =
+                new Host() {
+                    public void action(ScenarioGraph.Node node) {
+                        actions.add(node.spawnGroup + ":" + node.spawnCount);
+                    }
+                };
+        GraphRun run = new GraphRun(graph);
+        run.advance(0, host);
+        run.advance(9000, host);
+        assertTrue(actions.isEmpty());
+        run.advance(10000, host);
+        run.advance(11000, host);
+        assertEquals(Collections.singletonList("guards:12"), actions);
+        assertEquals(1, host.finishes);
+    }
+
+    @Test
     public void portableExampleHasValidChestTypesAndExecutableGraph() throws Exception {
         org.bukkit.configuration.file.YamlConfiguration file =
                 me.reil.voidrift.config.StrictYaml.load(

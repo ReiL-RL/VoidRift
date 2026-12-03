@@ -99,6 +99,7 @@ public final class GraphRun {
                                 port = "timeout";
                             else continue;
                             break;
+                        case "SPAWN_MOBS":
                         case "REWARD":
                             // An action is attempted once. Unknown/partial external results must
                             // never auto-repeat.

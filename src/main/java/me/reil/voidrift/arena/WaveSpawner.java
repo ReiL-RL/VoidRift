@@ -45,9 +45,177 @@ public final class WaveSpawner {
         this.arenaManager = arenaManager;
     }
 
+    private static final class SpawnOrder {
+        final ArenaDefinition.MobPool pool;
+        int remaining;
+        final int count;
+        boolean failed, untilSeen;
+        final boolean refill;
+        final String until, key = java.util.UUID.randomUUID().toString();
+        final java.util.UUID actor;
+
+        SpawnOrder(
+                ArenaDefinition.MobPool pool,
+                int count,
+                String until,
+                boolean refill,
+                java.util.UUID actor) {
+            this.pool = pool;
+            remaining = count;
+            this.count = count;
+            this.until = until;
+            this.refill = refill;
+            this.actor = actor;
+        }
+    }
+
+    private final Map<String, List<SpawnOrder>> orders = new LinkedHashMap<>();
+
+    public boolean explicitSpawns(ActiveEvent event) {
+        if (event.getDefinition().getGraph() == null) return false;
+        for (me.reil.voidrift.graph.ScenarioGraph.Node node :
+                event.getDefinition().getGraph().nodes.values())
+            if (node.type.equals("SPAWN_MOBS")) return true;
+        return false;
+    }
+
+    public void queueGroup(
+            ActiveEvent event,
+            String group,
+            int count,
+            String until,
+            boolean refill,
+            java.util.UUID actor) {
+        if (event == null || event.isFinished() || count < 1 || count > 512)
+            throw new IllegalArgumentException("Неверное количество мобов");
+        ArenaDefinition arena = arenaManager.getArena(event.getDefinition().getArenaId());
+        if (arena == null) throw new IllegalStateException("Арена появления не найдена");
+        ArenaDefinition.MobPool selected = null;
+        for (ArenaDefinition.MobPool pool : arena.getMobPools())
+            if (pool.getSpawnKey().equalsIgnoreCase(group)) selected = pool;
+        if (selected == null || groupPoints(arena, selected).isEmpty())
+            throw new IllegalStateException("Не настроены точки группы: " + group);
+        List<SpawnOrder> pending =
+                orders.computeIfAbsent(event.getDefinition().getId(), k -> new ArrayList<>());
+        if (pending.size() >= 128)
+            throw new IllegalStateException("Слишком много ожидающих групп мобов");
+        pending.add(new SpawnOrder(selected, count, until, refill, actor));
+        plugin.getServer()
+                .getScheduler()
+                .runTask(
+                        plugin,
+                        () -> {
+                            if (!event.isFinished()) processOrders(event, arena);
+                        });
+    }
+
+    private void processOrders(ActiveEvent event, ArenaDefinition arena) {
+        List<SpawnOrder> pending = orders.get(event.getDefinition().getId());
+        boolean waves = event.getDefinition().getMobMechanic() == EventType.WAVE_SURVIVAL;
+        if (pending == null && !waves) return;
+        String eventId = event.getDefinition().getId();
+        List<Entity> entities = getTrackedEntities(eventId);
+        cleanupDead(entities, eventId);
+        if (waves) {
+            if (event.getCurrentWave() == 0 && pending != null) {
+                event.nextWave();
+                plugin.getObjectiveTracker().onWaveStarted(eventId, event.getCurrentWave());
+            } else if (pending == null
+                    && countAliveRegularMobs(entities) == 0
+                    && countAliveBosses(entities) == 0
+                    && spawnedRegularMobsInWave.getOrDefault(eventId, 0) > 0) {
+                int cleared = event.getCurrentWave();
+                spawnedRegularMobsInWave.put(eventId, 0);
+                plugin.getObjectiveTracker().onWaveReached(eventId, cleared);
+                for (java.util.UUID playerId : event.getParticipants()) {
+                    org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayer(playerId);
+                    if (player != null) fireFlexEvent(player, "VOIDRIFT_WAVE_CLEAR", eventId);
+                }
+                if (!event.isFinished()) {
+                    event.nextWave();
+                    plugin.getObjectiveTracker().onWaveStarted(eventId, event.getCurrentWave());
+                }
+            }
+        }
+        if (event.isFinished()) return;
+        pending = orders.get(eventId);
+        if (pending == null) return;
+        Iterator<SpawnOrder> iterator = pending.iterator();
+        while (iterator.hasNext()) {
+            SpawnOrder order = iterator.next();
+            if (order.refill) {
+                boolean active =
+                        plugin.getObjectiveTracker()
+                                .isScenarioNodeActive(event, order.actor, order.until);
+                if (active) order.untilSeen = true;
+                if ((!active && order.untilSeen)
+                        || (!event.getDefinition().isSharedQuest()
+                                && !event.isParticipant(order.actor))) {
+                    iterator.remove();
+                    continue;
+                }
+                int alive = 0;
+                for (Entity entity : entities)
+                    if (entity.isValid()
+                            && !entity.isDead()
+                            && entity.hasMetadata("voidrift.spawn.order")
+                            && order.key.equals(
+                                    entity.getMetadata("voidrift.spawn.order").get(0).asString()))
+                        alive++;
+                order.remaining = Math.max(0, order.count - alive);
+            }
+            List<ArenaDefinition.SpawnPoint> points = groupPoints(arena, order.pool);
+            while (order.remaining > 0
+                    && explicitCapacity(event, arena, order.pool, entities) > 0) {
+                int at =
+                        spawnSequence.next(
+                                event.getDefinition().getId(),
+                                order.pool.getSpawnKey(),
+                                order.pool.getSpawnMode(),
+                                points.size(),
+                                random);
+                Entity entity =
+                        spawnFromPool(
+                                event.getDefinition().getId(),
+                                arena,
+                                order.pool,
+                                normalizeSpawnLocation(arena, points.get(at).getLocation()));
+                if (entity == null) {
+                    order.failed = true;
+                    plugin.getLogger()
+                            .warning(
+                                    "Не удалось создать группу "
+                                            + order.pool.getSpawnKey()
+                                            + "; автоматического повтора не будет.");
+                    break;
+                }
+                entity.setMetadata(
+                        "voidrift.spawn.order", new FixedMetadataValue(plugin, order.key));
+                entities.add(entity);
+                order.remaining--;
+                if (waves) markRegularMobSpawned(eventId);
+            }
+            if (order.failed || order.remaining == 0 && !order.refill) iterator.remove();
+        }
+        if (pending.isEmpty()) orders.remove(event.getDefinition().getId());
+    }
+
+    private int explicitCapacity(
+            ActiveEvent event,
+            ArenaDefinition arena,
+            ArenaDefinition.MobPool pool,
+            List<Entity> entities) {
+        if (!pool.isBoss())
+            return Math.max(0, effectiveMaxMobs(arena) - countAliveRegularMobs(entities));
+        int limit = arena.getSpawnSettings().getBossCount();
+        if (limit <= 0) limit = Math.max(1, countConfiguredBosses(arena, event.getCurrentWave()));
+        if (event.getDefinition().getMobMechanic() == EventType.BOSS_RUSH) limit = 1;
+        return Math.max(0, limit - countAliveBosses(entities));
+    }
+
     public void tick(ActiveEvent event) {
         if (event == null || event.isFinished()) return;
-        if (!usesMobSpawns(event)) return;
+        if (!usesMobSpawns(event) && !explicitSpawns(event)) return;
 
         String eventId = event.getDefinition().getId();
         ArenaDefinition arena = arenaManager.getArena(event.getDefinition().getArenaId());
@@ -57,11 +225,12 @@ public final class WaveSpawner {
 
         int intervalSeconds = arena.getSpawnSettings().getIntervalSeconds();
         if (tick > 1 && tick % intervalSeconds != 0) return;
-        fillArena(event, false);
+        if (explicitSpawns(event)) processOrders(event, arena);
+        else fillArena(event, false);
     }
 
     public void spawnNow(ActiveEvent event) {
-        fillArena(event, true);
+        if (!explicitSpawns(event)) fillArena(event, true);
     }
 
     public void onBossKilled(ActiveEvent event) {
@@ -75,6 +244,7 @@ public final class WaveSpawner {
         String eventId = event.getDefinition().getId();
         List<Entity> entities = spawnedEntities.remove(eventId);
         tickCounters.remove(eventId);
+        orders.remove(eventId);
         spawnSequence.clear(eventId);
         spawnedBossKeys.remove(eventId);
         spawnedRegularMobsInWave.remove(eventId);
@@ -93,6 +263,7 @@ public final class WaveSpawner {
         }
         spawnedEntities.clear();
         tickCounters.clear();
+        orders.clear();
         spawnedBossKeys.clear();
         spawnedRegularMobsInWave.clear();
     }
@@ -105,8 +276,9 @@ public final class WaveSpawner {
     }
 
     private void fillArena(ActiveEvent event, boolean immediate) {
+        if (event != null && explicitSpawns(event)) return;
         if (event == null || event.isFinished()) return;
-        if (!usesMobSpawns(event)) return;
+        if (!usesMobSpawns(event) && !explicitSpawns(event)) return;
 
         ArenaDefinition arena = arenaManager.getArena(event.getDefinition().getArenaId());
         if (arena == null) {

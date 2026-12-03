@@ -1368,6 +1368,10 @@ public final class EventManager {
         for (Objective goal : itemGoals)
             for (String id : goal.getItemCondition().unavailableEnchantments())
                 issues.add("Enchantment is not registered: " + id);
+        if (plugin.getLootChestManager() != null) {
+            List<String> modelIssues = plugin.getLootChestManager().validateScenarioModels(def);
+            if (modelIssues != null) issues.addAll(modelIssues);
+        }
         if (def.isGlobal()) return issues;
 
         if (def.getType() == EventType.ISLAND_WAR) {
@@ -1411,14 +1415,14 @@ public final class EventManager {
                     && def.getResourceItemScores().isEmpty()) {
                 issues.add(
                         "RESOURCE_RACE has no scoring: configure resource-race.default-* or"
-                            + " resource-race.blocks/items");
+                                + " resource-race.blocks/items");
             }
             if (!hasObjective(def, ObjectiveType.SCORE_POINTS)
                     && !hasObjective(def, ObjectiveType.MINE_BLOCK)
                     && !hasObjective(def, ObjectiveType.COLLECT_ITEM)) {
                 issues.add(
                         "RESOURCE_RACE should have SCORE_POINTS, MINE_BLOCK or COLLECT_ITEM"
-                            + " objective");
+                                + " objective");
             }
         } else if (def.getType() == EventType.PVP_ARENA) {
             if (def.getPvpKillScore() <= 0) {
@@ -1446,7 +1450,7 @@ public final class EventManager {
                     && !hasObjective(def, ObjectiveType.SURVIVE_TIME)) {
                 issues.add(
                         "WAVE_SURVIVAL should have CLEAR_WAVES, REACH_WAVE or SURVIVE_TIME"
-                            + " objective");
+                                + " objective");
             }
         } else if (def.getType() == EventType.CAPTURE_POINT
                 || def.getType() == EventType.KING_OF_THE_HILL) {
@@ -1576,12 +1580,12 @@ public final class EventManager {
         if (spawn.getBossInitialMinionsMin() > spawn.getBossInitialMinionsMax()) {
             issues.add(
                     "settings.spawning.boss-fight.initial-minions-min cannot be greater than"
-                        + " initial-minions-max");
+                            + " initial-minions-max");
         }
         if (spawn.getBossMinionsPerCycleMin() > spawn.getBossMinionsPerCycleMax()) {
             issues.add(
                     "settings.spawning.boss-fight.minions-per-cycle-min cannot be greater than"
-                        + " minions-per-cycle-max");
+                            + " minions-per-cycle-max");
         }
     }
 

@@ -20,7 +20,8 @@ public final class ScenarioPlan {
                             "MESSAGE",
                             "REWARD",
                             "WAIT_CONDITION",
-                            "SET_VARIABLE"));
+                            "SET_VARIABLE",
+                            "SPAWN_MOBS"));
 
     public static Map<String, Object> ensure(NativePlan p) {
         Map<String, Object> e = p.event();
@@ -134,6 +135,11 @@ public final class ScenarioPlan {
         if (type.equals("MERGE")) n.put("join", "ALL");
         if (type.equals("CONDITION") || type.equals("WAIT_CONDITION"))
             n.put("conditions", defaultCondition());
+        if (type.equals("SPAWN_MOBS")) {
+            n.put("mob-group", "");
+            n.put("count", 1);
+            n.put("spawn-mode", "ONCE");
+        }
         if (type.equals("SET_VARIABLE")) {
             n.put("variable-key", "quest.value");
             n.put("variable-operation", "SET");

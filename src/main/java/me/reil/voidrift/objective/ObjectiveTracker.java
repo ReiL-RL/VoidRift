@@ -919,6 +919,16 @@ public final class ObjectiveTracker {
         return result;
     }
 
+    public boolean isScenarioNodeActive(ActiveEvent event, UUID actor, String node) {
+        if (event.getDefinition().getGraph() == null) return false;
+        if (event.getDefinition().isSharedQuest()) {
+            for (UUID participant : event.getParticipants())
+                return graphRun(event, participant).active().contains(node);
+            return false;
+        }
+        return event.isParticipant(actor) && graphRun(event, actor).active().contains(node);
+    }
+
     private me.reil.voidrift.graph.GraphRun graphRun(ActiveEvent event, UUID playerId) {
         String id = event.getDefinition().getId();
         UUID key = event.getDefinition().isSharedQuest() ? GRAPH_TEAM : playerId;
@@ -940,7 +950,16 @@ public final class ObjectiveTracker {
                 System.currentTimeMillis(),
                 new me.reil.voidrift.graph.GraphRun.Host() {
                     public void action(me.reil.voidrift.graph.ScenarioGraph.Node node) {
-                        plugin.getScenarioRewards().grant(event, actor, node);
+                        if (node.type.equals("SPAWN_MOBS"))
+                            plugin.getWaveSpawner()
+                                    .queueGroup(
+                                            event,
+                                            node.spawnGroup,
+                                            node.spawnCount,
+                                            node.spawnUntil,
+                                            node.spawnMode.equals("REFILL"),
+                                            actor);
+                        else plugin.getScenarioRewards().grant(event, actor, node);
                     }
 
                     public void error(

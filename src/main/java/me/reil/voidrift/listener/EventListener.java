@@ -53,12 +53,14 @@ public final class EventListener implements Listener {
                         task -> org.bukkit.Bukkit.getScheduler().runTask(plugin, task));
     }
 
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onArenaWorldUnload(org.bukkit.event.world.WorldUnloadEvent unloading) {
-        for(ActiveEvent active:new java.util.ArrayList<>(eventManager.getActiveEvents())) {
-            if(active.getDefinition().isGlobal())continue;
-            me.reil.voidrift.arena.ArenaDefinition arena=plugin.getArenaManager().getArena(active.getDefinition().getArenaId());
-            if(arena!=null&&unloading.getWorld().getName().equals(arena.getWorld()))eventManager.stopEvent(active.getDefinition().getId());
+        for (ActiveEvent active : new java.util.ArrayList<>(eventManager.getActiveEvents())) {
+            if (active.getDefinition().isGlobal()) continue;
+            me.reil.voidrift.arena.ArenaDefinition arena =
+                    plugin.getArenaManager().getArena(active.getDefinition().getArenaId());
+            if (arena != null && unloading.getWorld().getName().equals(arena.getWorld()))
+                eventManager.stopEvent(active.getDefinition().getId());
         }
         plugin.getLootChestManager().cleanupWorld(unloading.getWorld());
     }
@@ -85,7 +87,8 @@ public final class EventListener implements Listener {
                         global.getDefinition().getId(),
                         entity.getType().name(),
                         null,
-                        false, killingItem(entity,killer));
+                        false,
+                        killingItem(entity, killer));
 
         String taggedEventId = metadata(entity, "voidrift.event");
         if (taggedEventId != null && !taggedEventId.isEmpty()) {
@@ -128,7 +131,13 @@ public final class EventListener implements Listener {
 
         String bossFile = metadata(entity, "voidrift.boss.file");
 
-        eventManager.onMobKillDetailed(killer.getUniqueId(), eventId, mobType, bossFile, eliteMob, killingItem(entity,killer));
+        eventManager.onMobKillDetailed(
+                killer.getUniqueId(),
+                eventId,
+                mobType,
+                bossFile,
+                eliteMob,
+                killingItem(entity, killer));
         if (bossFile != null) {
             String spawned = metadata(entity, "voidrift.spawned-at");
             if (spawned != null)
@@ -138,7 +147,8 @@ public final class EventListener implements Listener {
                                     eventId,
                                     killer.getUniqueId(),
                                     bossFile,
-                                    System.currentTimeMillis() - Long.parseLong(spawned), killingItem(entity,killer));
+                                    System.currentTimeMillis() - Long.parseLong(spawned),
+                                    killingItem(entity, killer));
                 } catch (NumberFormatException ignored) {
                 }
         }
@@ -192,7 +202,9 @@ public final class EventListener implements Listener {
                         && enrolled(active, killer)
                         && active.getDefinition().isPvpScoring()) {
                     int killScore = active.getDefinition().getPvpKillScore();
-                    plugin.getObjectiveTracker().onPlayerKill(eventId, killer.getUniqueId(),killingItem(player,killer));
+                    plugin.getObjectiveTracker()
+                            .onPlayerKill(
+                                    eventId, killer.getUniqueId(), killingItem(player, killer));
                     active.addScore(killer.getUniqueId(), killScore);
                     plugin.getObjectiveTracker()
                             .onScoreUpdate(
@@ -217,7 +229,7 @@ public final class EventListener implements Listener {
                     plugin.getStatsManager().addDeath(player.getUniqueId(), eventId);
                 }
                 if (!active.getDefinition().isGlobal()
-                        && active.getDefinition().getType()!=EventType.ISLAND_WAR
+                        && active.getDefinition().getType() != EventType.ISLAND_WAR
                         && !active.getDefinition().isExitRequired()) {
                     eventManager.leaveEvent(player, eventId);
                     plugin.getPortalManager().releasePlayer(player.getUniqueId());
@@ -240,11 +252,20 @@ public final class EventListener implements Listener {
         }
         if (!(attacker instanceof Player)) return;
         Player player = (Player) attacker;
-        if(event.getFinalDamage()>0) {
-            me.reil.voidrift.objective.ItemSnapshot item=event.getDamager() instanceof org.bukkit.entity.Projectile
-                    ? actionItem(event.getDamager()) : heldItem(player);
-            event.getEntity().setMetadata("voidrift.last-item",new org.bukkit.metadata.FixedMetadataValue(plugin,item));
-            event.getEntity().setMetadata("voidrift.last-attacker",new org.bukkit.metadata.FixedMetadataValue(plugin,player.getUniqueId().toString()));
+        if (event.getFinalDamage() > 0) {
+            me.reil.voidrift.objective.ItemSnapshot item =
+                    event.getDamager() instanceof org.bukkit.entity.Projectile
+                            ? actionItem(event.getDamager())
+                            : heldItem(player);
+            event.getEntity()
+                    .setMetadata(
+                            "voidrift.last-item",
+                            new org.bukkit.metadata.FixedMetadataValue(plugin, item));
+            event.getEntity()
+                    .setMetadata(
+                            "voidrift.last-attacker",
+                            new org.bukkit.metadata.FixedMetadataValue(
+                                    plugin, player.getUniqueId().toString()));
         }
         String bossEvent = metadata(event.getEntity(), "voidrift.event");
         ActiveEvent bossSession = bossEvent == null ? null : eventManager.getActiveEvent(bossEvent);
@@ -346,7 +367,8 @@ public final class EventListener implements Listener {
                         .onBlockBreak(
                                 active.getDefinition().getId(),
                                 player.getUniqueId(),
-                                event.getBlock().getType().name(),heldItem(player));
+                                event.getBlock().getType().name(),
+                                heldItem(player));
                 if (active.getDefinition().isResourceScoring()) {
                     int score =
                             active.getDefinition()
@@ -587,8 +609,12 @@ public final class EventListener implements Listener {
                     active.getDefinition().getType() == EventType.LOOT_HUNT
                             || active.getDefinition().getType() == EventType.EXTRACTION
                             || active.getDefinition().getType() == EventType.DUNGEON_RUN
-                            || plugin.getLootChestManager().isActiveLootChest(eventId,
-                                    plugin.getLootChestManager().inventoryLocation(event.getClickedInventory()));
+                            || plugin.getLootChestManager()
+                                    .isActiveLootChest(
+                                            eventId,
+                                            plugin.getLootChestManager()
+                                                    .inventoryLocation(
+                                                            event.getClickedInventory()));
             if (chestEvent
                     && !plugin.getLootChestManager()
                             .isActiveLootChest(
@@ -691,7 +717,6 @@ public final class EventListener implements Listener {
     public void onInteract(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (event.getClickedBlock() == null) return;
-        if (event.getClickedBlock().getType() != Material.CHEST) return;
 
         Player player = event.getPlayer();
 
@@ -701,36 +726,54 @@ public final class EventListener implements Listener {
         if (handled) event.setCancelled(true);
     }
 
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBowShot(org.bukkit.event.entity.EntityShootBowEvent event) {
-        if(!(event.getEntity() instanceof Player)||event.getBow()==null)return;
-        event.getProjectile().setMetadata("voidrift.action-item",new org.bukkit.metadata.FixedMetadataValue(plugin,
-                me.reil.voidrift.objective.ItemSnapshot.capture(event.getBow())));
+        if (!(event.getEntity() instanceof Player) || event.getBow() == null) return;
+        event.getProjectile()
+                .setMetadata(
+                        "voidrift.action-item",
+                        new org.bukkit.metadata.FixedMetadataValue(
+                                plugin,
+                                me.reil.voidrift.objective.ItemSnapshot.capture(event.getBow())));
     }
 
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onProjectileLaunch(org.bukkit.event.entity.ProjectileLaunchEvent event) {
-        if(!(event.getEntity().getShooter() instanceof Player))return;
-        me.reil.voidrift.objective.ItemSnapshot item=event.getEntity() instanceof org.bukkit.entity.Trident
-                ? me.reil.voidrift.objective.ItemSnapshot.capture(((org.bukkit.entity.Trident)event.getEntity()).getItem())
-                : heldItem((Player)event.getEntity().getShooter());
-        if(actionItem(event.getEntity())==null)event.getEntity().setMetadata("voidrift.action-item",new org.bukkit.metadata.FixedMetadataValue(plugin,item));
+        if (!(event.getEntity().getShooter() instanceof Player)) return;
+        me.reil.voidrift.objective.ItemSnapshot item =
+                event.getEntity() instanceof org.bukkit.entity.Trident
+                        ? me.reil.voidrift.objective.ItemSnapshot.capture(
+                                ((org.bukkit.entity.Trident) event.getEntity()).getItem())
+                        : heldItem((Player) event.getEntity().getShooter());
+        if (actionItem(event.getEntity()) == null)
+            event.getEntity()
+                    .setMetadata(
+                            "voidrift.action-item",
+                            new org.bukkit.metadata.FixedMetadataValue(plugin, item));
     }
 
     private me.reil.voidrift.objective.ItemSnapshot heldItem(Player player) {
-        return me.reil.voidrift.objective.ItemSnapshot.capture(player.getInventory()==null?null:player.getInventory().getItemInMainHand());
+        return me.reil.voidrift.objective.ItemSnapshot.capture(
+                player.getInventory() == null ? null : player.getInventory().getItemInMainHand());
     }
+
     private me.reil.voidrift.objective.ItemSnapshot actionItem(Entity entity) {
-        return snapshotMetadata(entity,"voidrift.action-item");
+        return snapshotMetadata(entity, "voidrift.action-item");
     }
-    private me.reil.voidrift.objective.ItemSnapshot killingItem(Entity victim,Player killer) {
-        if(killer==null||!killer.getUniqueId().toString().equals(metadata(victim,"voidrift.last-attacker")))return null;
-        return snapshotMetadata(victim,"voidrift.last-item");
+
+    private me.reil.voidrift.objective.ItemSnapshot killingItem(Entity victim, Player killer) {
+        if (killer == null
+                || !killer.getUniqueId()
+                        .toString()
+                        .equals(metadata(victim, "voidrift.last-attacker"))) return null;
+        return snapshotMetadata(victim, "voidrift.last-item");
     }
-    private me.reil.voidrift.objective.ItemSnapshot snapshotMetadata(Entity entity,String key) {
-        for(MetadataValue value:entity.getMetadata(key))
-            if(value.getOwningPlugin()==plugin&&value.value() instanceof me.reil.voidrift.objective.ItemSnapshot)
-                return (me.reil.voidrift.objective.ItemSnapshot)value.value();
+
+    private me.reil.voidrift.objective.ItemSnapshot snapshotMetadata(Entity entity, String key) {
+        for (MetadataValue value : entity.getMetadata(key))
+            if (value.getOwningPlugin() == plugin
+                    && value.value() instanceof me.reil.voidrift.objective.ItemSnapshot)
+                return (me.reil.voidrift.objective.ItemSnapshot) value.value();
         return null;
     }
 

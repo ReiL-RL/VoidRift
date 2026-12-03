@@ -10,7 +10,7 @@ const C=require('../../main/resources/editor/core.js');
 const Sim=require('../../main/resources/editor/simulation.js');
 
 test('optional exit hides opening controls and removes its binding when disabled',()=>{
- const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();click(app.document,'3. Арена');const group=[...app.document.querySelectorAll('fieldset')].find(e=>e.querySelector('legend')?.textContent==='Выход из арены');assert.ok(group);const input=group.querySelector('input[value="NO"]');input.checked=true;input.dispatchEvent(new app.window.Event('change'));const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['exit-required'],false);assert.equal(d.event['exit-opens-on-complete'],false);assert.ok(!C.requirements(d).some(p=>p.key==='exit'));assert.ok(![...app.document.querySelectorAll('legend')].some(l=>l.textContent==='Когда открывать выход'));
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();click(app.document,'2. Место проведения');const group=[...app.document.querySelectorAll('fieldset')].find(e=>e.querySelector('legend')?.textContent==='Выход из арены');assert.ok(group);const input=group.querySelector('input[value="NO"]');input.checked=true;input.dispatchEvent(new app.window.Event('change'));const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['exit-required'],false);assert.equal(d.event['exit-opens-on-complete'],false);assert.ok(!C.requirements(d).some(p=>p.key==='exit'));assert.ok(![...app.document.querySelectorAll('legend')].some(l=>l.textContent==='Когда открывать выход'));
 });
 
 test('block picker opens as a categorized searchable dialog and selected block opens its own inspector',async()=>{
@@ -111,8 +111,8 @@ test('typed chests preserve independent chances, point types and inactive boss d
 });
 
 test('DOM chest catalog and contextual boss delivery work offline and survive refresh',()=>{
- const draft=C.create('boss',[]),app=boot(JSON.stringify(C.archive([draft]))),{document}=app;click(document,'5. Награды');
- field(document,'ID нового типа','rare');click(document,'Добавить тип');field(document,'Внешний вид','MODEL');field(document,'ID модели VoidRift','fantasy_chest');
+ const draft=C.create('boss',[]),app=boot(JSON.stringify(C.archive([draft]))),{document}=app;click(document,'5. Награды и сундуки');
+ field(document,'ID нового типа','rare');click(document,'Добавить тип');field(document,'Внешний вид','SOP_CUSTOM_BLOCKS');field(document,'ID блока SopCustomBlocks','fantasy_chest');
  field(document,'Способ выдачи','DROP');field(document,'Кто может подобрать','PERSONAL');field(document,'Где появляются предметы','PLAYER');
  assert.ok(![...document.querySelectorAll('label')].some(l=>l.textContent==='Где появляется сундук'));
  field(document,'Способ выдачи','CHEST');field(document,'Где появляется сундук','POINT');
@@ -226,7 +226,7 @@ test('DOM templates create arenas and show an ordered spawn plan; fields have na
 });
 test('DOM wizard shows one step at a time and reaches every common module',()=>{
  const {document}=boot();document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
- const labels=['1. Основное','2. Сценарий','3. Арена','4. Мобы и боссы','5. Награды','6. Запуск','7. Проверка'];
+ const labels=['1. Идея события','3. Этапы события','2. Место проведения','4. Мобы и боссы','5. Награды и сундуки','6. Условия запуска','7. Проверка и сохранение'];
  for(let index=0;index<labels.length;index++) {
   click(document,labels[index]);
   assert.equal(document.querySelectorAll('.step-nav [aria-current=step]').length,1);
@@ -243,8 +243,8 @@ test('DOM wizard shows one step at a time and reaches every common module',()=>{
 test('DOM custom mobs, boss reward policies and random pool round-trip to export',()=>{
  const {document,storage,downloads}=boot();document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
  click(document,'4. Мобы и боссы');field(document,'Источник моба','ELITEMOBS');field(document,'Какой моб EliteMobs','CUSTOM');field(document,'Файл моба EliteMobs','void_guard.yml');
- click(document,'5. Награды');field(document,'Кто заслужил награду','TOP_DAMAGE');field(document,'Мест в топе','2');
- click(document,'6. Запуск');field(document,'Расписание после включения','RANDOM_POOL');field(document,'Вес события в пуле','7');
+ click(document,'5. Награды и сундуки');field(document,'Кто заслужил награду','TOP_DAMAGE');field(document,'Мест в топе','2');
+ click(document,'6. Условия запуска');field(document,'Расписание после включения','RANDOM_POOL');field(document,'Вес события в пуле','7');
  document.getElementById('export-all').click();assert.equal(downloads.length,1);
  const drafts=C.parse(storage.get('voidrift:editor:v1')),boss=drafts.find(d=>d.id==='boss');
  assert.equal(boss.mobs[0].provider,'ELITEMOBS');assert.equal(boss.mobs[0].id,'void_guard.yml');
@@ -279,7 +279,7 @@ test('the same modules and full goal catalog appear in each arena template',()=>
   assert.equal(document.getElementById(goalLabel.getAttribute('for')).options.length,32,t[0]);
   assert.ok([...document.querySelectorAll('h3')].some(h=>h.textContent==='Дополнительные действия'),t[0]);
   click(document,'4. Мобы и боссы');assert.ok([...document.querySelectorAll('label')].some(l=>l.textContent==='Способ появления мобов'),t[0]);
-  click(document,'5. Награды');assert.ok([...document.querySelectorAll('h3')].some(h=>h.textContent==='Награда за босса'),t[0]);
+  click(document,'5. Награды и сундуки');assert.ok([...document.querySelectorAll('h3')].some(h=>h.textContent==='Награда за босса'),t[0]);
  }
 });
 
@@ -337,15 +337,15 @@ test('EliteMobs supports normal species with a level and keeps the boss role sep
 test('reward editor explains random rewards and exports no island XP',()=>{
  const draft=C.create('boss',[]);draft.event.rewards['island-xp']=500;draft.boss.rewards['island-xp']=50;
  const exported=C.bundle([draft]).drafts[0];assert.equal(exported.event.rewards['island-xp'],undefined);assert.equal(exported.boss.rewards['island-xp'],undefined);
- const {document}=boot(JSON.stringify(C.archive([draft])));click(document,'5. Награды');
+ const {document}=boot(JSON.stringify(C.archive([draft])));click(document,'5. Награды и сундуки');
  assert.ok(!document.getElementById('editor').textContent.includes('Опыт острова'));
  assert.ok(document.getElementById('editor').textContent.includes('Сколько выборов из списка'));
  assert.ok(document.getElementById('editor').textContent.includes('Повторы возможны'));
 });
 test('new templates start at the first step and survive refresh with their own selected ID',()=>{
- const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();click(app.document,'5. Награды');
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();click(app.document,'5. Награды и сундуки');
  app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='waves')].click();
- assert.equal(app.window.location.hash,'#waves');assert.equal(app.document.querySelector('.step-nav [aria-current=step]').textContent,'1. Основное');
+ assert.equal(app.window.location.hash,'#waves');assert.equal(app.document.querySelector('.step-nav [aria-current=step]').textContent,'1. Идея события');
  const reloaded=boot(app.storage.get('voidrift:editor:v1'),app.window.location.hash);
  assert.equal(reloaded.document.getElementById('scenario-heading').textContent,'Три волны');
 });
@@ -431,12 +431,12 @@ test('new graph blocks appear in the visible workspace and connect the pending o
 });
 
 test('basics group identity, location, limits and admission while scoring and rewards use their own steps',()=>{
- const {document,window}=boot();click(document,'1. Основное');const groups=[...document.querySelectorAll('.basic-group legend')].map(e=>e.textContent);assert.deepEqual(groups,['1. Что за событие','2. Где проходит','3. Продолжительность и размер группы']);assert.ok(document.querySelector('.basic-technical label').textContent==='Постоянный ID');assert.notEqual(document.querySelector('.basic-technical').open,true);const section=title=>[...document.querySelectorAll('#editor > .section')].find(e=>e.querySelector('h3')?.textContent===title);assert.equal(section('Основное').hidden,false);assert.equal(section('Дополнительные действия').hidden,true);assert.equal(section('Награды за участие и рейтинг').hidden,true);assert.equal(section('Оформление и объявления').hidden,false);
- const details=section('Оформление и объявления').querySelector('details');details.open=true;details.dispatchEvent(new window.Event('toggle'));assert.ok([...details.querySelectorAll('label')].some(l=>l.textContent==='Описание для игроков'));assert.ok(![...details.querySelectorAll('label')].some(l=>l.textContent.includes('наградами')));click(document,'2. Сценарий');assert.equal(section('Дополнительные действия').hidden,false);click(document,'5. Награды');const rewards=section('Награды за участие и рейтинг');assert.equal(rewards.hidden,false);const options=rewards.querySelector('details');options.open=true;options.dispatchEvent(new window.Event('toggle'));assert.ok([...options.querySelectorAll('label')].some(l=>l.textContent==='Перерыв между итоговыми наградами игрока'));assert.ok(![...options.querySelectorAll('label')].some(l=>l.textContent==='Описание для игроков'));
+ const {document,window}=boot();click(document,'1. Идея события');const groups=[...document.querySelectorAll('.basic-group legend')].map(e=>e.textContent);assert.deepEqual(groups,['1. Что за событие','2. Где проходит','3. Продолжительность и размер группы']);assert.ok(document.querySelector('.basic-technical label').textContent==='Постоянный ID');assert.notEqual(document.querySelector('.basic-technical').open,true);const section=title=>[...document.querySelectorAll('#editor > .section')].find(e=>e.querySelector('h3')?.textContent===title);assert.equal(section('Основное').hidden,false);assert.equal(section('Дополнительные действия').hidden,true);assert.equal(section('Награды за участие и рейтинг').hidden,true);assert.equal(section('Оформление и объявления').hidden,false);
+ const details=section('Оформление и объявления').querySelector('details');details.open=true;details.dispatchEvent(new window.Event('toggle'));assert.ok([...details.querySelectorAll('label')].some(l=>l.textContent==='Описание для игроков'));assert.ok(![...details.querySelectorAll('label')].some(l=>l.textContent.includes('наградами')));click(document,'3. Этапы события');assert.equal(section('Дополнительные действия').hidden,false);click(document,'5. Награды и сундуки');const rewards=section('Награды за участие и рейтинг');assert.equal(rewards.hidden,false);const options=rewards.querySelector('details');options.open=true;options.dispatchEvent(new window.Event('toggle'));assert.ok([...options.querySelectorAll('label')].some(l=>l.textContent==='Перерыв между итоговыми наградами игрока'));assert.ok(![...options.querySelectorAll('label')].some(l=>l.textContent==='Описание для игроков'));
 });
 
 test('constructor imports complete JSON and exports server and editable files without network',async()=>{
- const app=boot();click(app.document,'2. Сценарий');const file=app.document.getElementById('file');let opened=false;file.click=()=>{opened=true;};click(app.document,'Импорт JSON');assert.equal(opened,true);const raw=fs.readFileSync('src/main/resources/examples/abyss_awakening.json','utf8');file.files=[{size:Buffer.byteLength(raw),text:async()=>raw}];await file.onchange();const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='abyss_awakening');assert.ok(d);assert.equal(d.event['quest-chain'].length,6);assert.ok(d['chest-types'].abyss_relic);click(app.document,'Сохранить проект JSON');click(app.document,'Экспорт для сервера');assert.equal(app.downloads.length,2);file.files=[{size:Buffer.byteLength(raw),text:async()=>raw}];await file.onchange();assert.equal(app.document.getElementById('import-choice').open,true);click(app.document,'Добавить как варианты');assert.equal(C.parse(app.storage.get('voidrift:editor:v1')).filter(d=>d.id.startsWith('abyss_awakening')).length,2);assert.equal(app.requests.length,0);
+ const app=boot();click(app.document,'3. Этапы события');const file=app.document.getElementById('file');let opened=false;file.click=()=>{opened=true;};click(app.document,'Импорт JSON');assert.equal(opened,true);const raw=fs.readFileSync('src/main/resources/examples/abyss_awakening.json','utf8');file.files=[{size:Buffer.byteLength(raw),text:async()=>raw}];await file.onchange();const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='abyss_awakening');assert.ok(d);assert.equal(d.event['quest-chain'].length,6);assert.ok(d['chest-types'].abyss_relic);click(app.document,'Сохранить проект JSON');click(app.document,'Экспорт для сервера');assert.equal(app.downloads.length,2);file.files=[{size:Buffer.byteLength(raw),text:async()=>raw}];await file.onchange();assert.equal(app.document.getElementById('import-choice').open,true);click(app.document,'Добавить как варианты');assert.equal(C.parse(app.storage.get('voidrift:editor:v1')).filter(d=>d.id.startsWith('abyss_awakening')).length,2);assert.equal(app.requests.length,0);
 });
 
 test('block editor exposes file controls inside fullscreen and opens imported events as graphs',async()=>{
@@ -448,4 +448,39 @@ test('independent groups of the same species round-trip with separate point keys
 });
 test('web group controls show total points and copying keeps species with a fresh stable identity',()=>{
  const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();click(app.document,'4. Мобы и боссы');field(app.document,'Количество точек спавна','3');field(app.document,'Как выбирать точки','ROUND_ROBIN');click(app.document,'Копировать группу');const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.mobs.length,2);assert.equal(d.mobs[0].id,d.mobs[1].id);assert.notEqual(C.mobKey(d.mobs[0]),C.mobKey(d.mobs[1]));assert.equal(d.mobs[1]['extra-spawns'],2);assert.equal(d.mobs[1]['spawn-mode'],'ROUND_ROBIN');assert.deepEqual(C.validate(d),[]);
+});
+
+
+test('guided wizard orders location before stages and keeps one stage expanded',()=>{
+ const d=C.create('boss',[]);C.ensureScenario(d);C.appendScenarioStep(d,'DELAY');
+ const app=boot(JSON.stringify(C.archive([d])));const {document}=app;
+ assert.deepEqual([...document.querySelectorAll('.step-nav button')].map(b=>b.textContent),['1. Идея события','2. Место проведения','3. Этапы события','4. Мобы и боссы','5. Награды и сундуки','6. Условия запуска','7. Проверка и сохранение']);
+ click(document,'3. Этапы события');click(document,'Простая настройка');
+ assert.equal(document.querySelectorAll('.stage-body').length,1);
+ click(document,'+ Мобы в начале этапа');
+ const saved=C.parse(app.storage.get('voidrift:editor:v1'))[0],order=C.orderedScenario(saved);
+ assert.equal(order[1].type,'SPAWN_MOBS');assert.equal(order[2].type,'GOAL');
+ assert.equal(document.querySelectorAll('.stage-body').length,1);
+ assert.ok(document.querySelector('#event-preview').textContent.includes('Создать'));
+ assert.equal(app.requests.length,0);
+});
+
+test('explicit spawns and each custom chest block survive format 4 round trip',()=>{
+ const d=C.create('boss',[]);C.ensureScenario(d);const goal=C.orderedScenario(d).find(n=>n.type==='GOAL');
+ const action=C.insertScenarioAction(d,goal.id,'SPAWN_MOBS');action.count=12;action['spawn-mode']='REFILL';action['until-node']=goal.id;
+ d['chest-types']={};for(const id of ['common','rare','legendary','mythic'])d['chest-types'][id]={name:id,visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_'+id,rolls:1,table:[{material:'DIAMOND',weight:1,chance:100,amount:1}]};
+ assert.deepEqual(C.validateGraph(d),[]);
+ const payload=C.bundle([d]);assert.equal(payload.version,4);
+ const restored=C.parse(JSON.stringify(payload))[0];
+ for(const id of Object.keys(d['chest-types'])){assert.equal(restored['chest-types'][id].visual,'SOP_CUSTOM_BLOCKS');assert.equal(restored['chest-types'][id].model,'voidrift_'+id);}
+ assert.equal(restored.event.graph.nodes.find(n=>n.id===action.id)['until-node'],goal.id);
+ action['until-node']='missing';assert.ok(C.validateGraph(d).some(e=>e.includes('натиск')));
+});
+
+test('SopCustomBlocks type editor keeps its block ID separate from legacy VoidRift models',()=>{
+ const d=C.create('boss',[]);d['chest-types']={rare:{name:'Rare',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_rare',rolls:1,table:[{material:'DIAMOND',weight:1,chance:100,amount:1}]}};
+ const app=boot(JSON.stringify(C.archive([d])));click(app.document,'5. Награды и сундуки');
+ field(app.document,'ID блока SopCustomBlocks','My_Rare_Chest');
+ const saved=C.parse(app.storage.get('voidrift:editor:v1'))[0];assert.equal(saved['chest-types'].rare.model,'My_Rare_Chest');assert.deepEqual(C.validate(saved),[]);assert.equal(saved['chest-types'].rare.visual,'SOP_CUSTOM_BLOCKS');
+ assert.equal(app.requests.length,0);
 });
