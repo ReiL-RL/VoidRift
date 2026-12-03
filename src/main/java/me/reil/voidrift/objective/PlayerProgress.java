@@ -16,6 +16,23 @@ public final class PlayerProgress {
     private final Map<Integer, Integer> progress = new LinkedHashMap<Integer, Integer>();
     // Track which objectives have already played their completion sound
     private final Set<Integer> notifiedObjectives = new HashSet<Integer>();
+    private final Map<String, Double> fractions = new LinkedHashMap<String, Double>();
+    private final long joinedAt = System.currentTimeMillis();
+    private int questStage;
+    private long stageStartedAt = joinedAt;
+
+    public int getQuestStage() { return questStage; }
+    public void advanceQuestStage() { questStage++; stageStartedAt = System.currentTimeMillis(); }
+    public long getStageStartedAt() { return stageStartedAt; }
+    public long getJoinedAt() { return joinedAt; }
+
+    public int accumulate(String key, double amount) {
+        if (!Double.isFinite(amount) || amount <= 0) return 0;
+        double total = fractions.getOrDefault(key, 0.0D) + amount;
+        int whole = (int) Math.min(Integer.MAX_VALUE, Math.floor(total));
+        fractions.put(key, total - whole);
+        return whole;
+    }
 
     public PlayerProgress(UUID playerId) {
         this.playerId = playerId;
@@ -30,7 +47,8 @@ public final class PlayerProgress {
 
     public int addProgress(int objectiveIndex, int amount) {
         int current = getProgress(objectiveIndex);
-        int newVal = current + amount;
+        if (amount <= 0) return current;
+        int newVal = (int) Math.min(Integer.MAX_VALUE, (long) Math.max(0, current) + amount);
         progress.put(objectiveIndex, newVal);
         return newVal;
     }

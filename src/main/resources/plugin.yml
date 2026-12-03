@@ -3,18 +3,19 @@ version: ${project.version}
 main: me.reil.voidrift.VoidRiftPlugin
 api-version: 1.16
 author: Reil
-description: Event system - standalone or SkyBound addon. Zones, waves, portals, rewards.
-depend: [SopLib, EliteMobs, FreeMinecraftModels]
-softdepend: [SkyBound, MythicMobs, Citizens, Vault, PlaceholderAPI, SopCustomBlocks, SopItemsCreator]
+description: Event system - standalone or SkyBound addon. Rifts, waves, portals, rewards.
+depend: [SopLib]
+softdepend: [EliteMobs, FreeMinecraftModels, SkyBound, MythicMobs, Citizens, Vault, PlaceholderAPI, SopCustomBlocks, SopItemsCreator]
 commands:
   event:
     description: Event management command
     usage: /event [subcommand]
     aliases: [ev, events, rift]
-  eventadmin:
-    description: Event admin command
-    usage: /eventadmin [subcommand]
-    aliases: [evadmin, riftadmin]
+  riftadmin:
+    description: Пошаговая настройка и управление событиями
+    usage: /riftadmin
+    aliases: [eventadmin, evadmin]
+    permission: voidrift.admin
 permissions:
   voidrift.admin:
     description: Full admin access
@@ -23,5 +24,5 @@ permissions:
     description: Join events
     default: true
   voidrift.build:
-    description: Allows building and breaking blocks inside VoidRift arenas
+    description: Allows building and breaking blocks inside VoidRift rifts
     default: op

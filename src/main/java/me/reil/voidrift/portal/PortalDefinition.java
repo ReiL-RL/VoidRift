@@ -48,7 +48,7 @@ public final class PortalDefinition {
         this.previewSound = Sound.BLOCK_NOTE_BLOCK_PLING;
         this.previewSoundVolume = 1.0f;
         this.previewSoundPitch = 1.0f;
-        this.previewTitle = "&d✦ Событие начинается";
+        this.previewTitle = "&d✦ Разлом открывается";
         this.previewSubtitle = "&eЧерез {seconds} сек...";
         this.previewSeconds = 10;
     }

@@ -11,12 +11,19 @@ public final class QuestStage {
 
     private final List<Objective> objectives;
     private final String message;
+    private final boolean completeOnAll;
 
     public QuestStage(List<Objective> objectives, String message) {
+        this(objectives, message, true);
+    }
+
+    public QuestStage(List<Objective> objectives, String message, boolean completeOnAll) {
         this.objectives = objectives != null ? objectives : Collections.<Objective>emptyList();
         this.message = message;
+        this.completeOnAll = completeOnAll;
     }
 
     public List<Objective> getObjectives() { return objectives; }
     public String getMessage() { return message; }
+    public boolean isCompleteOnAll() { return completeOnAll; }
 }

@@ -111,6 +111,54 @@ public final class StatsManager {
         return null;
     }
 
+    public int getCompletions(UUID uuid, String eventId) {
+        PlayerStats stats = getStats(uuid, eventId);
+        return stats == null ? 0 : Math.max(0, stats.getCompletions());
+    }
+
+    public List<PlayerStats> getAllStats() {
+        List<PlayerStats> result = new ArrayList<PlayerStats>();
+        try {
+            PreparedStatement ps = connection.prepareStatement(
+                    "SELECT * FROM player_stats ORDER BY last_played DESC, uuid ASC, event_id ASC");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                result.add(fromResultSet(rs));
+            }
+            rs.close();
+            ps.close();
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Failed to get all stats: " + e.getMessage());
+        }
+        return result;
+    }
+
+    public List<PlayerStats> getStatsByPlayer(UUID uuid) {
+        List<PlayerStats> result = new ArrayList<PlayerStats>();
+        try {
+            PreparedStatement ps = connection.prepareStatement(
+                    "SELECT * FROM player_stats WHERE uuid = ? ORDER BY last_played DESC, event_id ASC");
+            ps.setString(1, uuid.toString());
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                result.add(fromResultSet(rs));
+            }
+            rs.close();
+            ps.close();
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Failed to get player stats list: " + e.getMessage());
+        }
+        return result;
+    }
+
+    public boolean resetStats(UUID uuid) {
+        return executeDelete("DELETE FROM player_stats WHERE uuid = ?", uuid.toString());
+    }
+
+    public boolean resetStats(UUID uuid, String eventId) {
+        return executeDelete("DELETE FROM player_stats WHERE uuid = ? AND event_id = ?", uuid.toString(), eventId);
+    }
+
     /**
      * Get aggregated stats for a player across all events.
      */
@@ -179,6 +227,21 @@ public final class StatsManager {
             ps.close();
         } catch (SQLException e) {
             plugin.getLogger().warning("Failed to execute stats update: " + e.getMessage());
+        }
+    }
+
+    private boolean executeDelete(String sql, Object... params) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            for (int i = 0; i < params.length; i++) {
+                ps.setString(i + 1, String.valueOf(params[i]));
+            }
+            ps.executeUpdate();
+            ps.close();
+            return true;
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Failed to execute stats delete: " + e.getMessage());
+            return false;
         }
     }
 

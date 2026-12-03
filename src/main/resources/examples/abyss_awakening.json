@@ -1,0 +1,378 @@
+{
+  "format": "voidrift-drafts",
+  "version": 2,
+  "drafts": [
+    {
+      "id": "abyss_awakening",
+      "event": {
+        "display-name": "Пробуждение Бездны",
+        "scope": "ARENA",
+        "type": "CUSTOM",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 720,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 6,
+        "exit-required": true,
+        "exit-opens-on-complete": true,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Разбудите первую печать: подойдите к руне у входа.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@seal_entrance"
+              }
+            ],
+            "graph-id": "stage_1"
+          },
+          {
+            "message": "Найдите вторую печать у левой статуи.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@seal_left"
+              }
+            ],
+            "graph-id": "stage_2"
+          },
+          {
+            "message": "Коснитесь третьей печати у саркофага.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@seal_coffin"
+              }
+            ],
+            "graph-id": "stage_3"
+          },
+          {
+            "message": "Печати сняты! Победите 12 хранителей святилища.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 12,
+                "target": "HUSK"
+              }
+            ],
+            "graph-id": "stage_4"
+          },
+          {
+            "message": "Ритуал начался. Выдержите 20 секунд натиска.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SURVIVE_TIME",
+                "amount": 20
+              }
+            ],
+            "graph-id": "stage_5"
+          },
+          {
+            "message": "Ваэль пробудился! Победите его за 3 минуты.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 1,
+                "target": "RAVAGER"
+              },
+              {
+                "type": "COMPLETE_BEFORE",
+                "amount": 180
+              }
+            ],
+            "graph-id": "stage_6"
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "DUNGEON_RUN",
+          "resources": false,
+          "pvp": false,
+          "control": false
+        },
+        "description": "Древние печати ослабли, и Бездна пробуждается. Войдите в забытое святилище и одолейте Ваэля, Скованного Пустотой, прежде чем он вырвется на свободу.",
+        "admission": {
+          "join-window-seconds": 60,
+          "max-entries": 1,
+          "lives": 3
+        },
+        "preview": {
+          "enabled": true,
+          "seconds": 20
+        },
+        "announcements": {
+          "enabled": true,
+          "warning-seconds": [
+            120,
+            60,
+            30
+          ]
+        },
+        "scoring": {
+          "default-kill": 2,
+          "boss-kill": 30
+        },
+        "graph": {
+          "enabled": true,
+          "nodes": [
+            {
+              "id": "start",
+              "type": "START",
+              "x": 40,
+              "y": 80
+            },
+            {
+              "id": "goal_1",
+              "type": "GOAL",
+              "stage": "stage_1",
+              "x": 320,
+              "y": 80
+            },
+            {
+              "id": "goal_2",
+              "type": "GOAL",
+              "stage": "stage_2",
+              "x": 600,
+              "y": 80
+            },
+            {
+              "id": "goal_3",
+              "type": "GOAL",
+              "stage": "stage_3",
+              "x": 880,
+              "y": 80
+            },
+            {
+              "id": "goal_4",
+              "type": "GOAL",
+              "stage": "stage_4",
+              "x": 1160,
+              "y": 80
+            },
+            {
+              "id": "goal_5",
+              "type": "GOAL",
+              "stage": "stage_5",
+              "x": 1440,
+              "y": 80
+            },
+            {
+              "id": "goal_6",
+              "type": "GOAL",
+              "stage": "stage_6",
+              "x": 1720,
+              "y": 80
+            },
+            {
+              "id": "step_1",
+              "type": "REWARD",
+              "x": 620,
+              "y": 600,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "abyss_relic": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": [],
+                "rolls": 1,
+                "roll-mode": "WEIGHTED"
+              }
+            },
+            {
+              "id": "success",
+              "type": "SUCCESS",
+              "x": 2000,
+              "y": 80
+            }
+          ],
+          "edges": [
+            {
+              "from": "start",
+              "to": "goal_1",
+              "port": "next"
+            },
+            {
+              "from": "goal_1",
+              "to": "goal_2",
+              "port": "next"
+            },
+            {
+              "from": "goal_2",
+              "to": "goal_3",
+              "port": "next"
+            },
+            {
+              "from": "goal_3",
+              "to": "goal_4",
+              "port": "next"
+            },
+            {
+              "from": "goal_4",
+              "to": "goal_5",
+              "port": "next"
+            },
+            {
+              "from": "goal_5",
+              "to": "goal_6",
+              "port": "next"
+            },
+            {
+              "from": "goal_6",
+              "to": "step_1",
+              "port": "next"
+            },
+            {
+              "from": "step_1",
+              "to": "success",
+              "port": "next"
+            }
+          ]
+        }
+      },
+      "mobs": [
+        {
+          "id": "HUSK",
+          "boss": false,
+          "wave": 0,
+          "weight": 1,
+          "name": "Хранитель печати"
+        },
+        {
+          "id": "RAVAGER",
+          "boss": true,
+          "wave": 0,
+          "weight": 1,
+          "name": "Ваэль, Скованный Пустотой"
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [
+          {
+            "material": "IRON_INGOT",
+            "amount": 3,
+            "weight": 1
+          }
+        ],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {
+        "abyss_relic": {
+          "name": "Реликварий Бездны",
+          "visual": "MODEL",
+          "model": "fantasy_chest",
+          "roll-mode": "WEIGHTED",
+          "min-rolls": 2,
+          "max-rolls": 3,
+          "table": [
+            {
+              "material": "DIAMOND",
+              "amount": 2,
+              "weight": 35,
+              "chance": 100
+            },
+            {
+              "material": "EMERALD",
+              "amount": 6,
+              "weight": 30,
+              "chance": 100
+            },
+            {
+              "material": "EXPERIENCE_BOTTLE",
+              "amount": 12,
+              "weight": 25,
+              "chance": 100
+            },
+            {
+              "material": "GOLDEN_APPLE",
+              "amount": 1,
+              "weight": 9,
+              "chance": 100
+            },
+            {
+              "material": "ENCHANTED_GOLDEN_APPLE",
+              "amount": 1,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        }
+      },
+      "arena-settings": {
+        "max-mobs": 4,
+        "scale": 0,
+        "interval": 6,
+        "initial-min": 2,
+        "initial-max": 2,
+        "cycle-min": 1,
+        "cycle-max": 1,
+        "boss-count": 1,
+        "boss-on-start": true,
+        "minions-initial-min": 0,
+        "minions-initial-max": 0,
+        "minions-cycle-min": 0,
+        "minions-cycle-max": 0
+      },
+      "arena-options": {
+        "loot-cleanup-delay-seconds": 180,
+        "modifiers": {
+          "mode": "DISABLED"
+        }
+      }
+    }
+  ]
+}

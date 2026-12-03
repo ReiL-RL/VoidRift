@@ -184,6 +184,8 @@ public final class IslandWarManager {
                             plugin.getLang().msgFor(p, "messages.island-war.victory-subtitle"),
                             10, 80, 20);
                     p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
+                    plugin.getSkyBoundHook().trackMission(p, "CUSTOM", "VOIDRIFT_WIN_ISLAND_WAR", 1);
+                    plugin.getSkyBoundHook().trackMission(p, "CUSTOM", "VOIDRIFT_EVENT_" + normalizeMissionPart(event.getDefinition().getId()) + "_WIN_ISLAND_WAR", 1);
                 }
             }
         }
@@ -254,6 +256,10 @@ public final class IslandWarManager {
                             plugin.getLang().msgFor(atk, "messages.island-war.kill-subtitle", vars("island", victimName)),
                             10, 60, 20);
                     atk.playSound(atk.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.2f);
+                    plugin.getSkyBoundHook().trackMission(atk, "CUSTOM", "VOIDRIFT_DESTROY_HEART", 1);
+                    if (session != null) {
+                        plugin.getSkyBoundHook().trackMission(atk, "CUSTOM", "VOIDRIFT_EVENT_" + normalizeMissionPart(session.getEventId()) + "_DESTROY_HEART", 1);
+                    }
                 }
             }
         }
@@ -354,6 +360,31 @@ public final class IslandWarManager {
             p.spigot().sendMessage(ChatMessageType.ACTION_BAR,
                     TextComponent.fromLegacyText(ChatColor.translateAlternateColorCodes('&', msg)));
         } catch (Throwable ignored) {}
+    }
+
+    private String normalizeMissionPart(String value) {
+        if (value == null) return "";
+        String upper = value.trim().toUpperCase(java.util.Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        boolean lastUnderscore = false;
+        for (int i = 0; i < upper.length(); i++) {
+            char c = upper.charAt(i);
+            boolean ok = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+            if (ok) {
+                sb.append(c);
+                lastUnderscore = false;
+            } else if (!lastUnderscore) {
+                sb.append('_');
+                lastUnderscore = true;
+            }
+        }
+        while (sb.length() > 0 && sb.charAt(sb.length() - 1) == '_') {
+            sb.deleteCharAt(sb.length() - 1);
+        }
+        while (sb.length() > 0 && sb.charAt(0) == '_') {
+            sb.deleteCharAt(0);
+        }
+        return sb.toString();
     }
 
     private String getHeartBlockId() {

@@ -29,10 +29,47 @@ public final class LootTable {
         return Collections.unmodifiableList(entries);
     }
 
+    public boolean hasWeightedEntries() {
+        for (LootEntry entry : entries) {
+            if (entry.getWeight() > 0) return true;
+        }
+        return false;
+    }
+
+    public List<LootEntry> rollWeighted(int rolls) {
+        List<LootEntry> result = new ArrayList<LootEntry>();
+        if (rolls <= 0 || entries.isEmpty()) return result;
+
+        int totalWeight = 0;
+        for (LootEntry entry : entries) {
+            totalWeight += Math.max(0, entry.getWeight());
+        }
+        if (totalWeight <= 0) return result;
+
+        for (int i = 0; i < rolls; i++) {
+            int roll = random.nextInt(totalWeight);
+            int cursor = 0;
+            for (LootEntry entry : entries) {
+                int weight = Math.max(0, entry.getWeight());
+                if (weight <= 0) continue;
+                cursor += weight;
+                if (roll < cursor) {
+                    result.add(entry);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
     /**
      * Roll loot and drop items at the given location.
      */
     public void rollAndDrop(Location location) {
+        rollAndDrop(location, item -> {});
+    }
+
+    public void rollAndDrop(Location location, java.util.function.Consumer<ItemStack> prepare) {
         if (location == null || location.getWorld() == null) return;
         for (LootEntry entry : entries) {
             if (random.nextDouble() <= entry.getChance()) {
@@ -58,6 +95,7 @@ public final class LootTable {
                     }
                 }
 
+                prepare.accept(item);
                 location.getWorld().dropItemNaturally(location, item);
             }
         }

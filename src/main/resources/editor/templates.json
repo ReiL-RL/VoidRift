@@ -1,0 +1,1683 @@
+{
+  "format": "voidrift-drafts",
+  "version": 1,
+  "drafts": [
+    {
+      "id": "global_mine",
+      "event": {
+        "display-name": "Шахтёрская смена",
+        "scope": "GLOBAL",
+        "type": "CUSTOM",
+        "participation": "AUTO",
+        "worlds": [
+          "skybound_islands"
+        ],
+        "duration-seconds": 900,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 1000,
+        "exit-required": false,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Добудь 128 железной руды.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "MINE_BLOCK",
+                "amount": 128,
+                "target": "IRON_ORE"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "NONE",
+          "resources": false,
+          "pvp": false,
+          "control": false
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "global_hunt",
+      "event": {
+        "display-name": "Ночной дозор",
+        "scope": "GLOBAL",
+        "type": "CUSTOM",
+        "participation": "AUTO",
+        "worlds": [
+          "skybound_islands"
+        ],
+        "duration-seconds": 900,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 1000,
+        "exit-required": false,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Победи 25 зомби.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 25,
+                "target": "ZOMBIE"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "NONE",
+          "resources": false,
+          "pvp": false,
+          "control": false
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "global_collect",
+      "event": {
+        "display-name": "Алмазный сбор",
+        "scope": "GLOBAL",
+        "type": "CUSTOM",
+        "participation": "AUTO",
+        "worlds": [
+          "skybound_islands"
+        ],
+        "duration-seconds": 900,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 1000,
+        "exit-required": false,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Подбери 8 алмазов.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "COLLECT_ITEM",
+                "amount": 8,
+                "target": "DIAMOND"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "NONE",
+          "resources": false,
+          "pvp": false,
+          "control": false
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "waves",
+      "event": {
+        "display-name": "Три волны",
+        "scope": "ARENA",
+        "type": "WAVE_SURVIVAL",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Зачистите три волны.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CLEAR_WAVES",
+                "amount": 3
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "boss": false,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "boss",
+      "event": {
+        "display-name": "Страж разлома",
+        "scope": "ARENA",
+        "type": "BOSS_FIGHT",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Победите стража.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "boss": true,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": true,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [
+          {
+            "material": "IRON_INGOT",
+            "amount": 3,
+            "weight": 1
+          }
+        ],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "rush",
+      "event": {
+        "display-name": "Испытание стражей",
+        "scope": "ARENA",
+        "type": "BOSS_RUSH",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Победите трёх стражей.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 3
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "boss": true,
+          "wave": 0,
+          "weight": 1
+        },
+        {
+          "id": "SKELETON",
+          "boss": true,
+          "wave": 0,
+          "weight": 1
+        },
+        {
+          "id": "WITHER_SKELETON",
+          "boss": true,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": true,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [
+          {
+            "material": "IRON_INGOT",
+            "amount": 3,
+            "weight": 1
+          }
+        ],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "dungeon",
+      "event": {
+        "display-name": "Две комнаты",
+        "scope": "ARENA",
+        "type": "DUNGEON_RUN",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Зачистите комнату: 10 зомби.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 10,
+                "target": "ZOMBIE"
+              }
+            ]
+          },
+          {
+            "message": "Победите финального стража.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 1,
+                "target": "SKELETON"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "boss": false,
+          "wave": 0,
+          "weight": 1
+        },
+        {
+          "id": "SKELETON",
+          "boss": true,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": true,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [
+          {
+            "material": "IRON_INGOT",
+            "amount": 3,
+            "weight": 1
+          }
+        ],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "loot",
+      "event": {
+        "display-name": "Затерянный клад",
+        "scope": "ARENA",
+        "type": "LOOT_HUNT",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Забери три предмета из сундука.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "COLLECT_FROM_CHEST",
+                "amount": 3
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [
+        {
+          "material": "BREAD",
+          "amount": 3,
+          "weight": 1
+        }
+      ],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": true
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "custom",
+      "event": {
+        "display-name": "Свой сценарий",
+        "scope": "ARENA",
+        "type": "CUSTOM",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Продержись минуту. Замени эту задачу своими целями.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SURVIVE_TIME",
+                "amount": 60
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "combat",
+      "event": {
+        "display-name": "Обычный PvE-разлом",
+        "scope": "ARENA",
+        "type": "CUSTOM",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Победи 15 зомби.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 15,
+                "target": "ZOMBIE"
+              }
+            ]
+          }
+        ],
+        "mechanics": {
+          "mob-spawning": "DUNGEON_RUN"
+        },
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "boss": false,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "resources",
+      "event": {
+        "display-name": "Гонка ресурсов",
+        "scope": "ARENA",
+        "type": "RESOURCE_RACE",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "TIMER",
+        "winner-mode": "TOP_SCORE",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Набери 100 очков за ресурсы.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SCORE_POINTS",
+                "amount": 100
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "pvp",
+      "event": {
+        "display-name": "PvP-арена",
+        "scope": "ARENA",
+        "type": "PVP_ARENA",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 2,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Набери 10 очков за PvP.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SCORE_POINTS",
+                "amount": 10
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "timed",
+      "event": {
+        "display-name": "Испытание на время",
+        "scope": "ARENA",
+        "type": "TIMED_CHALLENGE",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Пройди 100 блоков за две минуты.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "TRAVEL_DISTANCE",
+                "amount": 100
+              },
+              {
+                "type": "COMPLETE_BEFORE",
+                "amount": 120
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "capture",
+      "event": {
+        "display-name": "Удержание точки",
+        "scope": "ARENA",
+        "type": "CAPTURE_POINT",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Удерживай точку и набери 60 очков.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SCORE_POINTS",
+                "amount": 60
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "capture_pve",
+      "event": {
+        "display-name": "Точка и мобы",
+        "scope": "ARENA",
+        "type": "CAPTURE_POINT",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Удерживай точку и набери 100 очков.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SCORE_POINTS",
+                "amount": 100
+              }
+            ]
+          }
+        ],
+        "mechanics": {
+          "mob-spawning": "DUNGEON_RUN"
+        },
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "boss": false,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "escort",
+      "event": {
+        "display-name": "Маршрут / сопровождение",
+        "scope": "ARENA",
+        "type": "ESCORT",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Пройди к контрольной точке.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@checkpoint"
+              }
+            ]
+          },
+          {
+            "message": "Выйди через портал.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "USE_PORTAL",
+                "amount": 1,
+                "target": "exit"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "hill",
+      "event": {
+        "display-name": "Царь горы",
+        "scope": "ARENA",
+        "type": "KING_OF_THE_HILL",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "TIMER",
+        "winner-mode": "TOP_SCORE",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Набери больше очков удержания.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SCORE_POINTS",
+                "amount": 120
+              }
+            ]
+          }
+        ],
+        "control": {
+          "contested-stops-scoring": true
+        },
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "extraction",
+      "event": {
+        "display-name": "Забрать артефакт и выйти",
+        "scope": "ARENA",
+        "type": "EXTRACTION",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Забери артефакт из сундука.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "COLLECT_FROM_CHEST",
+                "amount": 1,
+                "target": "artifact"
+              }
+            ]
+          },
+          {
+            "message": "Выйди с артефактом.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "USE_PORTAL",
+                "amount": 1,
+                "target": "exit"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        }
+      },
+      "mobs": [],
+      "loot": [
+        {
+          "material": "BREAD",
+          "amount": 1,
+          "weight": 1
+        }
+      ],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": true
+      },
+      "chest-types": {}
+    },
+    {
+      "id": "island_war",
+      "event": {
+        "display-name": "Война островов",
+        "scope": "ARENA",
+        "type": "ISLAND_WAR",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": false,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "NONE",
+          "resources": false,
+          "pvp": false,
+          "control": false
+        },
+        "objectives": []
+      },
+      "mobs": [],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {}
+    }
+  ],
+  "expectedPoints": {
+    "global_mine": [],
+    "global_hunt": [],
+    "global_collect": [],
+    "waves": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "mob_ZOMBIE"
+    ],
+    "boss": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "mob_ZOMBIE"
+    ],
+    "rush": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "mob_ZOMBIE",
+      "mob_SKELETON",
+      "mob_WITHER_SKELETON"
+    ],
+    "dungeon": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "mob_ZOMBIE",
+      "mob_SKELETON"
+    ],
+    "loot": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "loot"
+    ],
+    "custom": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit"
+    ],
+    "combat": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "mob_ZOMBIE"
+    ],
+    "resources": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit"
+    ],
+    "pvp": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit"
+    ],
+    "timed": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit"
+    ],
+    "capture": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "control"
+    ],
+    "capture_pve": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "mob_ZOMBIE",
+      "control"
+    ],
+    "escort": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "goal_checkpoint"
+    ],
+    "hill": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "control"
+    ],
+    "extraction": [
+      "arena_min",
+      "arena_max",
+      "entry",
+      "arrival",
+      "exit",
+      "loot"
+    ],
+    "island_war": []
+  }
+}

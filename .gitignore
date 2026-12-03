@@ -1,7 +1,13 @@
 target/
+.tools/editor-dom/
+.tools/
+node_modules/
+logs/
+opendesign/
+*.log
 *.class
 *.jar
-!releases/*.jar
+releases/
 .idea/
 *.iml
 .settings/
@@ -10,3 +16,5 @@ target/
 bin/
 out/
 dependency-reduced-pom.xml
+
+IMPLEMENTATION_PLAN.md

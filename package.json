@@ -1,0 +1,15 @@
+{
+  "name": "voidrift-editor-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline VoidRift editor checks and catalog generation",
+  "scripts": {
+    "test": "node --test src/test/js/editor.test.cjs",
+    "catalog": "node assets/build_wizard_catalog.cjs",
+    "examples": "node assets/build_full_editor_example.cjs && node assets/build_abyss_awakening.cjs && node assets/build_spawn_groups.cjs"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  },
+  "engines": { "node": ">=20" }
+}

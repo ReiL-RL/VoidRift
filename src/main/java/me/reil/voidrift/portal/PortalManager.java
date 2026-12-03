@@ -2,6 +2,7 @@ package me.reil.voidrift.portal;
 
 import me.reil.voidrift.config.EventsConfig;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -33,7 +34,7 @@ import java.util.UUID;
  * 1. Entry portal (static or dynamic) — walking into it teleports to event location
  * 2. Exit portal — on event location, only way to leave
  * 3. Return point — where players go when event ends or they exit
- * 4. Commands blocked inside event zone (without permission)
+ * 4. Commands blocked inside event arena (without permission)
  */
 public final class PortalManager {
 
@@ -41,11 +42,14 @@ public final class PortalManager {
     private final EventsConfig config;
     private final Map<String, List<PortalDefinition>> eventPortals = new LinkedHashMap<String, List<PortalDefinition>>();
     private final Set<String> activeEventIds = new HashSet<String>();
+    private final Set<String> exitOpenEventIds = new HashSet<String>();
     private final Map<UUID, Location> returnLocations = new LinkedHashMap<UUID, Location>();
     private final Map<UUID, String> playerEventIds = new LinkedHashMap<UUID, String>();
     private final Map<String, List<ArmorStand>> portalLabels = new LinkedHashMap<String, List<ArmorStand>>();
     private final Set<UUID> playersInEvent = new HashSet<UUID>();
     private BukkitTask ambientTask;
+    private static final String LABEL_TAG = "voidrift_portal_label";
+    private static final String LABEL_EVENT_PREFIX = "voidrift_event_";
 
     private static final long COOLDOWN_MS = 2000L;
     private final Map<UUID, Long> teleportCooldowns = new LinkedHashMap<UUID, Long>();
@@ -60,7 +64,18 @@ public final class PortalManager {
     // === Lifecycle ===
 
     public void buildPortal(String eventId) {
+        buildPortal(eventId, true);
+    }
+
+    public void buildPortal(String eventId, boolean includeExitPortals) {
         activeEventIds.add(eventId);
+        if (includeExitPortals) {
+            exitOpenEventIds.add(eventId);
+        } else {
+            exitOpenEventIds.remove(eventId);
+        }
+        purgeStalePortalLabels();
+        purgePortalLabels(eventId);
         List<PortalDefinition> portals = eventPortals.get(eventId);
         if (portals == null || portals.isEmpty()) {
             plugin.getLogger().warning("No portals configured for event: " + eventId);
@@ -68,6 +83,7 @@ public final class PortalManager {
         }
 
         for (PortalDefinition portal : portals) {
+            if (portal.getType() == PortalType.EXIT && !includeExitPortals) continue;
             if (portal.getType() == PortalType.DYNAMIC) {
                 portal.rollDynamicLocation();
             }
@@ -82,9 +98,30 @@ public final class PortalManager {
         }
     }
 
+    public void openExitPortals(String eventId) {
+        if (eventId == null || !activeEventIds.contains(eventId)) return;
+        if (!exitOpenEventIds.add(eventId)) return;
+        List<PortalDefinition> portals = eventPortals.get(eventId);
+        if (portals == null || portals.isEmpty()) return;
+        for (PortalDefinition portal : portals) {
+            if (portal.getType() != PortalType.EXIT) continue;
+            Location loc = portal.getActiveLocation();
+            if (loc == null) loc = portal.getLocation();
+            if (loc != null && loc.getWorld() != null) {
+                loc.getWorld().playSound(loc, Sound.BLOCK_PORTAL_TRIGGER, 1.0f, 1.8f);
+                spawnPortalLabel(eventId, portal, loc);
+                plugin.getLogger().info("Exit portal " + portal.getId() + " unlocked at "
+                        + (int) loc.getX() + "," + (int) loc.getY() + "," + (int) loc.getZ());
+            }
+        }
+    }
+
     public void destroyPortal(String eventId) {
         activeEventIds.remove(eventId);
+        exitOpenEventIds.remove(eventId);
         removePortalLabels(eventId);
+        purgePortalLabels(eventId);
+        purgeStalePortalLabels();
         List<PortalDefinition> portals = eventPortals.get(eventId);
         if (portals != null) {
             for (PortalDefinition portal : portals) {
@@ -123,44 +160,53 @@ public final class PortalManager {
                             String currentEvent = playerEventIds.get(player.getUniqueId());
                             if (currentEvent != null && !currentEvent.equals(eventId)) continue;
                         }
-                        // Teleport INTO event + auto-join
+                        // Reject a full/finished session before moving or recording a return point.
+                        me.reil.voidrift.VoidRiftPlugin vrEntry = (me.reil.voidrift.VoidRiftPlugin) plugin;
+                        me.reil.voidrift.event.ActiveEvent entering = vrEntry.getEventManager().getActiveEvent(eventId);
+                        if (entering == null || entering.isFinished() || !player.hasPermission("voidrift.join")) return false;
+                        if (entering.getParticipants().size() >= entering.getDefinition().getMaxPlayers()
+                                && !entering.isParticipant(player.getUniqueId())) return false;
                         Location dest = portal.getDestination();
                         if (dest == null || dest.getWorld() == null) continue;
-                        returnLocations.put(player.getUniqueId(), player.getLocation().clone());
+                        Location origin = player.getLocation().clone();
+                        if (!player.teleport(dest)) return false;
+                        if (!vrEntry.getEventManager().joinEvent(player, eventId)) {
+                            player.teleport(origin);
+                            return false;
+                        }
+                        returnLocations.putIfAbsent(player.getUniqueId(), origin);
                         playersInEvent.add(player.getUniqueId());
                         playerEventIds.put(player.getUniqueId(), eventId);
-                        player.teleport(dest);
+                        vrEntry.getObjectiveTracker().onPortalUse(eventId, player.getUniqueId(), portal.getId());
+                        vrEntry.getObjectiveTracker().onEnterZone(eventId, player.getUniqueId(), entering.getDefinition().getArenaId());
+                        player.sendMessage(vrEntry.getLang().msg("messages.portal.enter"));
                         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
-                        // Use lang message
-                        try {
-                            me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
-                            player.sendMessage(vr.getLang().msg("messages.portal.enter"));
-                            if (vr.getSoundManager() != null) vr.getSoundManager().playSound(player, "portal-enter");
-                        } catch (Exception e2) {
-                            player.sendMessage(((me.reil.voidrift.VoidRiftPlugin) plugin).getLang().msg("messages.portal.enter"));
-                        }
-                        // Auto-join event as participant
-                        try {
-                            me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
-                            vr.getEventManager().joinEvent(player, eventId);
-                            vr.getObjectiveTracker().onPortalUse(eventId, player.getUniqueId(), portal.getId());
-                        } catch (Exception ignored) {}
                         setCooldown(player.getUniqueId());
                         return true;
 
                     case EXIT:
+                        if (!eventId.equals(playerEventIds.get(player.getUniqueId()))) continue;
+                        if (!exitOpenEventIds.contains(eventId)) {
+                            try {
+                                me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
+                                player.sendMessage(vr.getLang().msg("messages.portal.exit-locked"));
+                            } catch (Exception ignored) {}
+                            setCooldown(player.getUniqueId());
+                            return true;
+                        }
                         // Teleport OUT of event
-                        Location returnLoc = returnLocations.remove(player.getUniqueId());
+                        Location returnLoc = returnLocations.get(player.getUniqueId());
                         if (returnLoc == null) returnLoc = portal.getDestination();
                         if (returnLoc == null) returnLoc = player.getWorld().getSpawnLocation();
+                        if (!player.teleport(returnLoc)) return false;
+                        returnLocations.remove(player.getUniqueId());
                         playersInEvent.remove(player.getUniqueId());
                         playerEventIds.remove(player.getUniqueId());
                         try {
                             me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
+                            vr.getObjectiveTracker().onPortalUse(eventId, player.getUniqueId(), portal.getId(), "exit");
                             vr.getEventManager().leaveEvent(player, eventId);
-                            vr.getObjectiveTracker().onPortalUse(eventId, player.getUniqueId(), portal.getId());
                         } catch (Exception ignored) {}
-                        player.teleport(returnLoc);
                         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.2f);
                         // Use lang message
                         try {
@@ -174,10 +220,11 @@ public final class PortalManager {
                         return true;
 
                     case INTERMEDIATE:
-                        // Teleport between zones
+                        if (!eventId.equals(playerEventIds.get(player.getUniqueId()))) continue;
+                        // Teleport between arena portals
                         Location intDest = portal.getDestination();
                         if (intDest == null || intDest.getWorld() == null) continue;
-                        player.teleport(intDest);
+                        if (!player.teleport(intDest)) return false;
                         try {
                             me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
                             vr.getObjectiveTracker().onPortalUse(eventId, player.getUniqueId(), portal.getId());
@@ -195,6 +242,13 @@ public final class PortalManager {
 
     public boolean isPlayerInEvent(UUID playerId) {
         return playersInEvent.contains(playerId);
+    }
+
+    public void releasePlayer(UUID playerId) {
+        if (playerId == null) return;
+        playersInEvent.remove(playerId);
+        returnLocations.remove(playerId);
+        playerEventIds.remove(playerId);
     }
 
     public void returnAllPlayers(String eventId) {
@@ -341,6 +395,7 @@ public final class PortalManager {
      */
     public void reloadPortals() {
         eventPortals.clear();
+        purgeAllPortalLabels();
         loadPortals();
     }
     public Collection<PortalDefinition> getPortals(String eventId) {
@@ -357,6 +412,7 @@ public final class PortalManager {
         for (String eventId : new ArrayList<String>(portalLabels.keySet())) {
             removePortalLabels(eventId);
         }
+        purgeAllPortalLabels();
         // Return everyone
         for (UUID playerId : new ArrayList<UUID>(playersInEvent)) {
             Player player = Bukkit.getPlayer(playerId);
@@ -379,10 +435,12 @@ public final class PortalManager {
             public void run() {
                 tick++;
                 boolean detailed = tick % 2 == 0;
+                if (tick % 200 == 0) purgeStalePortalLabels();
                 for (String eventId : activeEventIds) {
                     List<PortalDefinition> portals = eventPortals.get(eventId);
                     if (portals == null) continue;
                     for (PortalDefinition portal : portals) {
+                        if (portal.getType() == PortalType.EXIT && !exitOpenEventIds.contains(eventId)) continue;
                         Location loc = portal.getActiveLocation();
                         if (loc == null || loc.getWorld() == null) continue;
                         Particle particle = getConfiguredParticle(portal.getType());
@@ -452,6 +510,10 @@ public final class PortalManager {
             stand.setMarker(true);
         } catch (NoSuchMethodError ignored) {}
         try {
+            stand.addScoreboardTag(LABEL_TAG);
+            stand.addScoreboardTag(LABEL_EVENT_PREFIX + eventId.toLowerCase(java.util.Locale.ROOT));
+        } catch (NoSuchMethodError ignored) {}
+        try {
             me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
             stand.setCustomName(vr.getLang().color(format.replace("{event}", name).replace("{id}", eventId)));
         } catch (Exception e) {
@@ -476,15 +538,91 @@ public final class PortalManager {
         }
     }
 
+    private void purgePortalLabels(String eventId) {
+        String eventTag = LABEL_EVENT_PREFIX + eventId.toLowerCase(java.util.Locale.ROOT);
+        String displayName = eventId;
+        try {
+            me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
+            me.reil.voidrift.event.EventDefinition def = vr.getEventManager().getDefinition(eventId);
+            if (def != null) displayName = ChatColor.stripColor(vr.getLang().color(def.getDisplayName()));
+        } catch (Exception ignored) {}
+        for (World world : Bukkit.getWorlds()) {
+            for (ArmorStand stand : world.getEntitiesByClass(ArmorStand.class)) {
+                String name = stand.getCustomName();
+                String cleanName = name != null ? ChatColor.stripColor(name) : null;
+                if (cleanName != null && (cleanName.contains(eventId) || cleanName.contains(displayName))) {
+                    stand.remove();
+                    continue;
+                }
+                try {
+                    if (stand.getScoreboardTags().contains(LABEL_TAG)
+                            && stand.getScoreboardTags().contains(eventTag)) {
+                        stand.remove();
+                    }
+                } catch (NoSuchMethodError ignored) {
+                    if (name != null && name.contains(eventId)) {
+                        stand.remove();
+                    }
+                }
+            }
+        }
+    }
+
+    private void purgeAllPortalLabels() {
+        for (World world : Bukkit.getWorlds()) {
+            for (ArmorStand stand : world.getEntitiesByClass(ArmorStand.class)) {
+                if (isVoidRiftPortalLabel(stand)) {
+                    stand.remove();
+                }
+            }
+        }
+        portalLabels.clear();
+    }
+
+    private void purgeStalePortalLabels() {
+        Set<String> activeTags = new HashSet<String>();
+        for (String eventId : activeEventIds) {
+            activeTags.add(LABEL_EVENT_PREFIX + eventId.toLowerCase(java.util.Locale.ROOT));
+        }
+
+        for (World world : Bukkit.getWorlds()) {
+            for (ArmorStand stand : world.getEntitiesByClass(ArmorStand.class)) {
+                if (!isVoidRiftPortalLabel(stand)) continue;
+                boolean active = false;
+                try {
+                    for (String tag : stand.getScoreboardTags()) {
+                        if (activeTags.contains(tag)) {
+                            active = true;
+                            break;
+                        }
+                    }
+                } catch (NoSuchMethodError ignored) {}
+                if (!active) stand.remove();
+            }
+        }
+    }
+
+    private boolean isVoidRiftPortalLabel(ArmorStand stand) {
+        if (stand == null || stand.isDead()) return false;
+        try {
+            if (stand.getScoreboardTags().contains(LABEL_TAG)) return true;
+        } catch (NoSuchMethodError ignored) {}
+
+        String name = stand.getCustomName();
+        String clean = name != null ? ChatColor.stripColor(name).trim() : "";
+        return clean.startsWith("✦ ") && !stand.isVisible();
+    }
+
     // === Config loading ===
 
     private void loadPortals() {
         File file = new File(plugin.getDataFolder(), "portals.yml");
         if (!file.exists()) { plugin.saveResource("portals.yml", false); }
 
-        FileConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+        FileConfiguration cfg = me.reil.voidrift.config.StrictYaml.load(file);
         ConfigurationSection section = cfg.getConfigurationSection("portals");
-        if (section == null) return;
+        if (section == null) throw new IllegalArgumentException("Expected portals mapping");
+        eventPortals.clear();
 
         for (String eventId : section.getKeys(false)) {
             ConfigurationSection eventSection = section.getConfigurationSection(eventId);

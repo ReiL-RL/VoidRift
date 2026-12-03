@@ -2,7 +2,6 @@ package me.reil.voidrift.wizard;
 
 import me.reil.voidrift.VoidRiftPlugin;
 import me.reil.voidrift.portal.PortalType;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -179,8 +178,8 @@ public final class SetupWizard {
             player.sendMessage(plugin.getLang().msg("messages.wizard.exit-set"));
             session.setStep(WizardStep.SET_RETURN);
             refreshStep(player, session);
-            player.sendMessage(ChatColor.YELLOW + "Шаг 5: Встань там, куда игрок вернётся после выхода, и нажми ПКМ зелёным блоком.");
-            player.sendMessage(ChatColor.GRAY + "Обычно это точка рядом с входным порталом/спавном.");
+            player.sendMessage(plugin.getLang().msg("messages.wizard.step-return"));
+            player.sendMessage(plugin.getLang().msg("messages.wizard.step-return-hint"));
         }
         return true;
     }
@@ -282,7 +281,7 @@ public final class SetupWizard {
                 session.setStep(WizardStep.SET_DEST);
                 refreshStep(player, session);
                 player.sendMessage(plugin.getLang().msg("messages.wizard.skip-entry"));
-                player.sendMessage(ChatColor.GRAY + "Использую текущую позицию как вход.");
+                player.sendMessage(plugin.getLang().msg("messages.wizard.skip-entry-current"));
                 return;
             case SET_DEST:
                 plugin.getPortalManager().createPortal(session.getEventId(), "entry", session.getEntryType());
@@ -290,30 +289,26 @@ public final class SetupWizard {
                 session.setStep(WizardStep.SET_EXIT);
                 refreshStep(player, session);
                 player.sendMessage(plugin.getLang().msg("messages.wizard.skip-dest"));
-                player.sendMessage(ChatColor.GRAY + "Использую текущую позицию как точку телепорта в событие.");
+                player.sendMessage(plugin.getLang().msg("messages.wizard.skip-dest-current"));
                 return;
             case ADD_DYNAMIC_POS:
                 if (session.getDynamicCount() <= 0) {
                     plugin.getPortalManager().addDynamicLocation(session.getEventId(), "entry", player.getLocation());
                     session.incrementDynamicCount();
-                    player.sendMessage(ChatColor.GRAY + "Добавил текущую позицию как динамическую точку входа.");
+                    player.sendMessage(plugin.getLang().msg("messages.wizard.skip-dynamic-current"));
                 }
                 session.setStep(WizardStep.SET_EXIT);
                 refreshStep(player, session);
                 player.sendMessage(plugin.getLang().msg("messages.wizard.skip-dynamic"));
                 return;
             case SET_EXIT:
-                plugin.getPortalManager().createPortal(session.getEventId(), "exit", PortalType.EXIT);
-                plugin.getPortalManager().setPortalLocation(session.getEventId(), "exit", player.getLocation());
-                session.setStep(WizardStep.SET_RETURN);
-                refreshStep(player, session);
+                moveToIntermediateStep(player, session);
                 player.sendMessage(plugin.getLang().msg("messages.wizard.skip-exit"));
-                player.sendMessage(ChatColor.GRAY + "Использую текущую позицию как выход из события.");
                 return;
             case SET_RETURN:
                 setDefaultReturn(player, session);
                 moveToIntermediateStep(player, session);
-                player.sendMessage(ChatColor.YELLOW + "▶ Точка возврата пропущена. Использую безопасную точку по умолчанию.");
+                player.sendMessage(plugin.getLang().msg("messages.wizard.skip-return"));
                 return;
             case ADD_INTERMEDIATE:
                 finishWizard(player, session);
@@ -324,12 +319,10 @@ public final class SetupWizard {
     }
 
     private void handleBack(Player player, WizardSession session) {
-        WizardStep prev = session.getPreviousStep();
-        if (prev == null) {
+        if (!session.goBack()) {
             player.sendMessage(plugin.getLang().msg("messages.wizard.back-nowhere"));
             return;
         }
-        session.goBack();
         refreshStep(player, session);
         Map<String, String> v = new HashMap<String, String>();
         v.put("step", stepName(session.getStep()));
@@ -421,7 +414,7 @@ public final class SetupWizard {
             case SET_DEST: return plugin.getLang().msg("messages.wizard.step-dest");
             case ADD_DYNAMIC_POS: return plugin.getLang().msg("messages.wizard.step-dynamic-pos");
             case SET_EXIT: return plugin.getLang().msg("messages.wizard.step-exit");
-            case SET_RETURN: return "Возврат";
+            case SET_RETURN: return plugin.getLang().msg("messages.wizard.step-return-name");
             case ADD_INTERMEDIATE: return plugin.getLang().msg("messages.wizard.step-intermediate");
             default: return step.name();
         }

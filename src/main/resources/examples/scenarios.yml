@@ -1,0 +1,226 @@
+# ПРИМЕРЫ, НЕ АКТИВНЫЕ СОБЫТИЯ. Плагин не запускает этот файл.
+# Скопируй нужный блок внутрь events: в events.yml, замени arena на ID своей арены,
+# настрой арены/порталы, затем /riftadmin reload и /riftadmin validate <id>.
+# schedule: MANUAL оставляет запуск под твоим контролем.
+# Справка: SCENARIOS.txt. Сначала тестируй на обычном игроке без OP.
+events:
+  waves:
+    display-name: "&5Три волны"
+    type: WAVE_SURVIVAL
+    arena: your_arena
+    schedule: MANUAL
+    duration-seconds: 600
+    complete-on: ALL
+    objectives:
+      - type: CLEAR_WAVES
+        amount: 3
+
+  boss:
+    display-name: "&cСтраж разлома"
+    type: BOSS_FIGHT
+    arena: your_arena
+    schedule: MANUAL
+    objectives:
+      - type: KILL_BOSS
+        amount: 1
+    # В arenas.yml нужен моб с boss: true и точкой спавна.
+
+  resource_race:
+    display-name: "&eГонка шахтёров"
+    type: RESOURCE_RACE
+    arena: your_arena
+    schedule: MANUAL
+    finish-mode: TIMER
+    winner-mode: TOP_SCORE
+    winner-count: 3
+    min-score-to-win: 1
+    duration-seconds: 180
+    resource-race:
+      default-block-score: 0
+      default-item-score: 0
+      blocks:
+        COAL_ORE: 1
+        IRON_ORE: 3
+        DIAMOND_ORE: 10
+    objectives:
+      - type: SCORE_POINTS
+        amount: 100
+    # Очки за добычу И подбор одновременно обычно дают двойное начисление.
+
+  pvp:
+    display-name: "&cАрена соперников"
+    type: PVP_ARENA
+    arena: your_arena
+    schedule: MANUAL
+    min-players: 2
+    finish-mode: TIMER
+    winner-mode: TOP_SCORE
+    winner-count: 1
+    min-score-to-win: 1
+    pvp:
+      kill-score: 3
+      death-penalty: 1
+    objectives:
+      - type: SCORE_POINTS
+        amount: 15
+
+  timed:
+    display-name: "&6Успеть за минуту"
+    type: TIMED_CHALLENGE
+    arena: your_arena
+    schedule: MANUAL
+    complete-on: ALL
+    objectives:
+      - type: TRAVEL_DISTANCE
+        amount: 100
+      - type: COMPLETE_BEFORE
+        amount: 60
+
+  capture:
+    display-name: "&bУдержание"
+    type: CAPTURE_POINT
+    arena: your_arena
+    schedule: MANUAL
+    control:
+      score-per-second: 1
+      max-scoring-players: 1
+      contested-stops-scoring: false
+    objectives:
+      - type: SCORE_POINTS
+        amount: 60
+
+  hill:
+    display-name: "&6Царь горы"
+    type: KING_OF_THE_HILL
+    arena: your_arena
+    schedule: MANUAL
+    min-players: 2
+    finish-mode: TIMER
+    winner-mode: TOP_SCORE
+    control:
+      score-per-second: 1
+      max-scoring-players: 1
+      contested-stops-scoring: true
+    objectives:
+      - type: SCORE_POINTS
+        amount: 60
+
+  loot:
+    display-name: "&eОхота за сокровищами"
+    type: LOOT_HUNT
+    arena: your_arena
+    schedule: MANUAL
+    objectives:
+      - type: COLLECT_FROM_CHEST
+        amount: 3
+    # Добавь точки сундуков и таблицы лута; пустые сундуки цель не выполнят.
+
+  gauntlet:
+    display-name: "&4Испытание стражей"
+    type: BOSS_RUSH
+    arena: your_arena
+    schedule: MANUAL
+    duration-seconds: 900
+    complete-on: ALL
+    objectives:
+      - type: KILL_BOSS
+        amount: 3
+      - type: NO_DEATH
+        amount: 1
+    # Для трёх побед нужны три настроенных босса. Один босс не станет тремя.
+
+  dungeon:
+    display-name: "&5Две комнаты"
+    type: DUNGEON_RUN
+    arena: your_arena
+    schedule: MANUAL
+    duration-seconds: 900
+    quest-progress: TEAM
+    quest-chain:
+      - message: "&eКомната 1: вместе победите десять мобов."
+        complete-on: ALL
+        objectives:
+          - type: KILL_MOBS
+            amount: 10
+      - message: "&cКомната 2: победите стража."
+        complete-on: ALL
+        objectives:
+          - type: KILL_BOSS
+            amount: 1
+
+  extraction:
+    display-name: "&dНайти и вынести"
+    type: EXTRACTION
+    arena: your_arena
+    schedule: MANUAL
+    complete-on: ALL
+    exit-required: true
+    exit-opens-on-complete: false
+    extraction:
+      artifact:
+        material: NETHER_STAR
+        name: "&dРеликт разлома"
+        target: artifact
+    objectives:
+      - type: COLLECT_ITEM
+        target: artifact
+        amount: 1
+      - type: USE_PORTAL
+        target: exit
+        amount: 1
+    # Нужен сундук/добыча с артефактом VoidRift. Обычная звезда не подходит.
+
+  escort_external:
+    display-name: "&aСопровождение: внешний сценарий"
+    type: ESCORT
+    arena: your_arena
+    schedule: MANUAL
+    objectives:
+      - type: CUSTOM
+        target: escort_finished
+        amount: 1
+    # Этот вариант не создаёт NPC и маршрут автоматически.
+    # Сценарий NPC после прибытия вызывает:
+    # riftadmin progress escort_external <ник> escort_finished
+
+  island_war:
+    display-name: "&cВойна островов"
+    type: ISLAND_WAR
+    schedule: MANUAL
+    min-players: 2
+    exit-required: false
+    # Требует работающей интеграции SkyBound и настроенных команд островов.
+
+  custom_switch:
+    display-name: "&dТри механизма"
+    type: CUSTOM
+    arena: your_arena
+    schedule: MANUAL
+    objectives:
+      - type: CUSTOM
+        target: switch
+        amount: 3
+
+  custom_chain:
+    display-name: "&bСвой сценарий: ключ и выход"
+    type: CUSTOM
+    arena: your_arena
+    schedule: MANUAL
+    duration-seconds: 600
+    quest-progress: PLAYER
+    quest-chain:
+      - message: "&eАктивируй механизм."
+        complete-on: ALL
+        objectives:
+          - type: CUSTOM
+            target: key_activated
+            amount: 1
+      - message: "&aТеперь дойди до точки или используй промежуточный портал."
+        complete-on: ANY
+        objectives:
+          - type: REACH_LOCATION
+            target: "your_world,10,100,20,3"
+            amount: 1
+          - type: USE_PORTAL
+            target: corridor
+            amount: 1

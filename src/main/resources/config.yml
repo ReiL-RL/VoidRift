@@ -1,27 +1,121 @@
 # VoidRift - Основная конфигурация
 language: ru
+
+# Редактор раздаёт сам VoidRift. Запускается только командой /riftadmin editor.
+# 127.0.0.1 — доступ на компьютере сервера. Для VPN/внешнего доступа укажи интерфейс
+# и адрес, который доступен администратору. Отдельный хостинг не требуется.
+# Дополнительный сетевой режим /riftadmin editor web. Для автономного редактора
+# эти параметры не нужны: скачай VoidRift-editor.zip из папки плагина.
+editor:
+  bind: '127.0.0.1'
+  port: 8765
+  public-url: 'http://127.0.0.1:8765'
+
+# Общий случайный пул (schedule: RANDOM_POOL). Проверка сама по себе НЕ гарантирует запуск.
+# check-seconds: средний интервал проверки; фактически 0.5–1.5 от этого значения.
+# chance: шанс запуска на проверке (0..1). Вес сценария задаётся в его random-pool.weight.
+# max-per-day: 0 — без ограничения. Нулевое число событий за день возможно.
+random-events:
+  enabled: true
+  check-seconds: 300
+  chance: 0.1
+  min-gap-seconds: 1800
+  max-per-day: 0
 max-active-events: 3
 
+commands:
+  # Если false — /event join <event> отключён, вход только через врата разлома.
+  join-enabled: true
+
+gui:
+  # Если false — /event и /event gui не открывают меню разломов.
+  enabled: true
+  # Заголовок меню разломов.
+  title: "&5✦ VoidRift Разломы"
+  # Размер меню: 9, 18, 27, 36, 45 или 54.
+  size: 54
+  # С какого слота начинать выводить события.
+  first-slot: 0
+  # Плейсхолдеры в name/lore: {id}, {name}, {description}, {type}, {arena}, {status}, {players}, {max_players}, {time}, {exit}, {hint}
+  items:
+    active:
+      material: ENDER_EYE
+      name: "&d✦ {name}"
+      lore:
+        - "&7{id} &8| &f{type}"
+        - "&7Разлом: &e{arena}"
+        - ""
+        - "{description}"
+        - ""
+        - "{status}"
+        - "{exit}"
+        - "&7Игроки: &e{players}"
+        - "&7Осталось: &e{time}"
+        - ""
+        - "{hint}"
+    inactive:
+      material: ENDER_PEARL
+      name: "&8✦ &7{name}"
+      lore:
+        - "&7{id} &8| &f{type}"
+        - "&7Разлом: &e{arena}"
+        - ""
+        - "{description}"
+        - ""
+        - "{status}"
+        - "{exit}"
+        - "&7Откроется по расписанию, через врата или админ-команду."
+
 arena-protection:
+  # Исключение: нужные текущей цели MINE_BLOCK/PLACE_BLOCK блоки разрешены участнику
+  # внутри его арены. В RESOURCE_RACE разрешена добыча блоков с положительными очками.
   # Главный переключатель защиты строительства.
+  # true  = игроки не могут ломать/ставить в разломе.
+  # false = ломать/ставить можно, но rollback ниже восстановит разлом после закрытия.
   block-build: true
-  # Запрещает участникам активного ивента строить/ломать где угодно,
-  # пока они находятся в событии или числятся участниками события.
+  # Запрещает участникам активного разлома строить/ломать где угодно,
+  # пока они находятся в разломе или числятся участниками.
   block-event-players-everywhere: true
-  # Защищает сами зоны/арены VoidRift от строительства даже для посторонних игроков.
-  block-arena-zones: true
+  # Защищает сами разломы VoidRift от строительства даже для посторонних игроков.
   # Игроки с правом voidrift.build обходят эти ограничения.
+  block-arenas: true
+  # Откат разлома после закрытия.
+  # Если block-build: false, игроки могут ломать/строить как в мини-игре,
+  # а после закрытия разлома блоки внутри границ восстановятся.
+  rollback:
+    enabled: true
+    # Писать журнал изменений на диск.
+    # Нужно на случай внезапного краша/перезагрузки сервера:
+    # при следующем запуске VoidRift попробует восстановить незавершённые разломы.
+    persist: true
+    # Предохранитель от огромных разрушений. 0 = без лимита.
+    max-blocks-per-event: 50000
+    # Писать в консоль сколько блоков восстановлено.
+    log: true
 
 auto-start:
   enabled: true
 
+# Очистка после внезапного падения/рестарта сервера.
+# При нормальном выключении всё чистится сразу, но после краша могут остаться мобы или сломанный разлом.
+startup-cleanup:
+  # Восстанавливать rollback-журналы из plugins/VoidRift/rollback.
+  restore-rollback-journals: true
+  # Удалять старых мобов VoidRift, найденных по scoreboard tag.
+  remove-old-mobs: true
+  # Если после рестарта игрок оказался внутри разлома, телепортировать его на spawn.
+  teleport-players-from-arenas: true
+  # Мир для безопасного телепорта. Пусто = первый загруженный мир.
+  teleport-world: ""
+  log: true
+
 portal:
   preview-seconds: 10
   labels:
-    # Показывает название активного события над входным/динамическим порталом.
+    # Показывает название активного разлома над входными/динамическими вратами.
     enabled: true
     # Доступные плейсхолдеры: {event}, {id}
-    format: "&d✦ {event}"
+    format: "&d✦ Разлом: &e{event}"
     offset-y: 2.4
   particles:
     entry: PORTAL
@@ -60,64 +154,79 @@ sounds:
     volume: 1.0
     pitch: 1.2
 
-# Модификаторы событий (случайные баффы/дебаффы)
-modifiers:
-  enabled: true
-  max-count: 2
-
 # Отображение прогресса
 display:
-  # ActionBar с инфой об ивенте (время, очки, цель)
+  # ActionBar с инфой о разломе (время, очки, цель)
   actionbar: true
   # Sidebar справа (скорборд с целями)
   sidebar: true
+  # Сколько целей максимум показывать в sidebar.
+  sidebar-objectives-limit: 5
+  # Формат одной цели. Плейсхолдеры: {status}, {name}, {current}, {amount}, {target}
+  objective-line-format: "&f{status} {name} &7{current}/{amount}"
+  objective-active-symbol: "○"
+  objective-done-symbol: "✔"
+  # Полная настройка строк sidebar.
+  # Плейсхолдеры: {event}, {id}, {time}, {seconds}, {score}, {players}, {max_players}, {wave}, {modifiers}
+  # Спец-строки:
+  #   {objectives} — вставляет список целей
+  #   {modifiers}  — вставляет модификаторы, если они есть
+  sidebar-lines:
+    - "&e⏱ {time}"
+    - ""
+    - "&a★ Очки: {score}"
+    - ""
+    - "&bЦели:"
+    - "{objectives}"
+    - ""
+    - "&dИгроков: {players}/{max_players}"
+    - "{modifiers}"
   # BossBar с прогрессом времени
   bossbar: true
+  # Визуальное кольцо контрольных точек CAPTURE_POINT/KING_OF_THE_HILL.
+  control-points:
+    enabled: true
+    particle: END_ROD
+    ring-points: 24
+    y-offset: 0.15
 
-# Награды
-rewards:
-  cooldown-seconds: 3600
+# Технические дефолты спавнера.
+# Количество мобов, частота пополнения, боссы и миньоны настраиваются у каждого разлома:
+# arenas.yml -> arenas.<arena-id>.settings.spawning
+mob-spawning:
+  defaults:
+    # Ставит моба в центр блока, чтобы он не появлялся на краю/в стене.
+    center-on-block: true
+    # Если точка попала внутрь блока, плагин попробует найти свободное место рядом по Y.
+    safe-location: true
+    # Помечает мобов события как persistent.
+    persistent: true
+    # Запрещает обычный Minecraft-деспавн по расстоянию.
+    prevent-natural-despawn: true
+    # Показывать кастомные имена, если у vanilla-моба задан name или он boss: true.
+    show-custom-names: true
+    # Если vanilla-моб помечен boss: true, но name не задан, плагин сам даст ему имя.
+    name-vanilla-bosses: true
+    default-boss-name: "&c✦ {mob}"
 
-# Масштабирование сложности по количеству игроков
-scaling:
-  enabled: true
-  per-player-multiplier: 0.5
-
-# Лут-сундуки (появляются после волны)
-loot-chests:
-  random:
-    enabled: true
-    # Сколько рандомных сундуков спавнить при старте ивента
-    count: 3
-    # Партиклы над сундуком
-    particle: VILLAGER_HAPPY
-  boss:
-    enabled: true
-    # Режим выдачи лута босса:
-    #   CHEST      — сундук на месте смерти босса
-    #   DROP       — предметы падают на землю
-    #   KILLER     — в инвентарь убившему
-    #   TOP_DAMAGE — в инвентарь тому кто нанёс больше урона
-    mode: CHEST
-    particle: FLAME
-
-# Интеграции (включаются автоматически если плагин найден)
-integrations:
-  elitemobs:
-    enabled: true
-    fallback-vanilla: true
-  fmm:
-    enabled: true
-  skybound:
-    enabled: true
-  mythicmobs:
-    enabled: true
-  citizens:
-    enabled: true
-  sopitems:
-    enabled: true
+# Завершение события после выполнения цели
+event-completion:
+  # Если true — когда цель разлома выполнена (например, убит босс), разлом сам закрывается.
+  auto-stop-enabled: true
+  # Через сколько секунд после выполнения цели закрыть разлом и вернуть игроков.
+  stop-delay-seconds: 10
+  # Если true — при ручном/таймерном стопе награда выдаётся даже тем, кто не выполнил цель.
+  # Обычно лучше false, чтобы игроки не получали награды просто за присутствие.
+  reward-unfinished-on-stop: false
 
 # === Война островов ===
+boss-chest-visuals:
+  # 1.21.4+ и ресурспак с моделями voidrift:boss_chest/body и lid.
+  # Без принятого ресурспака игрок видит обычный сундук.
+  enabled: false
+  # UUID ресурспака, отправляемого сервером. Пусто — любой принятый серверный пак.
+  accepted-pack-id: ""
+
 island-war:
   heart:
     custom-block-id: "island_heart"   # ID блока в SopCustomBlocks

@@ -63,8 +63,9 @@ public final class LootManager {
 
                 int amount = lootMap.containsKey("amount") ? Integer.parseInt(String.valueOf(lootMap.get("amount"))) : 1;
                 double chance = lootMap.containsKey("chance") ? Double.parseDouble(String.valueOf(lootMap.get("chance"))) : 0.5;
+                int weight = lootMap.containsKey("weight") ? Integer.parseInt(String.valueOf(lootMap.get("weight"))) : 0;
                 String displayName = lootMap.containsKey("display-name") ? String.valueOf(lootMap.get("display-name")) : null;
-                entries.add(new LootEntry(mat, amount, chance, displayName));
+                entries.add(new LootEntry(mat, amount, chance, weight, displayName));
             }
             if (!entries.isEmpty()) {
                 lootTables.put(eventId, new LootTable(entries));

@@ -1,114 +1,180 @@
-# VoidRift - Определения событий
+# VoidRift — разлом-события
+# Свои цепочки и этапы: SCENARIOS.txt. Готовые блоки: examples/scenarios.yml.
+# Используй либо objectives, либо quest-chain. Внутри этапа есть complete-on: ALL/ANY.
+# quest-progress: TEAM — общий прогресс; PLAYER — каждый проходит свои этапы.
+# CUSTOM-цель получает сигнал через /riftadmin progress <event> <player> <target> [amount].
+# target не создаёт рычаг/NPC/скрипт автоматически.
 #
-# type: WAVE_SURVIVAL, BOSS_FIGHT, RESOURCE_RACE, CUSTOM
-# zone: ссылка на зону из zones.yml
-# rewards: деньги, XP острова (SkyBound), команды
-# enabled: включает/отключает событие полностью
-# announcements.warning-seconds: предупреждения до автозапуска, например [300, 60, 10]
-# preview.seconds: короткий отсчёт перед фактическим стартом
+# Здесь хранятся правила разломов: тип, цели, расписание, награды и выход.
+# Удобнее создавать их командами:
+#   /riftadmin setup event <event-id>
 #
-# Интеграции (опциональные):
-#   EliteMobs — боссы спавнятся если плагин есть, иначе fallback на ванильных мобов
-#   FreeMinecraftModels — модели применяются если плагин есть, иначе обычный вид
+# Минимальная логика:
+# 1) сначала создай разлом: /riftadmin setup rift <rift-id>
+# 2) потом создай разлом-событие и укажи arena: "<rift-id>"
+# 3) настрой входной портал: /riftadmin setup portal <event-id>
+#
+# Быстрая правка без ручного YAML:
+#   /riftadmin event <event-id> disable
+#   /riftadmin event <event-id> enable
+#   /riftadmin event <event-id> set arena <rift-id>
+#   /riftadmin event <event-id> set duration 600
+#   /riftadmin event <event-id> set schedule RANDOM_INTERVAL
+#   /riftadmin event <event-id> set random-interval-min-seconds 900
+#   /riftadmin event <event-id> set random-interval-max-seconds 3600
+#   /riftadmin event <event-id> set exit-opens-on-complete true
+#   /riftadmin event <event-id> set winner top 3 20
+#   /riftadmin event <event-id> reward participation money 500
+#   /riftadmin event <event-id> reward top 1 money 5000
+#   /riftadmin event <event-id> reward top 2 money 3000
+#   /riftadmin event <event-id> reward top 3 money 1500
+#
+# Модификаторы сложности настраиваются в arenas.yml,
+# потому это свойство самого разлома, а не расписания/правил события.
+#
+# type:
+#   WAVE_SURVIVAL    — волны мобов.
+#   BOSS_FIGHT       — бой с боссом.
+#   BOSS_RUSH        — несколько боссов за один забег.
+#   RESOURCE_RACE    — добыча ресурсов/гонка очков.
+#   PVP_ARENA        — PvP-разлом.
+#   TIMED_CHALLENGE  — испытание на время.
+#   CAPTURE_POINT    — удержание точки.
+#   KING_OF_THE_HILL — PvP/PvE борьба за точку.
+#   LOOT_HUNT        — поиск лута в сундуках.
+#   DUNGEON_RUN      — цепочка задач/комнат.
+#   EXTRACTION       — забрать артефакт и выйти через врата.
+#   ESCORT           — сопровождение до выходных врат или custom-цель.
+#   ISLAND_WAR       — война островов SkyBound.
+#   CUSTOM           — кастомный разлом.
+#
+# exit-required:
+#   true  — нужны выходные врата;
+#   false — hard-разлом: выйти нельзя, только пройти/умереть/дождаться конца.
+#
+# exit-opens-on-complete:
+#   false — выходные врата доступны сразу после входа в разлом;
+#   true  — выходные врата появятся и начнут работать только после выполнения цели.
+#           Это удобно для сложных разломов: сначала задача, потом побег.
+#
+# schedule:
+#   INTERVAL        — запускать каждые interval-seconds секунд.
+#   RANDOM_INTERVAL — запускать случайно от random-interval-min-seconds до random-interval-max-seconds.
+#   DAILY           — запускать каждый день в schedule-time.
+#   WEEKLY          — запускать раз в неделю: schedule-day + schedule-time.
+#   MANUAL          — не запускать автоматически, только /riftadmin start или /riftadmin startnow.
+#
+# schedule-time:
+#   Формат HH:mm, например "18:30".
+#
+# schedule-day:
+#   Для WEEKLY: MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY.
+#
+# scoring:
+#   default-kill — очки за обычного моба
+#   boss-kill    — очки за моба с boss: true
+#   mobs         — очки за конкретный mob-id
+#
+# SkyBound missions:
+#   VoidRift отправляет прогресс в SkyBound как MissionType CUSTOM.
+#   Можно использовать общие target'ы:
+#     VOIDRIFT_EVENT_COMPLETE
+#     VOIDRIFT_KILL_MOB
+#     VOIDRIFT_KILL_BOSS
+#     VOIDRIFT_KILL_ELITE
+#     VOIDRIFT_COLLECT_ITEM
+#     VOIDRIFT_MINE_BLOCK
+#     VOIDRIFT_PLACE_BLOCK
+#     VOIDRIFT_USE_PORTAL
+#     VOIDRIFT_REACH_WAVE
+#     VOIDRIFT_CLEAR_WAVE
+#     VOIDRIFT_SCORE
+#     VOIDRIFT_DEAL_DAMAGE
+#     VOIDRIFT_TAKE_DAMAGE
+#     VOIDRIFT_CRAFT_ITEM
+#     VOIDRIFT_USE_ITEM
+#     VOIDRIFT_EAT_FOOD
+#     VOIDRIFT_DESTROY_HEART
+#     VOIDRIFT_WIN_ISLAND_WAR
+#
+#   И точные target'ы:
+#     VOIDRIFT_EVENT_<EVENT_ID>
+#     VOIDRIFT_KILL_MOB_ZOMBIE
+#     VOIDRIFT_COLLECT_ITEM_DIAMOND
+#     VOIDRIFT_EVENT_<EVENT_ID>_KILL_BOSS
+#     VOIDRIFT_EVENT_<EVENT_ID>_COLLECT_ITEM_DIAMOND
+#
+#   ID нормализуются: shadow-gate -> SHADOW_GATE, boss.yml -> BOSS_YML.
+#
+# Пример разлом-события, если захочешь создать вручную:
+#
+# events:
+#   shadow_gate:
+#     display-name: "&5✦ Теневые врата"
+#     description: "&7Разлом с волнами монстров из тени."
+#     enabled: true
+#     type: WAVE_SURVIVAL
+#     # Техническое поле называется arena для совместимости.
+#     # Здесь указывается ID разлома из arenas.yml.
+#     arena: "shadow_gate"
+#     exit-required: true
+#     exit-opens-on-complete: true
+#     duration-seconds: 300
+#     schedule: INTERVAL
+#     interval-seconds: 1800
+#     random-interval-min-seconds: 900
+#     random-interval-max-seconds: 3600
+#     schedule-time: null
+#     schedule-day: null
+#     min-players: 1
+#     max-players: 10
+#     scoring:
+#       default-kill: 1
+#       boss-kill: 10
+#       mobs:
+#         ZOMBIE: 1
+#         SKELETON: 2
+#     objectives:
+#       - type: KILL_MOBS
+#         amount: 30
+#     complete-on: ANY
+#     # OBJECTIVE = закрывать разлом после выполнения цели.
+#     # TIMER     = разлом открыт до конца duration-seconds.
+#     finish-mode: OBJECTIVE
+#     # COMPLETERS = обычная награда тем, кто выполнил цель.
+#     # TOP_SCORE  = в конце таймера награждать топ игроков по очкам.
+#     winner-mode: COMPLETERS
+#     winner-count: 1
+#     min-score-to-win: 1
+#     rewards:
+#       # Через сколько секунд игрок снова сможет получить награду за этот разлом.
+#       # 0 = без кулдауна по времени.
+#       cooldown-seconds: 3600
+#       # Выдавать награду только каждое N-е прохождение.
+#       # 0 или 1 = выдавать каждое прохождение.
+#       # 3 = награда только на 3, 6, 9... прохождении.
+#       every-completions: 1
+#       money: 1000
+#       island-xp: 25
+#       commands: []
+#       # Награда всем участникам при закрытии разлома.
+#       participation:
+#         money: 0
+#         island-xp: 0
+#         commands: []
+#       # Отдельные награды за места для winner-mode: TOP_SCORE.
+#       top:
+#         1:
+#           money: 5000
+#           island-xp: 100
+#           commands: []
+#         2:
+#           money: 3000
+#           island-xp: 50
+#           commands: []
+#         3:
+#           money: 1500
+#           island-xp: 25
+#           commands: []
 
-events:
-  rift_assault:
-    display-name: "&5✦ Штурм Разлома"
-    description: "Выживи против волн мобов из разлома!"
-    enabled: true
-    type: WAVE_SURVIVAL
-    zone: "rift_zone"
-    duration-seconds: 300
-    interval-seconds: 1800
-    announcements:
-      enabled: true
-      warning-seconds: [300, 60, 10]
-    preview:
-      enabled: true
-      seconds: 10
-    min-players: 1
-    max-players: 10
-    scale-mobs-per-player: 2
-    rewards:
-      money: 5000.0
-      island-xp: 100
-      commands:
-        - "say {player} завершил Штурм Разлома! Очки: {score}"
-    loot-table:
-      - item: DIAMOND
-        amount: 1
-        chance: 0.1
-        display-name: "&b✦ Осколок Разлома"
-      - item: IRON_INGOT
-        amount: 5
-        chance: 0.5
-      - item: GOLD_INGOT
-        amount: 3
-        chance: 0.3
-
-  crystal_boss:
-    display-name: "&b✦ Кристальный Босс"
-    description: "Убей Кристального Смотрителя!"
-    enabled: true
-    type: BOSS_FIGHT
-    zone: "crystal_arena"
-    duration-seconds: 180
-    interval-seconds: 3600
-    min-players: 1
-    max-players: 5
-    scale-mobs-per-player: 2
-    rewards:
-      money: 10000.0
-      island-xp: 200
-      commands:
-        - "say {player} победил Кристального Босса!"
-
-  mining_race:
-    display-name: "&e✦ Гонка Шахтёров"
-    description: "Добудь больше всех ресурсов за время!"
-    enabled: true
-    type: RESOURCE_RACE
-    zone: "mining_zone"
-    duration-seconds: 120
-    interval-seconds: 2400
-    min-players: 2
-    max-players: 8
-    rewards:
-      money: 3000.0
-      island-xp: 50
-      commands: []
-
-  # Тестовый ивент для проверки интеграций
-  test_integration:
-    display-name: "&a✦ Тест Интеграций"
-    description: "Тестовый ивент: EM боссы + FMM модели"
-    enabled: true
-    type: WAVE_SURVIVAL
-    zone: "test_zone"
-    duration-seconds: 120
-    interval-seconds: 600
-    min-players: 1
-    max-players: 4
-    rewards:
-      money: 1000.0
-      island-xp: 25
-      commands:
-        - "say {player} прошёл тест интеграций!"
-
-  island_war:
-    display-name: "&5&l✦ Война островов"
-    description: "Уничтожь сердца чужих островов и забери их престиж!"
-    enabled: true
-    type: ISLAND_WAR
-    zone: ""
-    duration-seconds: 1800       # 30 минут
-    interval-seconds: 86400      # раз в день
-    min-players: 2
-    max-players: 200
-    schedule: INTERVAL
-    objectives: []               # цели рассчитываются авто (kills сердец)
-    complete-on: ANY
-    rewards:
-      money: 5000
-      island-xp: 500
-      commands: []
+events: {}

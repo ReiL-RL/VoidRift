@@ -1,0 +1,14 @@
+const fs=require('node:fs');
+const C=require('../src/main/resources/editor/core.js');
+const d=C.create('boss',[]);d.id='full_constructor_demo';d.event['display-name']='Конструктор: страж и награда';d.event.type='CUSTOM';d.event.mechanics['mob-spawning']='DUNGEON_RUN';d.event['quest-progress']='TEAM';d.event.description='Пример расширенных настроек; точки отметь в игре перед установкой.';
+d.event.scoring={'default-kill':2,'boss-kill':25,mobs:{ZOMBIE:3}};
+d.event.rewards.participation={money:5,commands:[]};d.event.rewards.top={'1':{money:50,commands:[]}};
+d['arena-settings']={'max-mobs':20,scale:2,interval:3,'initial-min':2,'initial-max':4,'cycle-min':1,'cycle-max':2,'boss-count':1,'boss-on-start':true,'minions-initial-min':2,'minions-initial-max':3,'minions-cycle-min':0,'minions-cycle-max':1};
+d.mobs[0]['extra-spawns']=2;d.mobs[0].name='Страж разлома';
+d['arena-options']={'loot-cleanup-delay-seconds':45,modifiers:{enabled:true,mode:'RANDOM',random:{chance:.5,'min-count':0,'max-count':2,types:{darkness:{enabled:true,chance:.25},'extra-mobs':{enabled:true,chance:.5}}}},'entry-portal':{'trigger-radius':2,particle:'PORTAL','preview-seconds':5},'control-points':[{id:'tower',radius:6}],portals:[{id:'gate',type:'DYNAMIC',positions:2,destination:'ARRIVAL'},{id:'passage',type:'INTERMEDIATE',destination:'POINT',positions:1}]};
+d['chest-types']={rare:{name:'Сундук стража',visual:'MODEL',model:'fantasy_chest','roll-mode':'WEIGHTED','min-rolls':1,'max-rolls':3,table:[{material:'DIAMOND',amount:2,weight:1,chance:100}],rewards:{money:10,commands:[]}}};
+C.ensureScenario(d);C.appendScenarioStep(d,'DELAY').seconds=3;
+const reward=C.appendScenarioStep(d,'REWARD');reward.reward.delivery='CHEST';reward.reward.types={rare:1};reward.reward['location-mode']='POINT';reward.reward.table=[];
+const errors=C.validate(d);if(errors.length)throw Error(errors.join('\n'));
+fs.writeFileSync('src/main/resources/examples/full-constructor.json',JSON.stringify(C.bundle([d]),null,2)+'\n');
+console.log('Full editor example: valid format '+C.bundle([d]).version+', '+C.requirements(d).length+' symbolic bindings');

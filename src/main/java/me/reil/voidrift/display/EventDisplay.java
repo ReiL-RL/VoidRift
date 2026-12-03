@@ -13,7 +13,9 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Scoreboard;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -60,12 +62,17 @@ public final class EventDisplay {
                 + ChatColor.GRAY + " | " + ChatColor.WHITE + formatTime(remaining)
                 + ChatColor.GRAY + " | " + ChatColor.GREEN + "★ " + score;
 
-        List<Objective> objectives = event.getDefinition().getObjectives();
+        List<Objective> objectives = plugin.getObjectiveTracker().getCurrentObjectives(event, player.getUniqueId());
+        if (event.getDefinition().getGraph()!=null)msg+=ChatColor.GRAY+" | Целей активно: "+objectives.size();
+        else if (event.getDefinition().hasQuestChain())
+            msg += ChatColor.GRAY + " | Этап " + Math.min(event.getDefinition().getQuestChain().size(),
+                    plugin.getObjectiveTracker().getCurrentStage(event, player.getUniqueId()) + 1)
+                    + "/" + event.getDefinition().getQuestChain().size();
         if (!objectives.isEmpty()) {
             PlayerProgress progress = getProgress(event, player.getUniqueId());
             if (progress != null) {
                 Objective first = objectives.get(0);
-                int current = progress.getProgress(0);
+                int current = plugin.getObjectiveTracker().getObjectiveProgress(event, player.getUniqueId(), 0);
                 msg += ChatColor.GRAY + " | " + ChatColor.AQUA + current + "/" + first.getAmount();
             }
         }
@@ -89,42 +96,106 @@ public final class EventDisplay {
 
         int line = 15;
 
-        obj.getScore(ChatColor.YELLOW + "⏱ " + formatTime(event.getRemainingSeconds())).setScore(line--);
-        obj.getScore(ChatColor.GRAY + "---").setScore(line--);
+        List<String> lines = plugin.getConfig().getStringList("display.sidebar-lines");
+        if (lines == null || lines.isEmpty()) {
+            lines = defaultSidebarLines();
+        }
 
-        // Score
-        String scoreLabel = plugin.getLang().msg("messages.display.score-label");
-        obj.getScore(ChatColor.GREEN + scoreLabel + event.getScore(player.getUniqueId())).setScore(line--);
+        Map<String, String> vars = sidebarVars(player, event);
+        int blank = 0;
+        for (String raw : lines) {
+            if (line <= 0) break;
+            if (raw == null) continue;
 
-        // Objectives
-        List<Objective> objectives = event.getDefinition().getObjectives();
-        PlayerProgress progress = getProgress(event, player.getUniqueId());
-        if (!objectives.isEmpty() && progress != null) {
-            obj.getScore(ChatColor.GRAY + "----").setScore(line--);
-            String objectivesLabel = plugin.getLang().msg("messages.display.objectives-label");
-            obj.getScore(ChatColor.AQUA + objectivesLabel).setScore(line--);
-            for (int i = 0; i < Math.min(objectives.size(), 5); i++) {
-                Objective o = objectives.get(i);
-                int cur = progress.getProgress(i);
-                boolean done = cur >= o.getAmount();
-                String status = done ? (ChatColor.GREEN + "✔ ") : (ChatColor.WHITE + "○ ");
-                String text = status + objectiveName(o) + ChatColor.GRAY + " " + cur + "/" + o.getAmount();
-                obj.getScore(text).setScore(line--);
+            if ("{objectives}".equalsIgnoreCase(raw.trim())) {
+                line = addObjectiveLines(obj, line, event, player);
+                continue;
             }
-        }
 
-        // Players
-        obj.getScore(ChatColor.GRAY + "-----").setScore(line--);
-        String playersLabel = plugin.getLang().msg("messages.display.players-label");
-        obj.getScore(ChatColor.LIGHT_PURPLE + playersLabel + event.getParticipants().size()).setScore(line--);
+            if ("{modifiers}".equalsIgnoreCase(raw.trim())) {
+                String modifiers = vars.get("modifiers");
+                if (modifiers == null || modifiers.isEmpty()) continue;
+                obj.getScore(uniqueLine(plugin.getLang().render(player, modifiers), blank++)).setScore(line--);
+                continue;
+            }
 
-        // Modifiers
-        if (event.getModifiers() != null && !event.getModifiers().isEmpty()) {
-            obj.getScore(ChatColor.GRAY + "------").setScore(line--);
-            String modDisplay = plugin.getModifierManager() != null ? plugin.getModifierManager().getModifierDisplay(event) : "";
-            if (modDisplay.length() > 30) modDisplay = modDisplay.substring(0, 30) + "...";
-            obj.getScore(ChatColor.DARK_PURPLE + "✦ " + modDisplay).setScore(line--);
+            String rendered = replace(raw, vars);
+            if (rendered.trim().isEmpty()) rendered = repeat(" ", ++blank);
+            obj.getScore(uniqueLine(plugin.getLang().render(player, rendered), blank++)).setScore(line--);
         }
+    }
+
+    private int addObjectiveLines(org.bukkit.scoreboard.Objective boardObjective, int line, ActiveEvent event, Player player) {
+        List<Objective> objectives = plugin.getObjectiveTracker().getCurrentObjectives(event, player.getUniqueId());
+        PlayerProgress progress = getProgress(event, player.getUniqueId());
+        if (objectives.isEmpty() || progress == null) return line;
+
+        int max = plugin.getConfig().getInt("display.sidebar-objectives-limit", 5);
+        for (int i = 0; i < Math.min(objectives.size(), max); i++) {
+            if (line <= 0) break;
+            Objective o = objectives.get(i);
+            int cur = plugin.getObjectiveTracker().getObjectiveProgress(event, player.getUniqueId(), i);
+            boolean done = cur >= o.getAmount();
+
+            Map<String, String> vars = new HashMap<String, String>();
+            vars.put("name", objectiveName(o));
+            vars.put("current", String.valueOf(cur));
+            vars.put("amount", String.valueOf(o.getAmount()));
+            vars.put("target", o.getTarget() != null ? o.getTarget() : "");
+            vars.put("status", done ? plugin.getConfig().getString("display.objective-done-symbol", "✔") : plugin.getConfig().getString("display.objective-active-symbol", "○"));
+
+            String format = plugin.getConfig().getString("display.objective-line-format", "&f{status} {name} &7{current}/{amount}");
+            boardObjective.getScore(uniqueLine(plugin.getLang().render(player, replace(format, vars)), i)).setScore(line--);
+        }
+        return line;
+    }
+
+    private Map<String, String> sidebarVars(Player player, ActiveEvent event) {
+        Map<String, String> vars = new HashMap<String, String>();
+        vars.put("event", event.getDefinition().getDisplayName());
+        vars.put("id", event.getDefinition().getId());
+        vars.put("time", formatTime(event.getRemainingSeconds()));
+        vars.put("seconds", String.valueOf(event.getRemainingSeconds()));
+        vars.put("score", String.valueOf(event.getScore(player.getUniqueId())));
+        vars.put("players", String.valueOf(event.getParticipants().size()));
+        vars.put("max_players", String.valueOf(event.getDefinition().getMaxPlayers()));
+        vars.put("wave", String.valueOf(event.getCurrentWave()));
+        vars.put("modifiers", plugin.getModifierManager() != null ? plugin.getModifierManager().getModifierDisplay(event) : "");
+        return vars;
+    }
+
+    private List<String> defaultSidebarLines() {
+        java.util.ArrayList<String> lines = new java.util.ArrayList<String>();
+        lines.add("&e⏱ {time}");
+        lines.add("");
+        lines.add("&a★ Очки: {score}");
+        lines.add("");
+        lines.add("&bЦели:");
+        lines.add("{objectives}");
+        lines.add("");
+        lines.add("&dИгроков: {players}/{max_players}");
+        lines.add("{modifiers}");
+        return lines;
+    }
+
+    private String replace(String text, Map<String, String> vars) {
+        String result = text;
+        for (Map.Entry<String, String> entry : vars.entrySet()) {
+            result = result.replace("{" + entry.getKey() + "}", entry.getValue());
+        }
+        return result;
+    }
+
+    private String uniqueLine(String text, int salt) {
+        String line = text == null ? "" : text;
+        if (line.length() > 38) line = line.substring(0, 38);
+        return line + ChatColor.values()[Math.abs(salt) % ChatColor.values().length];
+    }
+
+    private String repeat(String text, int count) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) sb.append(text);
+        return sb.toString();
     }
 
     private void clearSidebar(Player player) {
@@ -151,11 +222,33 @@ public final class EventDisplay {
             case KILL_ELITE: return plugin.getLang().msg("messages.objective-names.kill-elite");
             case SURVIVE_TIME: return plugin.getLang().msg("messages.objective-names.survive-time");
             case REACH_WAVE: return plugin.getLang().msg("messages.objective-names.reach-wave");
+            case CLEAR_WAVES: return plugin.getLang().msg("messages.objective-names.clear-waves");
+            case ALL_MOBS_DEAD: return plugin.getLang().msg("messages.objective-names.all-mobs-dead");
             case COLLECT_ITEM: return plugin.getLang().msg("messages.objective-names.collect-item");
+            case COLLECT_FROM_CHEST: return plugin.getLang().msg("messages.objective-names.collect-from-chest");
+            case COLLECT_FROM_MOB: return plugin.getLang().msg("messages.objective-names.collect-from-mob");
             case MINE_BLOCK: return plugin.getLang().msg("messages.objective-names.mine-block");
+            case PLACE_BLOCK: return plugin.getLang().msg("messages.objective-names.place-block");
             case SCORE_POINTS: return plugin.getLang().msg("messages.objective-names.score-points");
+            case SCORE_TOP: return plugin.getLang().msg("messages.objective-names.score-top");
             case NO_DEATH: return plugin.getLang().msg("messages.objective-names.no-death");
             case DEAL_DAMAGE: return plugin.getLang().msg("messages.objective-names.deal-damage");
+            case TAKE_DAMAGE: return plugin.getLang().msg("messages.objective-names.take-damage");
+            case KILL_STREAK: return plugin.getLang().msg("messages.objective-names.kill-streak");
+            case LAST_HIT_BOSS: return plugin.getLang().msg("messages.objective-names.last-hit-boss");
+            case ENTER_ZONE: return plugin.getLang().msg("messages.objective-names.enter-zone");
+            case REACH_LOCATION: return plugin.getLang().msg("messages.objective-names.reach-location");
+            case USE_PORTAL: return plugin.getLang().msg("messages.objective-names.use-portal");
+            case TRAVEL_DISTANCE: return plugin.getLang().msg("messages.objective-names.travel-distance");
+            case USE_ITEM: return plugin.getLang().msg("messages.objective-names.use-item");
+            case EAT_FOOD: return plugin.getLang().msg("messages.objective-names.eat-food");
+            case CRAFT_ITEM: return plugin.getLang().msg("messages.objective-names.craft-item");
+            case ENCHANT_ITEM: return plugin.getLang().msg("messages.objective-names.enchant-item");
+            case PLAYERS_IN_EVENT: return plugin.getLang().msg("messages.objective-names.players-in-event");
+            case REVIVE_PLAYER: return plugin.getLang().msg("messages.objective-names.revive-player");
+            case COMPLETE_BEFORE: return plugin.getLang().msg("messages.objective-names.complete-before");
+            case SPEED_KILL: return plugin.getLang().msg("messages.objective-names.speed-kill");
+            case CUSTOM: return plugin.getLang().msg("messages.objective-names.custom");
             default: return obj.getType().name();
         }
     }

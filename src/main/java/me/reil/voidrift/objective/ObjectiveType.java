@@ -8,7 +8,7 @@ public enum ObjectiveType {
 
     // === Combat ===
     KILL_MOBS,           // Kill N mobs (any or specific type/boss)
-    KILL_BOSS,           // Kill a specific EliteMobs boss
+    KILL_BOSS,           // Kill a mob marked with boss: true
     KILL_ELITE,          // Kill any EliteMobs elite mob
     DEAL_DAMAGE,         // Deal N total damage
     TAKE_DAMAGE,         // Take N total damage (tank objective)

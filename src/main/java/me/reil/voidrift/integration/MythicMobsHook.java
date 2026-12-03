@@ -9,13 +9,14 @@ import java.lang.reflect.Method;
 
 /**
  * Optional MythicMobs integration.
- * Spawns MythicMobs mobs in event zones via reflection.
+ * Spawns MythicMobs mobs in event arenas via reflection.
  */
 public final class MythicMobsHook {
 
     private final JavaPlugin plugin;
     private boolean available;
     private Object mythicMobsInstance;
+    private Object spawnTarget;
     private Method getMobManagerMethod;
     private Method spawnMobMethod;
 
@@ -33,6 +34,7 @@ public final class MythicMobsHook {
 
                 // MobManager.spawnMob(String mobName, Location location)
                 Object mobManager = getMobManagerMethod.invoke(mythicMobsInstance);
+                spawnTarget = mobManager;
                 Class<?> mobManagerClass = mobManager.getClass();
                 // Try to find spawnMob method
                 for (Method m : mobManagerClass.getMethods()) {
@@ -53,6 +55,7 @@ public final class MythicMobsHook {
                         mythicMobsInstance = mm4Inst.invoke(null);
                         Method apiHelper = mm4Class.getMethod("getAPIHelper");
                         Object helper = apiHelper.invoke(mythicMobsInstance);
+                        spawnTarget = helper;
                         for (Method m : helper.getClass().getMethods()) {
                             if ("spawnMythicMob".equals(m.getName())) {
                                 spawnMobMethod = m;
@@ -89,10 +92,10 @@ public final class MythicMobsHook {
         try {
             Object result;
             if (spawnMobMethod.getParameterTypes().length == 2) {
-                result = spawnMobMethod.invoke(mythicMobsInstance, mobName, location);
+                result = spawnMobMethod.invoke(spawnTarget, mobName, location);
             } else {
                 // 4.x API: spawnMythicMob(String, Location, int level)
-                result = spawnMobMethod.invoke(mythicMobsInstance, mobName, location, 1);
+                result = spawnMobMethod.invoke(spawnTarget, mobName, location, 1);
             }
             if (result instanceof Entity) {
                 return (Entity) result;

@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
 
 /**
  * Optional SopCustomBlocks integration.
- * Allows placing/removing custom blocks in event zones (decorations, objectives, etc.)
+ * Allows placing/removing custom blocks in event arenas (decorations, objectives, etc.)
  * and generating custom block items for loot.
  */
 public final class SopCustomBlocksHook {
@@ -22,6 +22,8 @@ public final class SopCustomBlocksHook {
     private Method addBlockMethod;
     private Method breakBlockMethod;
     private Method generateItemMethod;
+    private Class<?> modelApi;
+
 
     public SopCustomBlocksHook(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -31,10 +33,20 @@ public final class SopCustomBlocksHook {
     public void reload() {
         available = false;
         blockManager = null;
+        modelApi=null;
         Plugin customBlocksPlugin = Bukkit.getPluginManager().getPlugin("SopCustomBlocks");
         if (customBlocksPlugin == null || !customBlocksPlugin.isEnabled()) return;
 
         try {
+            try {
+                Class<?> api=Class.forName("net.enelson.sopli.customblocks.SopCustomBlocksAPI",true,customBlocksPlugin.getClass().getClassLoader());
+                getBlockMethod=api.getMethod("getBlock",Location.class);
+                addBlockMethod=api.getMethod("placeBlock",String.class,Location.class,float.class,float.class);
+                breakBlockMethod=api.getMethod("removeBlock",Location.class);
+                generateItemMethod=api.getMethod("getBlockItem",String.class);
+                modelApi=api;
+                available=true;plugin.getLogger().info("SopCustomBlocks public API connected.");return;
+            } catch(ClassNotFoundException|NoSuchMethodException legacy) { modelApi=null; }
             Method getBlockManager = customBlocksPlugin.getClass().getMethod("getBlockManager");
             blockManager = getBlockManager.invoke(customBlocksPlugin);
             getBlockMethod = blockManager.getClass().getMethod("getBlock", Location.class);
@@ -58,7 +70,7 @@ public final class SopCustomBlocksHook {
     public boolean placeBlock(String blockId, Location location) {
         if (!available || blockId == null || location == null) return false;
         try {
-            addBlockMethod.invoke(blockManager, blockId, location, 0.0f, 0.0f);
+            addBlockMethod.invoke(modelApi==null?blockManager:null, blockId, location, 0.0f, 0.0f);
             return true;
         } catch (Exception e) {
             plugin.getLogger().warning("Failed to place custom block '" + blockId + "': " + e.getMessage());
@@ -72,8 +84,9 @@ public final class SopCustomBlocksHook {
     public boolean removeBlock(Location location) {
         if (!available || location == null) return false;
         try {
-            Object customBlock = getBlockMethod.invoke(blockManager, location);
+            Object customBlock = getBlockMethod.invoke(modelApi==null?blockManager:null, location);
             if (customBlock == null) return false;
+            if(modelApi!=null)return Boolean.TRUE.equals(breakBlockMethod.invoke(null,location));
             breakBlockMethod.invoke(blockManager, customBlock, null);
             return true;
         } catch (Exception e) {
@@ -88,7 +101,7 @@ public final class SopCustomBlocksHook {
     public boolean isCustomBlock(Location location) {
         if (!available || location == null) return false;
         try {
-            Object customBlock = getBlockMethod.invoke(blockManager, location);
+            Object customBlock = getBlockMethod.invoke(modelApi==null?blockManager:null, location);
             return customBlock != null;
         } catch (Exception e) {
             return false;

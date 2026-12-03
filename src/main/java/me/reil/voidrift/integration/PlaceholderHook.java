@@ -82,11 +82,11 @@ public final class PlaceholderHook {
                 if (identifier.startsWith("objective_") && event != null) {
                     try {
                         int idx = Integer.parseInt(identifier.substring(10)) - 1;
-                        List<Objective> objectives = event.getDefinition().getObjectives();
+                        List<Objective> objectives = plugin.getObjectiveTracker().getCurrentObjectives(event, player.getUniqueId());
                         if (idx >= 0 && idx < objectives.size()) {
                             PlayerProgress progress = plugin.getObjectiveTracker().getPlayerProgress(
                                     event.getDefinition().getId(), player.getUniqueId());
-                            int current = progress != null ? progress.getProgress(idx) : 0;
+                            int current = progress != null ? plugin.getObjectiveTracker().getObjectiveProgress(event, player.getUniqueId(), idx) : 0;
                             return current + "/" + objectives.get(idx).getAmount();
                         }
                     } catch (NumberFormatException ignored) {}

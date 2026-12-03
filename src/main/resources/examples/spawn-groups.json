@@ -1,0 +1,139 @@
+{
+  "format": "voidrift-drafts",
+  "version": 3,
+  "drafts": [
+    {
+      "id": "spawn_groups_demo",
+      "event": {
+        "display-name": "Стража двух залов",
+        "scope": "ARENA",
+        "type": "DUNGEON_RUN",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 600,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 10,
+        "exit-required": true,
+        "exit-opens-on-complete": false,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "Победите 8 стражей в двух залах.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 8,
+                "target": "ZOMBIE"
+              }
+            ]
+          },
+          {
+            "message": "Победите обоих хранителей.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 2,
+                "target": "SKELETON"
+              }
+            ]
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "INHERIT"
+        },
+        "description": "Две группы зомби с разными позициями; затем два босса. Все точки отметь на своей карте."
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "group-id": "gate",
+          "group-name": "Стража ворот",
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 2,
+          "boss": false,
+          "wave": 0,
+          "weight": 1
+        },
+        {
+          "id": "ZOMBIE",
+          "group-id": "hall",
+          "group-name": "Стража зала",
+          "spawn-mode": "ALL",
+          "extra-spawns": 1,
+          "boss": false,
+          "wave": 0,
+          "weight": 1
+        },
+        {
+          "id": "SKELETON",
+          "group-id": "guardians",
+          "group-name": "Два хранителя",
+          "spawn-mode": "ALL",
+          "extra-spawns": 1,
+          "boss": true,
+          "wave": 0,
+          "weight": 1
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": true,
+        "mode": "CHEST",
+        "access": "PERSONAL",
+        "recipients": "CONTRIBUTORS",
+        "top-count": 1,
+        "min-damage-percent": 1,
+        "rolls": 2,
+        "table": [
+          {
+            "material": "IRON_INGOT",
+            "amount": 3,
+            "weight": 1
+          }
+        ],
+        "roll-mode": "WEIGHTED",
+        "location-mode": "DEATH",
+        "drop-access": "PUBLIC",
+        "drop-location": "DEATH",
+        "overflow-location": "PLAYER",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        }
+      },
+      "chests": {
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1,
+        "count": 3,
+        "roll-mode": "WEIGHTED",
+        "enabled": false
+      },
+      "chest-types": {},
+      "arena-settings": {
+        "max-mobs": 8,
+        "interval": 5,
+        "initial-min": 4,
+        "initial-max": 4,
+        "cycle-min": 2,
+        "cycle-max": 2,
+        "boss-count": 2
+      }
+    }
+  ]
+}

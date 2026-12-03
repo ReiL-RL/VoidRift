@@ -5,10 +5,10 @@ package me.reil.voidrift.portal;
  */
 public enum PortalType {
 
-    /** Entry portal — teleports player INTO the event zone. Static location. */
+    /** Entry portal — teleports player INTO the event arena. Static location. */
     ENTRY,
 
-    /** Exit/Return portal — teleports player OUT of the event zone back to origin. */
+    /** Exit/Return portal — teleports player OUT of the event arena back to origin. */
     EXIT,
 
     /** Intermediate portal — teleports between different areas within the event. */

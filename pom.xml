@@ -10,14 +10,15 @@
     <packaging>jar</packaging>
 
     <name>VoidRift</name>
-    <description>Event system plugin. Works standalone or as SkyBound addon. Requires SopLib, EliteMobs and FreeMinecraftModels.</description>
+    <description>Standalone event system using SopLib, with optional mob, model and SkyBound integrations.</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
+        <maven.compiler.release>8</maven.compiler.release>
         <spigot.version>1.16.5-R0.1-SNAPSHOT</spigot.version>
-        <soplib.version>1.0.2</soplib.version>
+        <soplib.version>1.2.0</soplib.version>
     </properties>
 
     <repositories>
@@ -50,6 +51,18 @@
             <version>2.11.5</version>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId><artifactId>mockito-core</artifactId><version>4.11.0</version><scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId><artifactId>byte-buddy</artifactId><version>1.17.5</version><scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId><artifactId>byte-buddy-agent</artifactId><version>1.17.5</version><scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -57,9 +70,30 @@
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+                <excludes><exclude>boss-chest-pack.zip</exclude><exclude>models-resourcepack.zip</exclude></excludes>
             </resource>
+            <resource><directory>src/main/resources</directory><filtering>false</filtering><includes><include>boss-chest-pack.zip</include><include>models-resourcepack.zip</include></includes></resource>
         </resources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions><execution><id>portable-distribution</id><phase>package</phase><goals><goal>run</goal></goals><configuration><target>
+                    <zip destfile="${project.build.directory}/VoidRift-${project.version}-editor.zip">
+                        <zipfileset dir="${project.basedir}/src/main/resources/editor" includes="index.html,editor.css,core.js,connection.js,graph-ui.js,scenario-ui.js,simulation.js,app.js,START_HERE.txt"/>
+                    </zip>
+                    <zip destfile="${project.build.directory}/VoidRift-${project.version}-bundle.zip">
+                        <zipfileset dir="${project.build.directory}" includes="${project.build.finalName}.jar" prefix="plugins"/>
+                        <zipfileset dir="${project.basedir}/src/main/resources/editor" includes="index.html,editor.css,core.js,connection.js,graph-ui.js,scenario-ui.js,simulation.js,app.js,START_HERE.txt" prefix="editor"/>
+                        <zipfileset dir="${project.basedir}/src/main/distribution" includes="README.txt"/>
+                        <zipfileset dir="${project.basedir}/src/main/resources" includes="CHESTS_AND_GRAPHS.txt,examples/chest-types-graph.json,examples/full-constructor.json,examples/abyss_awakening.json,examples/spawn-groups.json"/>
+                    </zip>
+                </target></configuration></execution></executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

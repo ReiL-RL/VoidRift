@@ -11,7 +11,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.entity.Player;
 
 /**
- * Listens for right-click on wizard items and chat input for zone wizard.
+ * Listens for right-click on wizard items and chat input for setup wizards.
  */
 public final class WizardListener implements Listener {
 
@@ -23,6 +23,7 @@ public final class WizardListener implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player player = event.getPlayer();
         int slot = player.getInventory().getHeldItemSlot();
@@ -34,9 +35,9 @@ public final class WizardListener implements Listener {
             return;
         }
 
-        // Zone setup wizard
-        if (plugin.getZoneWizard().isInWizard(player.getUniqueId())) {
-            boolean handled = plugin.getZoneWizard().handleInteract(player, slot);
+        // Rift setup wizard
+        if (plugin.getArenaWizard().isInWizard(player.getUniqueId())) {
+            boolean handled = plugin.getArenaWizard().handleInteract(player, slot);
             if (handled) event.setCancelled(true);
         }
     }
@@ -58,15 +59,15 @@ public final class WizardListener implements Listener {
             return;
         }
 
-        // Zone wizard chat input
-        if (plugin.getZoneWizard().isAwaitingChat(player.getUniqueId())) {
+        // Rift wizard chat input
+        if (plugin.getArenaWizard().isAwaitingChat(player.getUniqueId())) {
             event.setCancelled(true);
             final String message = event.getMessage();
             // Run on main thread
             plugin.getServer().getScheduler().runTask(plugin, new Runnable() {
                 @Override
                 public void run() {
-                    plugin.getZoneWizard().handleChat(player, message);
+                    plugin.getArenaWizard().handleChat(player, message);
                 }
             });
         }
@@ -78,8 +79,8 @@ public final class WizardListener implements Listener {
         if (plugin.getSetupWizard().isInWizard(player.getUniqueId())) {
             plugin.getSetupWizard().cancel(player);
         }
-        if (plugin.getZoneWizard().isInWizard(player.getUniqueId())) {
-            plugin.getZoneWizard().cancel(player);
+        if (plugin.getArenaWizard().isInWizard(player.getUniqueId())) {
+            plugin.getArenaWizard().cancel(player);
         }
         if (plugin.getEventWizard().isInWizard(player.getUniqueId())) {
             plugin.getEventWizard().cancel(player);

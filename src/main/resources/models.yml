@@ -1,0 +1,30 @@
+# Модели — это внешний вид, без наград. Добычей управляет VoidRift или другой плагин.
+# Файлы формы и текстур находятся в ресурспаке; parts связывает их с предметами.
+# Координаты в блоках от нижнего угла модели: центр X/Z = 0.5.
+# Модель можно собрать из существующих ID blocks.yml: block-id: example.
+# Либо использовать material + item-model (1.21.4+) / custom-model-data.
+models:
+  wooden_display:
+    name: 'Обычный деревянный сундук'
+    animation: {open-ticks: 10, close-ticks: 10}
+    hitbox: {width: 1.0, height: 1.0}
+    parts:
+      body:
+        material: CHEST
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+  fantasy_chest:
+    name: 'Фэнтези-сундук с крышкой'
+    # Требует приложенный models-resourcepack.zip. После изменения пак принять заново.
+    animation: {open-ticks: 12, close-ticks: 10}
+    hitbox: {width: 1.35, height: 1.15}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/lid'
+        # У этого экспортированного элемента центр уже перенесён на заднюю петлю.
+        closed: {x: 0.5, y: 0.625, z: 0.9375}
+        open: {rotation-x: 100}

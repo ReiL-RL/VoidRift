@@ -9,14 +9,20 @@ public final class Objective {
     private final ObjectiveType type;
     private final int amount;         // target amount (kills, score, seconds, wave)
     private final String target;      // boss filename, item material, mob type, etc.
+    private final ItemCondition itemCondition;
 
     public Objective(ObjectiveType type, int amount, String target) {
+        this(type,amount,target,null);
+    }
+    public Objective(ObjectiveType type,int amount,String target,Object itemCondition) {
         this.type = type;
         this.amount = amount;
         this.target = target;
+        this.itemCondition=ItemCondition.parse(itemCondition,type);
     }
 
     public ObjectiveType getType() { return type; }
     public int getAmount() { return amount; }
     public String getTarget() { return target; }
+    public ItemCondition getItemCondition(){return itemCondition;}
 }

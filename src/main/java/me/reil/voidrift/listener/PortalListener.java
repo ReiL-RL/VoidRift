@@ -16,7 +16,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Handles portal teleportation on move and blocks commands in event zones.
+ * Handles portal teleportation on move and blocks commands in event arenas.
  */
 public final class PortalListener implements Listener {
 
@@ -24,7 +24,7 @@ public final class PortalListener implements Listener {
     private final PortalManager portalManager;
     private final EventManager eventManager;
 
-    // Commands blocked inside event zone (without voidrift.bypass permission)
+    // Commands blocked inside event arena (without voidrift.bypass permission)
     private static final Set<String> BLOCKED_COMMANDS = new HashSet<String>(Arrays.asList(
             "spawn", "home", "tp", "tpa", "tpaccept", "back", "warp",
             "is home", "is go", "island home", "sethome", "delhome",
