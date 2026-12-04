@@ -181,6 +181,7 @@
     if (!draft || !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(draft.id || "")) errors.push("ID: 1–48 строчных латинских букв, цифр, _ или -.");
     if (!e || !TYPES[e.type]) return errors.concat("Выбери поддерживаемый тип сценария.");
     if(!["ARENA","GLOBAL"].includes(e.scope))errors.push("Выбери место проведения: отдельная арена или обычные миры.");
+    if(!["ORIGIN","SPAWN"].includes(e["return-mode"]??"ORIGIN"))errors.push("Выбери возврат к месту входа или на спаун.");
     if (!String(e["display-name"] || "").trim()) errors.push("Укажи название сценария.");
     if (!Number.isInteger(e["duration-seconds"]) || e["duration-seconds"] < 1 || e["duration-seconds"] > 604800) errors.push("Длительность: целое число от 1 до 604800 секунд.");
     if (e["winner-mode"] === "TOP_SCORE" && e["finish-mode"] !== "TIMER") errors.push("Победители по очкам требуют завершения по таймеру.");
@@ -304,7 +305,7 @@
   function mobLabel(m){return m["group-name"]||m.name||MOB_NAMES[m.id]||m.id;}
   function newGroupId(d){let n=1;while(d.mobs.some(m=>mobKey(m)==="group_"+n))n++;return "group_"+n;}
   function explicitSpawns(d){return graphEnabled(d)&&(d.event.graph.nodes||[]).some(n=>n.type==="SPAWN_MOBS");}
-  function bundleVersion(drafts){if(drafts.some(d=>hasHintBook(d)||d.event?.["vanilla-mob-drops"]===false||d.event?.["navigation-compass"]||d.event?.["block-natural-spawns"]))return 5;if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
+  function bundleVersion(drafts){if(drafts.some(d=>hasHintBook(d)||d.event?.["return-mode"]||d.event?.["vanilla-mob-drops"]===false||d.event?.["navigation-compass"]||d.event?.["block-natural-spawns"]))return 5;if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
   function bundle(drafts) {
     if (!Array.isArray(drafts) || !drafts.length || drafts.length > 64) throw new Error("В одном файле может быть 1–64 черновика.");
     const ids = new Set();

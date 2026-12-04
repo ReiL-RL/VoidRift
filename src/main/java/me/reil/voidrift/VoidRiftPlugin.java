@@ -301,6 +301,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         if (hintBooks != null) hintBooks.close();
         if (modelManager != null) modelManager.close();
         if (eventManager != null) eventManager.shutdown();
+        if (portalManager != null) portalManager.shutdown();
         if (arenaRollbackManager != null) arenaRollbackManager.shutdown();
         if (waveSpawner != null) waveSpawner.shutdown();
         if (statsManager != null) statsManager.close();

@@ -66,11 +66,6 @@ public final class PortalListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        // If player quits while in event, save their return location
-        // They'll be returned on next login (handled elsewhere or just clear state)
-        if (portalManager.isPlayerInEvent(event.getPlayer().getUniqueId())) {
-            // Just clear — they'll spawn at default on rejoin
-            // Could save to file for persistence, but for now just clear
-        }
+        portalManager.rememberQuit(event.getPlayer());
     }
 }

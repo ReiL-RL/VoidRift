@@ -94,6 +94,8 @@ public final class DraftSpec {
         me.reil.voidrift.loot.ChestCatalog catalog =
                 new me.reil.voidrift.loot.ChestCatalog(source.get("chest-types"));
         chestTypes = catalog.toMap();
+        if(!Arrays.asList("ORIGIN","SPAWN").contains(String.valueOf(event.getOrDefault("return-mode","ORIGIN"))))
+            fail("return-mode: ORIGIN / SPAWN");
         Map<String, String> rewardPoints = new LinkedHashMap<>();
         Object graph = event.get("graph");
         if (graph instanceof Map && ((Map<?, ?>) graph).get("nodes") instanceof List)

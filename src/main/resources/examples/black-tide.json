@@ -404,6 +404,7 @@
             }
           ]
         },
+        "return-mode": "SPAWN",
         "vanilla-mob-drops": false,
         "block-natural-spawns": true,
         "navigation-compass": true

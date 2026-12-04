@@ -518,6 +518,7 @@ public final class EventManager {
 
         if (!event.getDefinition().isGlobal()) {
             // Destroy portal (particles disappear, players returned)
+            portalManager.returnEventPlayers(event);
             portalManager.destroyPortal(eventId);
 
             // Despawn mobs
@@ -754,6 +755,7 @@ public final class EventManager {
         }
 
         event.addParticipant(player.getUniqueId());
+        if(portalManager!=null)portalManager.rememberJoin(event,player);
         plugin.getObjectiveTracker().onPlayerJoin(eventId, player.getUniqueId());
         if (!event.getDefinition().isGlobal()) waveSpawner.spawnNow(event);
         // Apply modifiers to player
@@ -967,6 +969,7 @@ public final class EventManager {
             def.setPreviewSeconds(es.getInt("preview.seconds", -1));
             def.setAnnouncementsEnabled(es.getBoolean("announcements.enabled", true));
             def.setWarningSeconds(readWarningSeconds(es));
+            def.setReturnMode(es.getString("return-mode", "ORIGIN"));
             def.setVanillaMobDrops(es.getBoolean("vanilla-mob-drops", true));
             def.setBlockNaturalSpawns(es.getBoolean("block-natural-spawns", false));
             def.setNavigationCompass(es.getBoolean("navigation-compass", false));

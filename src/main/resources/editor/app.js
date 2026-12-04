@@ -453,6 +453,7 @@
     if (C.hasArena(d)) arena.append(choices("Выход из арены", e["exit-required"] ? "YES" : "NO", { YES: "Через выходной портал", NO: "Можно без портала" }, value => { e["exit-required"] = value === "YES"; if(!e["exit-required"])e["exit-opens-on-complete"]=false;renderEditor(); }), ...(e["exit-required"]?[choices("Когда открывать выход", e["exit-opens-on-complete"] ? "COMPLETE" : "START", { START: "С начала события", COMPLETE: "После выполнения целей" }, value => { e["exit-opens-on-complete"] = value === "COMPLETE"; })]:[]));
     if(C.hasArena(d))arena.append(choices("Естественный спавн мобов в зоне",e["block-natural-spawns"]?"BLOCK":"ALLOW",{ALLOW:"Разрешён",BLOCK:"Запрещён во время события"},value=>{e["block-natural-spawns"]=value==="BLOCK";}));
     arena.append(choices("Обычный дроп мобов сценария",e["vanilla-mob-drops"]===false?"NO":"YES",{YES:"Разрешён",NO:"Отключён — только настроенные награды"},value=>{e["vanilla-mob-drops"]=value==="YES";}));
+    if(C.hasArena(d))arena.append(selectField("Куда вернуть после закрытия события",e["return-mode"]||"ORIGIN",{ORIGIN:"К месту входа; если его нет — на спаун",SPAWN:"На спаун сервера"},value=>{e["return-mode"]=value;}));
     arena.append(choices("Компас текущей цели",e["navigation-compass"]?"YES":"NO",{NO:"Выключен",YES:"Выдавать участникам"},value=>{e["navigation-compass"]=value==="YES";}));
     container.append(arena);
     if (C.hasArena(d)) {

@@ -41,6 +41,17 @@ public final class EventDefinition {
 
     private boolean blockNaturalSpawns, navigationCompass;
     private boolean vanillaMobDrops = true;
+    private String returnMode = "ORIGIN";
+
+    public String getReturnMode() {
+        return returnMode;
+    }
+
+    public void setReturnMode(String value) {
+        if (!java.util.Arrays.asList("ORIGIN", "SPAWN").contains(value))
+            throw new IllegalArgumentException("return-mode: ORIGIN / SPAWN");
+        returnMode = value;
+    }
 
     public boolean isVanillaMobDrops() {
         return vanillaMobDrops;

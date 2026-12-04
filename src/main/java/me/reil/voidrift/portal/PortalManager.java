@@ -39,6 +39,8 @@ import java.util.UUID;
 public final class PortalManager {
 
     private final JavaPlugin plugin;
+    private final EventReturnQueue returnQueue;
+    private final Map<UUID, Location> quitLocations = new LinkedHashMap<>();
     private final EventsConfig config;
     private final Map<String, List<PortalDefinition>> eventPortals = new LinkedHashMap<String, List<PortalDefinition>>();
     private final Set<String> activeEventIds = new HashSet<String>();
@@ -57,6 +59,7 @@ public final class PortalManager {
     public PortalManager(JavaPlugin plugin, EventsConfig config) {
         this.plugin = plugin;
         this.config = config;
+        this.returnQueue = new EventReturnQueue(plugin);
         loadPortals();
         startAmbientTask();
     }
@@ -257,28 +260,122 @@ public final class PortalManager {
         playerEventIds.remove(playerId);
     }
 
-    public void returnAllPlayers(String eventId) {
-        for (UUID playerId : new ArrayList<UUID>(playersInEvent)) {
-            String playerEventId = playerEventIds.get(playerId);
-            if (playerEventId != null && !playerEventId.equals(eventId)) continue;
-            Player player = Bukkit.getPlayer(playerId);
-            if (player == null || !player.isOnline()) {
-                playersInEvent.remove(playerId);
-                returnLocations.remove(playerId);
-                playerEventIds.remove(playerId);
+    public void rememberJoin(me.reil.voidrift.event.ActiveEvent event, Player player) {
+        if (event.getDefinition().isGlobal()
+                || event.getDefinition().getType() == me.reil.voidrift.event.EventType.ISLAND_WAR)
+            return;
+        me.reil.voidrift.arena.ArenaDefinition arena =
+                ((me.reil.voidrift.VoidRiftPlugin) plugin)
+                        .getArenaManager()
+                        .getArena(event.getDefinition().getArenaId());
+        if (arena != null && !arena.isInside(player.getLocation()))
+            returnLocations.putIfAbsent(player.getUniqueId(), player.getLocation().clone());
+    }
+
+    public void rememberQuit(Player player) {
+        for (me.reil.voidrift.event.ActiveEvent event :
+                ((me.reil.voidrift.VoidRiftPlugin) plugin).getEventManager().getActiveEvents())
+            if (event.isParticipant(player.getUniqueId()))
+                quitLocations.put(player.getUniqueId(), player.getLocation().clone());
+    }
+
+    public void returnEventPlayers(me.reil.voidrift.event.ActiveEvent event) {
+        if (event.getDefinition().isGlobal()
+                || event.getDefinition().getType() == me.reil.voidrift.event.EventType.ISLAND_WAR)
+            return;
+        String eventId = event.getDefinition().getId();
+        me.reil.voidrift.arena.ArenaDefinition arena =
+                ((me.reil.voidrift.VoidRiftPlugin) plugin)
+                        .getArenaManager()
+                        .getArena(event.getDefinition().getArenaId());
+        Set<UUID> members = new HashSet<>(event.getParticipants());
+        for (UUID id : playersInEvent) if (eventId.equals(playerEventIds.get(id))) members.add(id);
+        Map<UUID, Location> destinations = new LinkedHashMap<>();
+        for (UUID id : members) {
+            String tracked = playerEventIds.get(id);
+            if (tracked != null && !eventId.equals(tracked)) continue;
+            Player player = Bukkit.getPlayer(id);
+            Location at =
+                    player != null && player.isOnline()
+                            ? player.getLocation()
+                            : quitLocations.get(id);
+            if (arena != null && at != null && !arena.isInside(at)) {
+                releasePlayer(id);
+                quitLocations.remove(id);
                 continue;
             }
-            Location returnLoc = returnLocations.remove(playerId);
-            if (returnLoc == null) returnLoc = player.getWorld().getSpawnLocation();
-            playersInEvent.remove(playerId);
-            playerEventIds.remove(playerId);
-            player.teleport(returnLoc);
+            Location target =
+                    returnDestination(eventId, id, arena, event.getDefinition().getReturnMode());
+            if (target != null) destinations.put(id, target);
+            else
+                plugin.getLogger()
+                        .severe(
+                                "No return destination outside arena for event "
+                                        + eventId
+                                        + " player "
+                                        + id);
+            releasePlayer(id);
+            quitLocations.remove(id);
+        }
+        returnQueue.enqueueAll(destinations);
+    }
+
+    private Location returnDestination(
+            String eventId, UUID id, me.reil.voidrift.arena.ArenaDefinition arena, String mode) {
+        List<Location> choices = new ArrayList<>();
+        if (!"SPAWN".equals(mode)) choices.add(returnLocations.get(id));
+        Location hub = essentialsSpawn();
+        if ("SPAWN".equals(mode)) {
+            choices.add(hub);
+            List<World> worlds = Bukkit.getWorlds();
+            if (!worlds.isEmpty()) choices.add(worlds.get(0).getSpawnLocation());
+        }
+        for (PortalDefinition portal : getPortals(eventId))
+            if (portal.getType() == PortalType.EXIT) choices.add(portal.getDestination());
+        for (PortalDefinition portal : getPortals(eventId))
+            if (portal.getType() == PortalType.ENTRY || portal.getType() == PortalType.DYNAMIC)
+                choices.add(portal.getActiveLocation());
+        choices.add(hub);
+        for (World world : Bukkit.getWorlds()) choices.add(world.getSpawnLocation());
+        for (Location point : choices)
+            if (point != null
+                    && point.getWorld() != null
+                    && (arena == null || !arena.isInside(point))) return point.clone();
+        return null;
+    }
+
+    private Location essentialsSpawn() {
+        org.bukkit.plugin.Plugin essentials = Bukkit.getPluginManager().getPlugin("Essentials");
+        if (essentials == null) return null;
+        File spawn = new File(essentials.getDataFolder(), "spawn.yml");
+        if (!spawn.isFile()) return null;
+        ConfigurationSection point =
+                me.reil.voidrift.config.StrictYaml.load(spawn)
+                        .getConfigurationSection("spawns.default");
+        if (point == null) return null;
+        World world = Bukkit.getWorld(point.getString("world-name", ""));
+        if (world == null)
             try {
-                me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;
-                player.sendMessage(vr.getLang().msg("messages.portal.event-ended-return"));
-            } catch (Exception e2) {
-                player.sendMessage(""); // fallback already handled above
+                world = Bukkit.getWorld(UUID.fromString(point.getString("world", "")));
+            } catch (IllegalArgumentException ignored) {
             }
+        return world == null
+                ? null
+                : new Location(
+                        world,
+                        point.getDouble("x"),
+                        point.getDouble("y"),
+                        point.getDouble("z"),
+                        (float) point.getDouble("yaw"),
+                        (float) point.getDouble("pitch"));
+    }
+
+    public void returnAllPlayers(String eventId) {
+        for (UUID id : new ArrayList<>(playersInEvent)) {
+            if (!eventId.equals(playerEventIds.get(id))) continue;
+            Location target = returnDestination(eventId, id, null, "ORIGIN");
+            if (target != null) returnQueue.enqueue(id, target);
+            releasePlayer(id);
         }
     }
 
@@ -430,6 +527,7 @@ public final class PortalManager {
         playersInEvent.clear();
         playerEventIds.clear();
         activeEventIds.clear();
+        returnQueue.close();
     }
 
     // === Ambient particles (rift effect) ===
