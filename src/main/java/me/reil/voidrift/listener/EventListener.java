@@ -43,11 +43,15 @@ public final class EventListener implements Listener {
     private final VoidRiftPlugin plugin;
     private final EventManager eventManager;
     private final me.reil.voidrift.loot.ChestTransfers chestTransfers;
+    private final me.reil.voidrift.objective.CraftingTransactions crafting;
     private final Map<UUID, Location> lastMoveLocations = new LinkedHashMap<UUID, Location>();
 
     public EventListener(VoidRiftPlugin plugin, EventManager eventManager) {
         this.plugin = plugin;
         this.eventManager = eventManager;
+        this.crafting =
+                new me.reil.voidrift.objective.CraftingTransactions(
+                        task -> org.bukkit.Bukkit.getScheduler().runTask(plugin, task));
         this.chestTransfers =
                 new me.reil.voidrift.loot.ChestTransfers(
                         task -> org.bukkit.Bukkit.getScheduler().runTask(plugin, task));
@@ -71,6 +75,18 @@ public final class EventListener implements Listener {
         String id = metadata(event.getEntity(), "voidrift.event");
         ActiveEvent active = id == null ? null : eventManager.getActiveEvent(id);
         if (active != null && !active.getDefinition().isVanillaMobDrops()) event.getDrops().clear();
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void preventSunburn(org.bukkit.event.entity.EntityCombustEvent event) {
+        // Fire blocks/lava and attacks have dedicated subclasses and retain their normal damage.
+        if (event.getClass() != org.bukkit.event.entity.EntityCombustEvent.class
+                || event.getEntity() instanceof Player
+                || !plugin.getConfig().getBoolean("mob-spawning.defaults.prevent-sunburn", true))
+            return;
+        String id = metadata(event.getEntity(), "voidrift.event");
+        ActiveEvent active = id == null ? null : eventManager.getActiveEvent(id);
+        if (active != null && !active.isFinished()) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -516,17 +532,43 @@ public final class EventListener implements Listener {
     public void onCraft(CraftItemEvent event) {
         if (!(event.getWhoClicked() instanceof Player)) return;
         Player player = (Player) event.getWhoClicked();
+        java.util.List<ActiveEvent> eligible = new java.util.ArrayList<>();
         for (ActiveEvent active : eventManager.getActiveEvents()) {
-            if (enrolled(active, player) && inside(active, player.getLocation())) {
-                ItemStack result = event.getRecipe().getResult();
-                plugin.getObjectiveTracker()
-                        .onCraftItem(
-                                active.getDefinition().getId(),
-                                player.getUniqueId(),
-                                result.getType().name());
-                // Other global events may track the same action.
-            }
+            if (enrolled(active, player) && inside(active, player.getLocation()))
+                eligible.add(active);
         }
+        if (eligible.isEmpty()) return;
+        crafting.record(
+                event,
+                (result, amount) -> {
+                    for (ActiveEvent active : eligible) {
+                        String id = active.getDefinition().getId();
+                        if (eventManager.getActiveEvent(id) == active
+                                && !active.isFinished()
+                                && enrolled(active, player))
+                            plugin.getObjectiveTracker()
+                                    .onCraftItem(
+                                            id,
+                                            player.getUniqueId(),
+                                            result.getType().name(),
+                                            amount);
+                    }
+                });
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void settleCraftBeforeClick(InventoryClickEvent event) {
+        crafting.flush(event.getInventory());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void settleCraftBeforeDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        crafting.flush(event.getInventory());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void settleCraftBeforeClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        crafting.flush(event.getInventory());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -403,8 +403,13 @@ public final class ObjectiveTracker {
     }
 
     public void onCraftItem(String eventId, UUID playerId, String item) {
-        trackSkyBoundMission(playerId, eventId, "CRAFT_ITEM", item, 1);
-        updateTargeted(eventId, playerId, ObjectiveType.CRAFT_ITEM, item);
+        onCraftItem(eventId, playerId, item, 1);
+    }
+
+    public void onCraftItem(String eventId, UUID playerId, String item, int amount) {
+        if (amount <= 0) return;
+        trackSkyBoundMission(playerId, eventId, "CRAFT_ITEM", item, amount);
+        updateTargeted(eventId, playerId, ObjectiveType.CRAFT_ITEM, item, amount);
     }
 
     public void onUseItem(String eventId, UUID playerId, String item) {

@@ -98,6 +98,45 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void craftingBatchAddsItemsRatherThanOneClickAndIgnoresZero() {
+        start(definition(new Objective(ObjectiveType.CRAFT_ITEM, 3, "REDSTONE_TORCH")));
+        tracker.onCraftItem("probe", first.getUniqueId(), "REDSTONE_TORCH", 0);
+        assertFalse(done(first));
+        tracker.onCraftItem("probe", first.getUniqueId(), "REDSTONE_TORCH", 3);
+        assertTrue(done(first));
+    }
+
+    @Test
+    public void actualCraftClickDeliversConfirmedBatchToTheGoal() {
+        start(definition(new Objective(ObjectiveType.CRAFT_ITEM, 3, "REDSTONE_TORCH")));
+        when(plugin.getEventManager().getActiveEvents()).thenReturn(Collections.singletonList(event));
+        when(plugin.getArenaManager().getArena("arena").isInside(any(Location.class))).thenReturn(true);
+        org.bukkit.scheduler.BukkitScheduler scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+        List<Runnable> tasks = new ArrayList<>();
+        when(scheduler.runTask(eq(plugin), any(Runnable.class))).thenAnswer(call -> {
+            tasks.add(call.getArgument(1));return mock(org.bukkit.scheduler.BukkitTask.class);
+        });
+        org.bukkit.inventory.CraftingInventory inventory = mock(org.bukkit.inventory.CraftingInventory.class);
+        java.util.concurrent.atomic.AtomicReference<org.bukkit.inventory.ItemStack[]> matrix =
+                new java.util.concurrent.atomic.AtomicReference<>(new org.bukkit.inventory.ItemStack[]{
+                    new org.bukkit.inventory.ItemStack(Material.REDSTONE,3),
+                    new org.bukkit.inventory.ItemStack(Material.STICK,3)});
+        when(inventory.getMatrix()).thenAnswer(call -> matrix.get());
+        when(inventory.getResult()).thenReturn(new org.bukkit.inventory.ItemStack(Material.REDSTONE_TORCH));
+        org.bukkit.event.inventory.CraftItemEvent click = mock(org.bukkit.event.inventory.CraftItemEvent.class);
+        when(click.getWhoClicked()).thenReturn(first);
+        when(click.getInventory()).thenReturn(inventory);
+        when(click.getAction()).thenReturn(org.bukkit.event.inventory.InventoryAction.MOVE_TO_OTHER_INVENTORY);
+        when(click.isShiftClick()).thenReturn(true);
+        new me.reil.voidrift.listener.EventListener(plugin,plugin.getEventManager()).onCraft(click);
+        assertFalse(done(first));
+        matrix.set(new org.bukkit.inventory.ItemStack[2]);
+        tasks.forEach(Runnable::run);
+        assertTrue(done(first));
+    }
+
+    @Test
     public void cleanupStageWaitsForLivingEnemiesAndDeferredSpawnOrders() {
         start(definition(goal(ObjectiveType.ALL_MOBS_DEAD, 1)));
         when(plugin.getWaveSpawner().hasLivingOrQueuedMobs(event)).thenReturn(true);
