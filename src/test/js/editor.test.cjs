@@ -484,3 +484,21 @@ test('SopCustomBlocks type editor keeps its block ID separate from legacy VoidRi
  const saved=C.parse(app.storage.get('voidrift:editor:v1'))[0];assert.equal(saved['chest-types'].rare.model,'My_Rare_Chest');assert.deepEqual(C.validate(saved),[]);assert.equal(saved['chest-types'].rare.visual,'SOP_CUSTOM_BLOCKS');
  assert.equal(app.requests.length,0);
 });
+
+
+test('Black Tide has a linear guided route and uses only staged chests and staged enemies',()=>{
+ const raw=fs.readFileSync('src/main/resources/examples/black-tide.json','utf8');const d=C.parse(raw)[0];assert.deepEqual(C.validate(d),[]);
+ assert.equal(d.id,'black_tide');assert.equal(d.event.enabled,false);assert.equal(d.event['quest-progress'],'TEAM');
+ const order=C.orderedScenario(d);assert.ok(order);assert.equal(order.filter(n=>n.type==='SPAWN_MOBS').length,4);
+ const points=C.requirements(d);assert.ok(!points.some(p=>p.key==='loot'));assert.equal(points.filter(p=>p.key.startsWith('reward_')).length,2);
+ const journal=order.find(n=>n.type==='REWARD');const journalGoal=order[order.indexOf(journal)+1];assert.equal(d.event['quest-chain'].find(s=>s['graph-id']===journalGoal.stage).objectives[0].type,'COLLECT_FROM_CHEST');
+ assert.equal(d['chest-types'].manifest.table[0].amount,3);assert.equal(d['chest-types'].manifest.visual,'SOP_CUSTOM_BLOCKS');
+ assert.equal(order.filter(n=>n.type==='SPAWN_MOBS'&&n['spawn-mode']==='REFILL').length,2);
+ assert.ok(d.event['quest-chain'].some(s=>s.objectives.some(g=>g.type==='ALL_MOBS_DEAD')));
+});
+
+
+test('dormant explicit spawn graphs do not hide automatic spawn settings',()=>{
+ const d=C.create('boss',[]);C.ensureScenario(d);C.appendScenarioStep(d,'SPAWN_MOBS');
+ assert.equal(C.explicitSpawns(d),true);d.event.graph.enabled=false;assert.equal(C.explicitSpawns(d),false);
+});

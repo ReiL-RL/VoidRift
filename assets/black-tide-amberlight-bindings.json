@@ -1,0 +1,138 @@
+{
+  "arena_min": {
+    "world": "Amberlight",
+    "x": -540,
+    "y": 60,
+    "z": -778,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "arena_max": {
+    "world": "Amberlight",
+    "x": -365,
+    "y": 120,
+    "z": -636,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "entry": {
+    "world": "Amberlight",
+    "x": -282.5,
+    "y": 67,
+    "z": -912.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "arrival": {
+    "world": "Amberlight",
+    "x": -491.5,
+    "y": 69,
+    "z": -676.5,
+    "yaw": -135,
+    "pitch": 0
+  },
+  "exit": {
+    "world": "Amberlight",
+    "x": -425.5,
+    "y": 69,
+    "z": -765.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_quay": {
+    "world": "Amberlight",
+    "x": -479.5,
+    "y": 69,
+    "z": -685.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_warehouse": {
+    "world": "Amberlight",
+    "x": -486.5,
+    "y": 69,
+    "z": -714.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_signal": {
+    "world": "Amberlight",
+    "x": -464.5,
+    "y": 69,
+    "z": -758.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_quay_raiders": {
+    "world": "Amberlight",
+    "x": -476.5,
+    "y": 69,
+    "z": -689.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_quay_raiders_extra_1": {
+    "world": "Amberlight",
+    "x": -469.5,
+    "y": 69,
+    "z": -700.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_signal_raiders": {
+    "world": "Amberlight",
+    "x": -460.5,
+    "y": 69,
+    "z": -759.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_signal_raiders_extra_1": {
+    "world": "Amberlight",
+    "x": -453.5,
+    "y": 69,
+    "z": -762.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_signal_archers": {
+    "world": "Amberlight",
+    "x": -470.5,
+    "y": 69,
+    "z": -758.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_signal_archers_extra_1": {
+    "world": "Amberlight",
+    "x": -450.5,
+    "y": 69,
+    "z": -764.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_captain": {
+    "world": "Amberlight",
+    "x": -411.5,
+    "y": 69,
+    "z": -753.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_6": {
+    "world": "Amberlight",
+    "x": -486.5,
+    "y": 69,
+    "z": -718.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_17": {
+    "world": "Amberlight",
+    "x": -418.5,
+    "y": 69,
+    "z": -757.5,
+    "yaw": 0,
+    "pitch": 0
+  }
+}

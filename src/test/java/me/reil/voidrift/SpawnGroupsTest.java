@@ -69,6 +69,7 @@ public class SpawnGroupsTest {
         when(manager.getArena(any())).thenReturn(arena);
         spawner = new WaveSpawner(plugin, manager);
         spawner.queueGroup(event, "gate", 12, "", false, UUID.randomUUID());
+        assertTrue(spawner.hasLivingOrQueuedMobs(event));
         processOrders(arena);
         assertEquals(10, created.size());
         processOrders(arena);
@@ -79,6 +80,7 @@ public class SpawnGroupsTest {
         for (Entity entity : created) when(entity.isDead()).thenReturn(true);
         processOrders(arena);
         assertEquals(12, created.size());
+        assertFalse(spawner.hasLivingOrQueuedMobs(event));
     }
 
     @Test

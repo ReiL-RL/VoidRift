@@ -492,7 +492,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                     && (event == null || !event.isParticipant(player.getUniqueId()))) return true;
             Inventory inventory = chest.personalInventories.get(player.getUniqueId());
             if (inventory == null) {
-                inventory = Bukkit.createInventory(null, 54, "VoidRift - personal loot");
+                inventory = Bukkit.createInventory(null, 54, chestTitle(chest, true));
                 chest.personalInventories.put(player.getUniqueId(), inventory);
                 List<ItemStack> items = new ArrayList<>();
                 if (chest.profile != null)
@@ -1399,6 +1399,18 @@ public final class LootChestManager implements org.bukkit.event.Listener {
         }
     }
 
+    private String chestTitle(ActiveLootChest chest, boolean personal) {
+        String title =
+                ChatColor.translateAlternateColorCodes(
+                        '&',
+                        chest.profile == null
+                                ? (personal ? "Личная добыча" : "Добыча команды")
+                                : chest.profile.name);
+        if (title.length() > 32) title = title.substring(0, 32);
+        if (title.endsWith("§")) title = title.substring(0, title.length() - 1);
+        return title;
+    }
+
     private void applyVisual(ActiveLootChest chest) {
         if (chest.profile == null) {
             if (chest.type == ChestType.BOSS) fantasy.add(chest.location);
@@ -1424,7 +1436,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             }
             clearPhysicalChest(chest.location.getBlock());
             if (!chest.personal) {
-                chest.sharedInventory = Bukkit.createInventory(null, 54, "VoidRift - shared loot");
+                chest.sharedInventory = Bukkit.createInventory(null, 54, chestTitle(chest, false));
                 for (ItemStack item : chest.lootItems)
                     for (ItemStack leftover : chest.sharedInventory.addItem(item).values()) {
                         if (chest.context != null)

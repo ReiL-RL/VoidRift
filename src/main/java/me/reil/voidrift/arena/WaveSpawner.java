@@ -213,6 +213,22 @@ public final class WaveSpawner {
         return Math.max(0, limit - countAliveBosses(entities));
     }
 
+    public boolean hasLivingOrQueuedMobs(ActiveEvent event) {
+        List<Entity> entities = spawnedEntities.get(event.getDefinition().getId());
+        if (entities != null)
+            for (Entity entity : entities)
+                if (entity != null && entity.isValid() && !entity.isDead()) return true;
+        List<SpawnOrder> pending = orders.get(event.getDefinition().getId());
+        if (pending != null)
+            for (SpawnOrder order : pending)
+                if (!order.failed
+                        && (order.refill
+                                ? plugin.getObjectiveTracker()
+                                        .isScenarioNodeActive(event, order.actor, order.until)
+                                : order.remaining > 0)) return true;
+        return false;
+    }
+
     public void tick(ActiveEvent event) {
         if (event == null || event.isFinished()) return;
         if (!usesMobSpawns(event) && !explicitSpawns(event)) return;

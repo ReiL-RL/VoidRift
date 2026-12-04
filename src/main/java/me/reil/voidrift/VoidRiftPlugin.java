@@ -455,13 +455,10 @@ public final class VoidRiftPlugin extends JavaPlugin {
         saveResource("MODELS.txt", true);
         if (!new java.io.File(getDataFolder(), "models-resourcepack.zip").exists())
             saveResource("models-resourcepack.zip", false);
-        if (!new java.io.File(getDataFolder(), "examples/chest-types-graph.json").exists())
-            saveResource("examples/chest-types-graph.json", false);
         saveResource("boss-chest-pack.zip", true);
         new java.io.File(getDataFolder(), "imports").mkdirs();
-        for (String resource : new String[] {"SCENARIOS.txt", "examples/scenarios.yml"})
-            if (!new java.io.File(getDataFolder(), resource).exists())
-                saveResource(resource, false);
+        if (!new java.io.File(getDataFolder(), "SCENARIOS.txt").exists())
+            saveResource("SCENARIOS.txt", false);
         ConfigUpdater.update(this, "config.yml");
         ConfigUpdater.update(this, "lang.yml");
         ConfigUpdater.update(this, "events.yml");

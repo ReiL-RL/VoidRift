@@ -3206,6 +3206,18 @@ public final class NativeEventEditor implements Listener {
         list(p, "Модификаторы", entries, 0, back);
     }
 
+    private boolean explicitSpawns(NativePlan plan) {
+        Object raw = plan.event().get("graph");
+        if (!(raw instanceof Map) || Boolean.FALSE.equals(((Map<?, ?>) raw).get("enabled")))
+            return false;
+        Object nodes = ((Map<?, ?>) raw).get("nodes");
+        if (!(nodes instanceof List)) return false;
+        for (Object node : (List<?>) nodes)
+            if (node instanceof Map && "SPAWN_MOBS".equals(((Map<?, ?>) node).get("type")))
+                return true;
+        return false;
+    }
+
     private void spawnSettings(Player p, Ctx c, Runnable back) {
         View v = view(p, "Появление мобов", back);
         Runnable again = () -> spawnSettings(p, c, back);
@@ -3222,6 +3234,42 @@ public final class NativeEventEditor implements Listener {
                 false,
                 "Общий предел одновременно живых обычных мобов.",
                 again);
+        if (explicitSpawns(c.plan)) {
+            number(
+                    v,
+                    p,
+                    c,
+                    "Максимум боссов одновременно",
+                    settings,
+                    "boss-count",
+                    0,
+                    10000,
+                    false,
+                    "0 — по настроенным группам. В череде боссы всё равно выходят по одному.",
+                    again);
+            number(
+                    v,
+                    p,
+                    c,
+                    "Пауза между пополнениями, секунд",
+                    settings,
+                    "interval",
+                    1,
+                    3600,
+                    false,
+                    "Частота проверки очередей и натиска. Порции и момент появления задаются в"
+                        + " шагах.",
+                    again);
+            card(
+                    v,
+                    Material.COMMAND_BLOCK,
+                    "Появления задаются в этапах",
+                    "Один раз или натиск до задания. Автоматические начальные группы здесь не"
+                        + " применяются.",
+                    () -> scenarioSteps(p, c, back));
+            show(p, v);
+            return;
+        }
         number(
                 v,
                 p,
@@ -3693,8 +3741,10 @@ public final class NativeEventEditor implements Listener {
         String spawn =
                 String.valueOf(
                         m(c.plan.event(), "mechanics").getOrDefault("mob-spawning", "INHERIT"));
-        if (spawn.equals("WAVE_SURVIVAL")
-                || spawn.equals("INHERIT") && "WAVE_SURVIVAL".equals(c.plan.event().get("type")))
+        if (!explicitSpawns(c.plan)
+                && (spawn.equals("WAVE_SURVIVAL")
+                        || spawn.equals("INHERIT")
+                                && "WAVE_SURVIVAL".equals(c.plan.event().get("type"))))
             number(
                     v,
                     p,
@@ -3707,7 +3757,7 @@ public final class NativeEventEditor implements Listener {
                     false,
                     "0 — подходит для любой волны.",
                     again);
-        if (!Boolean.TRUE.equals(mob.get("boss")))
+        if (!explicitSpawns(c.plan) && !Boolean.TRUE.equals(mob.get("boss")))
             number(
                     v,
                     p,

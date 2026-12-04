@@ -1,0 +1,633 @@
+{
+  "format": "voidrift-drafts",
+  "version": 4,
+  "drafts": [
+    {
+      "id": "black_tide",
+      "event": {
+        "display-name": "Чёрный прилив",
+        "scope": "ARENA",
+        "type": "CUSTOM",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 720,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 4,
+        "exit-required": true,
+        "exit-opens-on-complete": true,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "&b1. Выйдите к причалу северо-восточнее входа: &fX −479, Z −685&b.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@quay"
+              }
+            ],
+            "graph-id": "step_2_task_1"
+          },
+          {
+            "message": "&b2. Победите &f8 налётчиков&b на причале. Подкреплений здесь не будет.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 8,
+                "target": "HUSK"
+              }
+            ],
+            "graph-id": "step_4_task_1"
+          },
+          {
+            "message": "&b3. Проверьте восточную сторону большого склада: &fX −486, Z −714&b.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@warehouse"
+              }
+            ],
+            "graph-id": "step_5_task_1"
+          },
+          {
+            "message": "&b4. Заберите &f3 страницы грузового журнала&b из появившегося ящика. Обычная бумага из инвентаря не засчитывается.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "COLLECT_FROM_CHEST",
+                "amount": 3,
+                "target": "PAPER"
+              }
+            ],
+            "graph-id": "step_7_task_1"
+          },
+          {
+            "message": "&b5. Доберитесь до площадки между контейнерами: &fX −464, Z −758&b. Там можно передать сигнал.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@signal"
+              }
+            ],
+            "graph-id": "step_8_task_1"
+          },
+          {
+            "message": "&b6. Передача сигнала займёт &f30 секунд&b. Отбейте натиск: одновременно до четырёх матросов и двух стрелков.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SURVIVE_TIME",
+                "amount": 30
+              }
+            ],
+            "graph-id": "step_11_task_1"
+          },
+          {
+            "message": "&b7. Сигнал отправлен, подкрепления прекратились. Победите оставшихся противников.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "ALL_MOBS_DEAD",
+                "amount": 1
+              }
+            ],
+            "graph-id": "step_12_task_1"
+          },
+          {
+            "message": "&c8. Победите капитана Морвейна до истечения времени события. Награду получит вся оставшаяся команда.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 1,
+                "target": "voidrift_black_tide_captain.yml"
+              }
+            ],
+            "graph-id": "step_16_task_1"
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "DUNGEON_RUN"
+        },
+        "description": "Освободите порт, восстановите грузовой журнал и вызовите капитана Морвейна. Совместное прохождение для 1–4 игроков.",
+        "enabled": false,
+        "admission": {
+          "join-window-seconds": 180,
+          "max-entries": 3,
+          "lives": 3
+        },
+        "preview": {
+          "enabled": true,
+          "seconds": 5
+        },
+        "graph": {
+          "enabled": true,
+          "nodes": [
+            {
+              "id": "start",
+              "type": "START",
+              "x": 40,
+              "y": 80
+            },
+            {
+              "id": "step_1",
+              "type": "MESSAGE",
+              "x": 620,
+              "y": 40,
+              "message": "&3Чёрный прилив &8• &7Три жизни на игрока. Сначала освободите причал, затем найдите накладную у склада."
+            },
+            {
+              "id": "step_2",
+              "type": "GOAL",
+              "x": 40,
+              "y": 320,
+              "stage": "step_2_task_1"
+            },
+            {
+              "id": "step_3",
+              "type": "SPAWN_MOBS",
+              "x": 330,
+              "y": 320,
+              "mob-group": "quay_raiders",
+              "count": 8,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_4",
+              "type": "GOAL",
+              "x": 620,
+              "y": 320,
+              "stage": "step_4_task_1"
+            },
+            {
+              "id": "step_5",
+              "type": "GOAL",
+              "x": 40,
+              "y": 600,
+              "stage": "step_5_task_1"
+            },
+            {
+              "id": "step_6",
+              "type": "REWARD",
+              "x": 330,
+              "y": 600,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "SHARED",
+                "location-mode": "POINT",
+                "types": {
+                  "manifest": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&eУ склада появился ящик с документами: &fX −486, Z −718&e. Откройте его и заберите все три страницы."
+            },
+            {
+              "id": "step_7",
+              "type": "GOAL",
+              "x": 620,
+              "y": 600,
+              "stage": "step_7_task_1"
+            },
+            {
+              "id": "step_8",
+              "type": "GOAL",
+              "x": 40,
+              "y": 880,
+              "stage": "step_8_task_1"
+            },
+            {
+              "id": "step_9",
+              "type": "SPAWN_MOBS",
+              "x": 330,
+              "y": 880,
+              "mob-group": "signal_raiders",
+              "count": 4,
+              "spawn-mode": "REFILL",
+              "until-node": "step_11"
+            },
+            {
+              "id": "step_10",
+              "type": "SPAWN_MOBS",
+              "x": 620,
+              "y": 880,
+              "mob-group": "signal_archers",
+              "count": 2,
+              "spawn-mode": "REFILL",
+              "until-node": "step_11"
+            },
+            {
+              "id": "step_11",
+              "type": "GOAL",
+              "x": 40,
+              "y": 1160,
+              "stage": "step_11_task_1"
+            },
+            {
+              "id": "step_12",
+              "type": "GOAL",
+              "x": 330,
+              "y": 1160,
+              "stage": "step_12_task_1"
+            },
+            {
+              "id": "step_13",
+              "type": "MESSAGE",
+              "x": 620,
+              "y": 1160,
+              "message": "&6Из корабля выходит капитан Морвейн. Он ждёт у груза: &fX −411, Z −753&6. Держитесь дальше от воды и пользуйтесь щитом!"
+            },
+            {
+              "id": "step_14",
+              "type": "DELAY",
+              "x": 40,
+              "y": 1440,
+              "seconds": 8
+            },
+            {
+              "id": "step_15",
+              "type": "SPAWN_MOBS",
+              "x": 330,
+              "y": 1440,
+              "mob-group": "captain",
+              "count": 1,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_16",
+              "type": "GOAL",
+              "x": 620,
+              "y": 1440,
+              "stage": "step_16_task_1"
+            },
+            {
+              "id": "step_17",
+              "type": "REWARD",
+              "x": 40,
+              "y": 1720,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "common": 35,
+                  "rare": 45,
+                  "legendary": 17,
+                  "mythic": 3
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&aПорт освобождён! Личный трофей ждёт у груза: &fX −418, Z −757&a. Заберите его и выходите через разлом у X −425, Z −765."
+            },
+            {
+              "id": "success",
+              "type": "SUCCESS",
+              "x": 320,
+              "y": 80
+            }
+          ],
+          "edges": [
+            {
+              "from": "start",
+              "to": "step_1",
+              "port": "next"
+            },
+            {
+              "from": "step_1",
+              "to": "step_2",
+              "port": "next"
+            },
+            {
+              "from": "step_2",
+              "to": "step_3",
+              "port": "next"
+            },
+            {
+              "from": "step_3",
+              "to": "step_4",
+              "port": "next"
+            },
+            {
+              "from": "step_4",
+              "to": "step_5",
+              "port": "next"
+            },
+            {
+              "from": "step_5",
+              "to": "step_6",
+              "port": "next"
+            },
+            {
+              "from": "step_6",
+              "to": "step_7",
+              "port": "next"
+            },
+            {
+              "from": "step_7",
+              "to": "step_8",
+              "port": "next"
+            },
+            {
+              "from": "step_8",
+              "to": "step_9",
+              "port": "next"
+            },
+            {
+              "from": "step_9",
+              "to": "step_10",
+              "port": "next"
+            },
+            {
+              "from": "step_10",
+              "to": "step_11",
+              "port": "next"
+            },
+            {
+              "from": "step_11",
+              "to": "step_12",
+              "port": "next"
+            },
+            {
+              "from": "step_12",
+              "to": "step_13",
+              "port": "next"
+            },
+            {
+              "from": "step_13",
+              "to": "step_14",
+              "port": "next"
+            },
+            {
+              "from": "step_14",
+              "to": "step_15",
+              "port": "next"
+            },
+            {
+              "from": "step_15",
+              "to": "step_16",
+              "port": "next"
+            },
+            {
+              "from": "step_16",
+              "to": "step_17",
+              "port": "next"
+            },
+            {
+              "from": "step_17",
+              "to": "success",
+              "port": "next"
+            }
+          ]
+        }
+      },
+      "mobs": [
+        {
+          "id": "HUSK",
+          "provider": "VANILLA",
+          "group-id": "quay_raiders",
+          "group-name": "Налётчики на причале",
+          "name": "&7Солёный мертвец",
+          "boss": false,
+          "weight": 1,
+          "wave": 0,
+          "extra-spawns": 1,
+          "spawn-mode": "ROUND_ROBIN"
+        },
+        {
+          "id": "HUSK",
+          "provider": "VANILLA",
+          "group-id": "signal_raiders",
+          "group-name": "Подкрепление со стороны контейнеров",
+          "name": "&7Матрос Чёрного прилива",
+          "boss": false,
+          "weight": 1,
+          "wave": 0,
+          "extra-spawns": 1,
+          "spawn-mode": "ROUND_ROBIN"
+        },
+        {
+          "id": "PILLAGER",
+          "provider": "VANILLA",
+          "group-id": "signal_archers",
+          "group-name": "Стрелки у груза",
+          "name": "&8Портовый стрелок",
+          "boss": false,
+          "weight": 1,
+          "wave": 0,
+          "extra-spawns": 1,
+          "spawn-mode": "ROUND_ROBIN"
+        },
+        {
+          "id": "voidrift_black_tide_captain.yml",
+          "provider": "ELITEMOBS",
+          "group-id": "captain",
+          "group-name": "Капитан Морвейн",
+          "boss": true,
+          "weight": 1,
+          "wave": 0,
+          "spawn-mode": "RANDOM"
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "NONE",
+        "recipients": "PARTICIPANTS",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "table": [],
+        "types": {}
+      },
+      "chests": {
+        "enabled": false,
+        "mode": "STATIC",
+        "access": "SHARED",
+        "rolls": 1
+      },
+      "chest-types": {
+        "manifest": {
+          "name": "Грузовой журнал",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_common",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "PAPER",
+              "amount": 3,
+              "chance": 100,
+              "weight": 1,
+              "display-name": "&eСтраница грузового журнала"
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "common": {
+          "name": "Обычный портовый трофей",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_common",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "IRON_INGOT",
+              "amount": 6,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "COOKED_BEEF",
+              "amount": 8,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 100,
+            "commands": []
+          }
+        },
+        "rare": {
+          "name": "Редкий портовый трофей",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_rare",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "IRON_INGOT",
+              "amount": 6,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "COOKED_BEEF",
+              "amount": 8,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "DIAMOND",
+              "amount": 1,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 200,
+            "commands": []
+          }
+        },
+        "legendary": {
+          "name": "Легендарный портовый трофей",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_legendary",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "IRON_INGOT",
+              "amount": 6,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "COOKED_BEEF",
+              "amount": 8,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "DIAMOND",
+              "amount": 3,
+              "weight": 1,
+              "chance": 100
+            }
+          ],
+          "rewards": {
+            "money": 350,
+            "commands": []
+          }
+        },
+        "mythic": {
+          "name": "Мифический портовый трофей",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_mythic",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "IRON_INGOT",
+              "amount": 6,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "COOKED_BEEF",
+              "amount": 8,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "DIAMOND",
+              "amount": 5,
+              "weight": 1,
+              "chance": 100
+            },
+            {
+              "material": "NETHERITE_SCRAP",
+              "amount": 1,
+              "weight": 1,
+              "chance": 25
+            }
+          ],
+          "rewards": {
+            "money": 500,
+            "commands": []
+          }
+        }
+      },
+      "arena-settings": {
+        "max-mobs": 12,
+        "boss-count": 1,
+        "interval": 2
+      },
+      "arena-options": {
+        "modifiers": {
+          "mode": "DISABLED"
+        },
+        "loot-cleanup-delay-seconds": 0
+      }
+    }
+  ]
+}

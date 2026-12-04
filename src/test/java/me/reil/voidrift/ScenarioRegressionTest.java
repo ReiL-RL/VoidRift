@@ -98,6 +98,17 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void cleanupStageWaitsForLivingEnemiesAndDeferredSpawnOrders() {
+        start(definition(goal(ObjectiveType.ALL_MOBS_DEAD, 1)));
+        when(plugin.getWaveSpawner().hasLivingOrQueuedMobs(event)).thenReturn(true);
+        tracker.tick(event);
+        assertFalse(done(first));
+        when(plugin.getWaveSpawner().hasLivingOrQueuedMobs(event)).thenReturn(false);
+        tracker.tick(event);
+        assertTrue(done(first));
+    }
+
+    @Test
     public void dungeonSpawnsOnlyRemainingKillQuotaAndStopsOutsideCombatStages() throws Exception {
         EventDefinition def = definition();
         def.setMechanics(EventMechanics.load(StrictYaml.parse("mob-spawning: DUNGEON_RUN\n")));

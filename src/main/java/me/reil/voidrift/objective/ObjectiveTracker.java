@@ -565,6 +565,9 @@ public final class ObjectiveTracker {
                 if (obj.getType() == ObjectiveType.SURVIVE_TIME
                         || obj.getType() == ObjectiveType.COMPLETE_BEFORE)
                     progress.setProgress(offset + i, graphElapsed(event, id, i, elapsed));
+                if (obj.getType() == ObjectiveType.ALL_MOBS_DEAD
+                        && !plugin.getWaveSpawner().hasLivingOrQueuedMobs(event))
+                    progress.setProgress(offset + i, 1);
                 if (obj.getType() == ObjectiveType.PLAYERS_IN_EVENT)
                     progress.setProgress(offset + i, event.getParticipants().size());
                 if (obj.getType() == ObjectiveType.NO_DEATH

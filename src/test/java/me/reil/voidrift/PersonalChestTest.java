@@ -31,7 +31,7 @@ public class PersonalChestTest {
         when(plugin.getName()).thenReturn("VoidRift");
         when(plugin.getEventManager().getActiveEvent("probe")).thenReturn(null);
         bukkit = mockStatic(Bukkit.class, RETURNS_DEEP_STUBS);
-        bukkit.when(() -> Bukkit.createInventory(null, 54, "VoidRift - personal loot"))
+        bukkit.when(() -> Bukkit.createInventory(isNull(), eq(54), anyString()))
                 .thenAnswer(
                         call -> {
                             Inventory inventory = mock(Inventory.class);

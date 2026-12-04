@@ -68,7 +68,7 @@ public class SopChestLifecycleTest {
         when(block.getState()).thenReturn(state);
         inventory = mock(Inventory.class);
         when(inventory.getViewers()).thenReturn(Collections.emptyList());
-        bukkit.when(() -> Bukkit.createInventory(null, 54, "VoidRift - shared loot"))
+        bukkit.when(() -> Bukkit.createInventory(isNull(), eq(54), anyString()))
                 .thenReturn(inventory);
         bukkit.when(() -> Bukkit.getWorld("arena")).thenReturn(world);
         manager = new LootChestManager(plugin);

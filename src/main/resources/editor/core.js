@@ -5,7 +5,7 @@
   const GLOBAL_GOALS = Object.keys(GOALS).filter(k => !["KILL_BOSS", "CLEAR_WAVES", "REACH_WAVE", "COLLECT_FROM_CHEST", "USE_PORTAL"].includes(k));
   Object.assign(TYPES, { PVP_ARENA: "PvP-арена", ESCORT: "Сопровождение по целям" });
   TYPES.ISLAND_WAR="Война островов SkyBound";
-  Object.assign(GOALS, { KILL_ELITE: "Победить элитных мобов", KILL_STREAK: "Серия убийств без смерти", LAST_HIT_BOSS: "Нанести последний удар боссу", ALL_MOBS_DEAD: "Зачистить всех мобов волны", COLLECT_FROM_MOB: "Получить добычу с мобов", SCORE_TOP: "Попасть в топ по очкам", ENTER_ZONE: "Войти на арену", PLAYERS_IN_EVENT: "Собрать участников одновременно", REVIVE_PLAYER: "Возродить игрока — внешний API", SPEED_KILL: "Победить босса за время, секунд" });
+  Object.assign(GOALS, { KILL_ELITE: "Победить элитных мобов", KILL_STREAK: "Серия убийств без смерти", LAST_HIT_BOSS: "Нанести последний удар боссу", ALL_MOBS_DEAD: "Зачистить всех появившихся мобов", COLLECT_FROM_MOB: "Получить добычу с мобов", SCORE_TOP: "Попасть в топ по очкам", ENTER_ZONE: "Войти на арену", PLAYERS_IN_EVENT: "Собрать участников одновременно", REVIVE_PLAYER: "Возродить игрока — внешний API", SPEED_KILL: "Победить босса за время, секунд" });
   GLOBAL_GOALS.splice(0, GLOBAL_GOALS.length, ...Object.keys(GOALS).filter(k => !["KILL_BOSS", "KILL_ELITE", "LAST_HIT_BOSS", "SPEED_KILL", "CLEAR_WAVES", "REACH_WAVE", "ALL_MOBS_DEAD", "COLLECT_FROM_CHEST", "COLLECT_FROM_MOB", "USE_PORTAL", "ENTER_ZONE"].includes(k)));
   const SPAWNING = { INHERIT: "По правилам выбранного сценария", NONE: "Мобы не появляются", DUNGEON_RUN: "Мобы и боссы по этапам", WAVE_SURVIVAL: "Волны мобов и боссов", BOSS_FIGHT: "Босс и его помощники", BOSS_RUSH: "Боссы по очереди" };
   GOALS.COMPLETE_BEFORE = "Лимит времени на этап";
@@ -207,7 +207,7 @@
         if (g.type === "REACH_LOCATION" && String(g.target || "").startsWith("@") && !/^@[a-z0-9_-]{1,32}$/.test(g.target)) errors.push("Имя точки: @ и 1–32 латинских буквы, цифры, _ или -.");
         if (e.scope !== "GLOBAL" && ["KILL_MOBS", "KILL_BOSS", "KILL_ELITE", "KILL_STREAK", "LAST_HIT_BOSS", "SPEED_KILL", "COLLECT_FROM_MOB"].includes(g.type) && !draft.mobs.length) errors.push("Добавь мобов для боевой цели.");
         if (e.scope !== "GLOBAL" && ["KILL_BOSS", "LAST_HIT_BOSS", "SPEED_KILL"].includes(g.type) && !draft.mobs.some(m => m.boss)) errors.push("Для цели босса отметь хотя бы одного моба как босса.");
-        if (["CLEAR_WAVES", "REACH_WAVE", "ALL_MOBS_DEAD"].includes(g.type) && mobMechanic(draft) !== "WAVE_SURVIVAL") errors.push("Для этой цели выбери «Волны мобов и боссов» на шаге «Мобы и боссы».");
+        if (["CLEAR_WAVES", "REACH_WAVE"].includes(g.type) && mobMechanic(draft) !== "WAVE_SURVIVAL") errors.push("Для этой цели выбери «Волны мобов и боссов» на шаге «Мобы и боссы».");
         if (g.type === "KILL_ELITE" && !draft.mobs.some(m => m.provider === "ELITEMOBS")) errors.push("Для элитных убийств добавь моба EliteMobs.");
         if (g.type === "SCORE_TOP" && (e["finish-mode"] !== "TIMER" || !graphEnabled(draft)&&index !== chain.length - 1)) errors.push("Место в топе определяется по таймеру; в последовательном режиме — в последнем этапе.");
         if (g.type === "REVIVE_PLAYER" && !e.integrations?.revive) errors.push("Возрождение требует подключённой внешней системы: подтверди интеграцию.");
@@ -254,7 +254,7 @@
       if (!Number.isInteger(mob.wave) || mob.wave < 0 || mob.wave > 10000) errors.push("Волна моба: целое число 0–10000.");
     }
     if (new Set(draft.mobs.map(m => mobKey(m).toLowerCase())).size !== draft.mobs.length) errors.push("Имена точек спавна мобов должны различаться.");
-    if (draft.chests?.enabled === false && (["LOOT_HUNT", "EXTRACTION"].includes(e.type) || kinds.includes("COLLECT_FROM_CHEST"))) errors.push("Сценарий требует сундук: включи сундуки на арене.");
+    if (draft.chests?.enabled === false && (["LOOT_HUNT", "EXTRACTION"].includes(e.type) || kinds.includes("COLLECT_FROM_CHEST")) && !(graphEnabled(draft)&&(e.graph?.nodes||[]).some(n=>n.type==="REWARD"&&n.reward?.delivery==="CHEST"))) errors.push("Сценарий требует сундук: включи сундуки на арене.");
     if (e.schedule === "RANDOM_INTERVAL" && (!Number.isInteger(e["random-interval-min-seconds"]) || e["random-interval-min-seconds"] < 30 || !Number.isInteger(e["random-interval-max-seconds"]) || e["random-interval-max-seconds"] < e["random-interval-min-seconds"])) errors.push("Случайный интервал: минимум 30 секунд, максимум не меньше минимума.");
     if (e.schedule === "RANDOM_POOL") for (const [key, max] of [["weight", 10000], ["cooldown-seconds", 31536000], ["min-online", 1000]]) if (!Number.isInteger(e["random-pool"]?.[key]) || e["random-pool"][key] < 1 || e["random-pool"][key] > max) errors.push("Проверь вес, перерыв и минимум игроков случайного пула.");
     errors.push(...validateChests(draft),...validateGraph(draft));
@@ -300,6 +300,7 @@
   function mobKey(m){return m["group-id"]||pointKey(m.id);}
   function mobLabel(m){return m["group-name"]||m.name||MOB_NAMES[m.id]||m.id;}
   function newGroupId(d){let n=1;while(d.mobs.some(m=>mobKey(m)==="group_"+n))n++;return "group_"+n;}
+  function explicitSpawns(d){return graphEnabled(d)&&(d.event.graph.nodes||[]).some(n=>n.type==="SPAWN_MOBS");}
   function bundleVersion(drafts){if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
   function bundle(drafts) {
     if (!Array.isArray(drafts) || !drafts.length || drafts.length > 64) throw new Error("В одном файле может быть 1–64 черновика.");
@@ -488,7 +489,7 @@
     for(const p of [options["entry-portal"],options["exit-portal"],...(Array.isArray(options.portals)?options.portals:[])].filter(Boolean))for(const [key,label,type,fallback,min,max] of PORTAL_FIELDS)if(p[key]!==undefined&&(type==="number"?(!Number.isFinite(p[key])||p[key]<min||p[key]>max||key==="preview-seconds"&&!Number.isInteger(p[key])):typeof p[key]!=="string"||p[key].length>1024))errors.push("Проверь: "+label);return errors;
   }
 
-  const api = { insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
+  const api = { explicitSpawns, insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RiftEditor = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

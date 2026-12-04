@@ -21,6 +21,10 @@ public final class ConfigUpdater {
             return true;
         }
 
+        // User registries are data, not defaults: never resurrect deleted events or arenas.
+        if (java.util.Arrays.asList("events.yml", "arenas.yml", "portals.yml", "zones.yml")
+                .contains(resourceName)) return false;
+
         InputStream stream = plugin.getResource(resourceName);
         if (stream == null) {
             plugin.getLogger()

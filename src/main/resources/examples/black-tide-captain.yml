@@ -1,0 +1,19 @@
+# Optional EliteMobs configuration for the Black Tide event. Not installed automatically.
+isEnabled: true
+entityType: VINDICATOR
+name: '&6Капитан Морвейн'
+level: '12'
+healthMultiplier: 8.0
+damageMultiplier: 0.5
+dropsEliteMobsLoot: false
+dropsVanillaLoot: false
+dropsRandomLoot: false
+dropsSkillXP: false
+classLoot: false
+powers:
+  - attack_push.lua
+  - invulnerability_fire.lua
+onSpawnBlockStates: []
+onRemoveBlockStates: []
+timeout: 780
+bossType: NORMAL

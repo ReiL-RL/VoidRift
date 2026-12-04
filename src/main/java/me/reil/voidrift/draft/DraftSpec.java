@@ -258,7 +258,7 @@ public final class DraftSpec {
                 fail(
                         "Шаг 3 → включи автопоявление босса. Для босса на отдельном этапе выбери"
                                 + " способ «Мобы и боссы по этапам».");
-            if (Arrays.asList("CLEAR_WAVES", "REACH_WAVE", "ALL_MOBS_DEAD").contains(type)
+            if (Arrays.asList("CLEAR_WAVES", "REACH_WAVE").contains(type)
                     && !spawnType.equals("WAVE_SURVIVAL"))
                 fail("Wave goals require mechanics.mob-spawning: WAVE_SURVIVAL");
             if (type.equals("KILL_ELITE")
@@ -313,6 +313,43 @@ public final class DraftSpec {
                     && Arrays.asList("KILL_BOSS", "LAST_HIT_BOSS", "SPEED_KILL").contains(type)
                     && mobs.stream().noneMatch(m -> Boolean.TRUE.equals(m.get("boss"))))
                 fail("Добавь хотя бы одного моба с boss: true");
+        }
+        if (Boolean.FALSE.equals(chests.get("enabled"))) {
+            boolean hasLootGoal =
+                    goals(event).stream()
+                            .anyMatch(goal -> "COLLECT_FROM_CHEST".equals(goal.get("type")));
+            boolean stepChest =
+                    graph instanceof Map
+                            && !Boolean.FALSE.equals(((Map<?, ?>) graph).get("enabled"))
+                            && ((Map<?, ?>) graph).get("nodes") instanceof List
+                            && ((List<?>) ((Map<?, ?>) graph).get("nodes"))
+                                    .stream()
+                                            .anyMatch(
+                                                    value ->
+                                                            value instanceof Map
+                                                                    && "REWARD"
+                                                                            .equals(
+                                                                                    ((Map<?, ?>)
+                                                                                                    value)
+                                                                                            .get(
+                                                                                                    "type"))
+                                                                    && ((Map<?, ?>) value)
+                                                                                    .get("reward")
+                                                                            instanceof Map
+                                                                    && "CHEST"
+                                                                            .equals(
+                                                                                    ((Map<?, ?>)
+                                                                                                    ((Map<
+                                                                                                                            ?,
+                                                                                                                            ?>)
+                                                                                                                    value)
+                                                                                                            .get(
+                                                                                                                    "reward"))
+                                                                                            .get(
+                                                                                                    "delivery")));
+            if (hasLootGoal && !stepChest)
+                fail("Для цели добычи нужен сундук на арене или сундук шага сценария");
+            if (stepChest) points.remove("loot");
         }
         if (!global && Boolean.TRUE.equals(chests.get("enabled"))) {
             if (!"DYNAMIC".equals(chests.get("mode"))) {

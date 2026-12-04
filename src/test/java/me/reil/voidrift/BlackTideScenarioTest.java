@@ -1,0 +1,78 @@
+package me.reil.voidrift;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+import me.reil.voidrift.config.*;
+import me.reil.voidrift.draft.*;
+import me.reil.voidrift.graph.*;
+
+import org.bukkit.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.*;
+import org.junit.rules.TemporaryFolder;
+
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class BlackTideScenarioTest {
+    @Rule public TemporaryFolder temp = new TemporaryFolder();
+
+    @Test
+    public void portScenarioCompilesThroughTheRealImportBindingAndPublicationFlow()
+            throws Exception {
+        VoidRiftPlugin plugin = mock(VoidRiftPlugin.class, RETURNS_DEEP_STUBS);
+        when(plugin.getDataFolder()).thenReturn(temp.getRoot());
+        when(plugin.getEventManager().getActiveEvents()).thenReturn(Collections.emptyList());
+        World world = mock(World.class);
+        when(world.getName()).thenReturn("Amberlight");
+        DraftRepository repo = new DraftRepository(plugin);
+        repo.importBundle(
+                StrictYaml.load(new File("src/main/resources/examples/black-tide.json")), false);
+        DraftSpec spec = repo.get("black_tide");
+        assertFalse(spec.points.containsKey("loot"));
+        YamlConfiguration bindings =
+                StrictYaml.load(new File("assets/black-tide-amberlight-bindings.json"));
+        assertEquals(spec.points.keySet(), bindings.getKeys(false));
+        for (String key : spec.points.keySet())
+            repo.bindNext(
+                    "black_tide",
+                    key,
+                    new Location(
+                            world,
+                            bindings.getDouble(key + ".x"),
+                            bindings.getDouble(key + ".y"),
+                            bindings.getDouble(key + ".z"),
+                            (float) bindings.getDouble(key + ".yaw"),
+                            (float) bindings.getDouble(key + ".pitch")));
+        assertTrue(repo.pending("black_tide").isEmpty());
+        repo.publish("black_tide", false);
+        YamlConfiguration events = StrictYaml.load(new File(temp.getRoot(), "events.yml"));
+        assertEquals(
+                Collections.singleton("black_tide"),
+                events.getConfigurationSection("events").getKeys(false));
+        assertFalse(events.getBoolean("events.black_tide.enabled"));
+        YamlConfiguration arenas = StrictYaml.load(new File(temp.getRoot(), "arenas.yml"));
+        assertFalse(arenas.getBoolean("arenas.vr_black_tide.loot.random.enabled"));
+        assertEquals(
+                "SOP_CUSTOM_BLOCKS",
+                arenas.getString("arenas.vr_black_tide.loot.types.mythic.visual"));
+        Map<String, Object> compiled =
+                DraftSpec.map(
+                        (Map<?, ?>)
+                                DraftSpec.plain(
+                                        events.getConfigurationSection("events.black_tide")));
+        ScenarioGraph graph =
+                new ScenarioGraph(compiled.get("graph"), (List<?>) compiled.get("quest-chain"));
+        assertEquals(
+                4, graph.nodes.values().stream().filter(n -> n.type.equals("SPAWN_MOBS")).count());
+        Path output = Paths.get("target/black-tide-install");
+        Files.createDirectories(output);
+        for (String file : new String[] {"events.yml", "arenas.yml", "portals.yml", "drafts.yml"})
+            Files.copy(
+                    new File(temp.getRoot(), file).toPath(),
+                    output.resolve(file),
+                    StandardCopyOption.REPLACE_EXISTING);
+    }
+}
