@@ -20,6 +20,61 @@ import java.util.*;
 
 public class EventNavigationTest {
     @Test
+    public void hudNeedsNoInventorySlotAndIsRemovedWhenTheEventEnds() {
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class, RETURNS_DEEP_STUBS)) {
+            VoidRiftPlugin plugin = mock(VoidRiftPlugin.class, RETURNS_DEEP_STUBS);
+            when(plugin.getName()).thenReturn("VoidRift");
+            World world = mock(World.class);
+            when(world.getName()).thenReturn("world");
+            Player player = mock(Player.class, RETURNS_DEEP_STUBS);
+            UUID id = UUID.randomUUID();
+            when(player.getUniqueId()).thenReturn(id);
+            when(player.getWorld()).thenReturn(world);
+            when(player.getLocation()).thenReturn(new Location(world, 0, 64, 0));
+            when(player.isOnline()).thenReturn(true);
+            bukkit.when(() -> Bukkit.getWorld("world")).thenReturn(world);
+            bukkit.when(() -> Bukkit.getPlayer(id)).thenReturn(player);
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn(Collections.singletonList(player));
+            List<Runnable> tasks = new ArrayList<>();
+            when(Bukkit.getScheduler()
+                            .runTaskTimer(eq(plugin), any(Runnable.class), anyLong(), anyLong()))
+                    .thenAnswer(
+                            call -> {
+                                tasks.add(call.getArgument(1));
+                                return mock(org.bukkit.scheduler.BukkitTask.class);
+                            });
+            org.bukkit.boss.BossBar bar = mock(org.bukkit.boss.BossBar.class);
+            bukkit.when(
+                            () ->
+                                    Bukkit.createBossBar(
+                                            anyString(),
+                                            eq(org.bukkit.boss.BarColor.WHITE),
+                                            eq(org.bukkit.boss.BarStyle.SOLID)))
+                    .thenReturn(bar);
+            ActiveEvent active = mock(ActiveEvent.class, RETURNS_DEEP_STUBS);
+            when(active.getDefinition().getId()).thenReturn("event");
+            when(active.getDefinition().getNavigationMode()).thenReturn("HUD");
+            when(active.isParticipant(id)).thenReturn(true);
+            when(plugin.getEventManager().getActiveEvents())
+                    .thenReturn(Collections.singletonList(active));
+            when(plugin.getObjectiveTracker().getCurrentObjectives(active, id))
+                    .thenReturn(
+                            Collections.singletonList(
+                                    new Objective(
+                                            ObjectiveType.REACH_LOCATION, 1, "world,10,64,0,3")));
+            EventNavigation navigation = new EventNavigation(plugin);
+            navigation.tick();
+            tasks.get(1).run();
+            verify(bar).addPlayer(player);
+            verify(player.getInventory(), never()).setItem(anyInt(), any());
+            when(plugin.getEventManager().getActiveEvents()).thenReturn(Collections.emptyList());
+            navigation.tick();
+            verify(bar).removeAll();
+            navigation.close();
+        }
+    }
+
+    @Test
     public void naturalSpawnRestrictionHonoursRegionFlagAndSpawnReason() {
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class, RETURNS_DEEP_STUBS)) {
             VoidRiftPlugin plugin = mock(VoidRiftPlugin.class, RETURNS_DEEP_STUBS);

@@ -1500,6 +1500,8 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             modelVisuals.add(chest.location, chest.profile.model);
     }
 
+    public boolean hasAcceptedVisualPack(Player player) { return fantasy.hasAcceptedPack(player); }
+
     public void protectCustomBlockChests() {
         plugin.getSopCustomBlocksHook()
                 .protectBlocks(

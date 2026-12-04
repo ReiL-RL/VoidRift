@@ -538,3 +538,22 @@ test('web puzzle settings create a usable answer goal and persist accepted answe
  assert.ok(d.event['quest-chain'].some(s=>s.objectives.some(g=>g.target==='answer:city_code'&&g.amount===1)));
  assert.deepEqual(C.puzzleErrors(d.event.puzzles),[]);
 });
+
+
+test('journal and navigation modes round-trip in version seven and reject unsupported values',()=>{
+ const d=C.parse(fs.readFileSync('src/main/resources/examples/city-without-dawn.json','utf8'))[0];
+ d.event['navigation-mode']='HUD';d.event['hint-display']='JOURNAL';
+ assert.deepEqual(C.validate(d),[]);const bundle=C.bundle([d]);assert.equal(bundle.version,7);
+ const restored=C.parse(JSON.stringify(bundle))[0];assert.equal(restored.event['navigation-mode'],'HUD');assert.equal(restored.event['hint-display'],'JOURNAL');
+ d.event['navigation-mode']='WRONG';d.event['hint-display']='WRONG';assert.ok(C.validate(d).filter(x=>/Навигация|Подсказки/.test(x)).length>=2);
+});
+
+
+test('basic editor exposes journal and HUD alternatives and persists the selected modes',()=>{
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
+ const group=label=>[...app.document.querySelectorAll('fieldset')].find(e=>e.querySelector('legend')?.textContent===label);
+ const nav=group('Навигация к текущей цели');assert.ok(nav);
+ const hud=nav.querySelector('input[value="HUD"]');assert.ok(hud);hud.checked=true;hud.dispatchEvent(new app.window.Event('change'));
+ const journal=group('Найденные подсказки').querySelector('input[value="JOURNAL"]');journal.checked=true;journal.dispatchEvent(new app.window.Event('change'));
+ const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['navigation-mode'],'HUD');assert.equal(d.event['hint-display'],'JOURNAL');
+});

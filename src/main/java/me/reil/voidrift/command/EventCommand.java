@@ -48,6 +48,9 @@ public final class EventCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase();
         switch (sub) {
+            case "journal":
+                plugin.getJournal().command(p, args);
+                return true;
             case "answer":
             case "puzzle":
             case "hint":
@@ -338,12 +341,15 @@ public final class EventCommand implements CommandExecutor, TabCompleter {
                                     "answer",
                                     "puzzle",
                                     "hint",
+                                    "journal",
                                     "warnings"));
             if (plugin.getConfig().getBoolean("commands.join-enabled", true)) {
                 commands.add(0, "join");
             }
             return filter(commands, args[0]);
         }
+        if (args.length >= 2 && "journal".equalsIgnoreCase(args[0]) && sender instanceof Player)
+            return filter(plugin.getJournal().completions((Player)sender,args),args[args.length-1]);
         if (args.length == 2
                 && Arrays.asList("answer", "hint", "puzzle").contains(args[0].toLowerCase())
                 && sender instanceof Player) return plugin.getPuzzles().activeIds((Player) sender);

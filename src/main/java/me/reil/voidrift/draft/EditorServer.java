@@ -187,7 +187,7 @@ public final class EditorServer implements AutoCloseable {
                                     org.bukkit.configuration.file.YamlConfiguration out =
                                             new org.bukkit.configuration.file.YamlConfiguration();
                                     out.set("format", "voidrift-editor");
-                                    out.set("version", 6);
+                                    out.set("version", 7);
                                     out.set("drafts", drafts);
                                     // JSON is emitted without an external JSON dependency.
                                     result.complete(json(DraftSpec.map(out.getValues(false))));

@@ -13,6 +13,35 @@ import org.junit.Test;
 import java.util.*;
 
 public class PuzzleManagerTest {
+    @Test
+    public void journalHintIsOnlyDiscoveredForAnActivePuzzleAndIsNotPrintedToChat() {
+        VoidRiftPlugin plugin = mock(VoidRiftPlugin.class, RETURNS_DEEP_STUBS);
+        Player player = mock(Player.class);
+        UUID id = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(id);
+        ActiveEvent active = mock(ActiveEvent.class, RETURNS_DEEP_STUBS);
+        when(active.isParticipant(id)).thenReturn(true);
+        when(active.getDefinition().getId()).thenReturn("city");
+        when(active.getDefinition().getHintDisplay()).thenReturn("JOURNAL");
+        Map<String, Object> data = spec();
+        data.put("hint", "Найди маяк");
+        when(active.getDefinition().getPuzzles())
+                .thenReturn(PuzzleSpec.readAll(Collections.singletonMap("gate", data)));
+        when(plugin.getEventManager().getActiveEvents())
+                .thenReturn(Collections.singletonList(active));
+        when(plugin.getObjectiveTracker().getCurrentObjectives(active, id))
+                .thenReturn(
+                        Collections.singletonList(
+                                new Objective(ObjectiveType.CUSTOM, 1, "answer:gate")));
+        when(plugin.getJournal()
+                        .discover(
+                                eq(active), eq(player), eq("puzzle_gate"), anyString(), anyList()))
+                .thenReturn(true);
+        new PuzzleManager(plugin).show(player, "gate", true);
+        verify(plugin.getJournal()).open(player, "city", "puzzle_gate", 1);
+        verify(player, never()).sendMessage(anyString());
+    }
+
     private Map<String, Object> spec() {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("question", "Какой код?");

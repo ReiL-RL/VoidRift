@@ -976,6 +976,8 @@ public final class EventManager {
             def.setVanillaMobDrops(es.getBoolean("vanilla-mob-drops", true));
             def.setBlockNaturalSpawns(es.getBoolean("block-natural-spawns", false));
             def.setNavigationCompass(es.getBoolean("navigation-compass", false));
+            if (es.contains("navigation-mode")) def.setNavigationMode(es.getString("navigation-mode"));
+            def.setHintDisplay(es.getString("hint-display", "CHAT"));
             def.setExitRequired(es.getBoolean("exit-required", !def.isGlobal()));
             def.setExitOpensOnComplete(es.getBoolean("exit-opens-on-complete", false));
             def.setDefaultKillScore(es.getInt("scoring.default-kill", 1));

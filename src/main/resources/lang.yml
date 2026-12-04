@@ -127,7 +127,7 @@ messages:
   # === Админ команды ===
   admin:
     no-permission: "&cНет прав."
-    usage-event: "&c/event <join|leave|list|top|gui|attack|heart|status|warnings>"
+    usage-event: "&c/event <join|leave|list|top|gui|journal|puzzle|hint|answer|attack|heart|status|warnings>"
     usage-join: "&c/event join <event>"
     usage-start: "&c/riftadmin start <event>"
     usage-startnow: "&c/riftadmin startnow <event>"

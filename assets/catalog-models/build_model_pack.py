@@ -14,5 +14,6 @@ with zipfile.ZipFile(out) as z:
         definition=json.loads(z.read('assets/sopcustomblocks/items/chests/fantasy/'+part+'.json'))
         model=definition['model']['model'].replace(':','/models/')+'.json'
         assert 'assets/'+model in z.namelist(),model
-    assert all(not name.startswith('assets/voidrift/') for name in z.namelist())
+    # Chest block geometry remains owned by SCB; VoidRift owns only its journal/HUD UI.
+    assert all(not name.startswith('assets/voidrift/models/') for name in z.namelist())
 print('PASS: VoidRift model pack:',out)

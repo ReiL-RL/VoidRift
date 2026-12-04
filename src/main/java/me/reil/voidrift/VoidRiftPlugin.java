@@ -129,6 +129,8 @@ public final class VoidRiftPlugin extends JavaPlugin {
 
     private me.reil.voidrift.navigation.EventNavigation navigation;
     private me.reil.voidrift.loot.HintBooks hintBooks;
+    private me.reil.voidrift.journal.EventJournal journal;
+    public me.reil.voidrift.journal.EventJournal getJournal() { return journal; }
     private me.reil.voidrift.puzzle.PuzzleManager puzzles;
     public me.reil.voidrift.puzzle.PuzzleManager getPuzzles(){return puzzles;}
     public me.reil.voidrift.loot.HintBooks getHintBooks() { return hintBooks; }
@@ -157,6 +159,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         this.extractionManager = new ExtractionManager(this);
         this.puzzles = new me.reil.voidrift.puzzle.PuzzleManager(this);
         this.hintBooks = new me.reil.voidrift.loot.HintBooks(this);
+        this.journal = new me.reil.voidrift.journal.EventJournal(this);
         this.lootChestManager = new me.reil.voidrift.loot.LootChestManager(this);
         this.eventManager =
                 new EventManager(
@@ -302,6 +305,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         if (navigation != null) navigation.close();
         if (lootChestManager != null) lootChestManager.shutdown();
         if (hintBooks != null) hintBooks.close();
+        if (journal != null) journal.close();
         if (modelManager != null) modelManager.close();
         if (eventManager != null) eventManager.shutdown();
         if (portalManager != null) portalManager.shutdown();

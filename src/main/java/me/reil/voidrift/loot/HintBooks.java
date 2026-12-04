@@ -176,8 +176,17 @@ public final class HintBooks implements Listener, AutoCloseable {
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1, 1);
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void journalOpen(PlayerInteractEvent action) {
+        handleOpen(action, true);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void open(PlayerInteractEvent action) {
+        handleOpen(action, false);
+    }
+
+    private void handleOpen(PlayerInteractEvent action, boolean intercept) {
         if (action.getAction() != Action.RIGHT_CLICK_AIR
                 && action.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (action.useItemInHand() == Event.Result.DENY) return;
@@ -189,6 +198,39 @@ public final class HintBooks implements Listener, AutoCloseable {
         ActiveEvent active = plugin.getEventManager().getActiveEvent(event);
         UUID player = action.getPlayer().getUniqueId();
         if (active == null || active.isFinished() || !active.isParticipant(player)) return;
+        String display = active.getDefinition().getHintDisplay();
+        if ((intercept ? "JOURNAL".equals(display) : "BOTH".equals(display))
+                && item.getItemMeta() instanceof org.bukkit.inventory.meta.BookMeta) {
+            org.bukkit.inventory.meta.BookMeta meta =
+                    (org.bukkit.inventory.meta.BookMeta) item.getItemMeta();
+            boolean saved =
+                    plugin.getJournal()
+                            .discover(
+                                    active,
+                                    action.getPlayer(),
+                                    "book_" + book,
+                                    meta.getTitle() == null ? "Найденная запись" : meta.getTitle(),
+                                    meta.getPages());
+            if (saved && intercept) {
+                action.setUseItemInHand(Event.Result.DENY);
+                action.setUseInteractedBlock(Event.Result.DENY);
+                Bukkit.getScheduler()
+                        .runTask(
+                                plugin,
+                                () -> {
+                                    if (action.getPlayer().isOnline())
+                                        plugin.getJournal()
+                                                .open(action.getPlayer(), event, "book_" + book, 1);
+                                });
+                return;
+            }
+        }
+        if (!intercept) markRead(active, player, book);
+    }
+
+    public void markRead(ActiveEvent active, UUID player, String book) {
+        if (active == null || active.isFinished() || !active.isParticipant(player)) return;
+        String event = active.getDefinition().getId();
         String target = "book:" + book;
         boolean fresh = false;
         String receipt =

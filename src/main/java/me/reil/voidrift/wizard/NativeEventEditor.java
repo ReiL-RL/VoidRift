@@ -1746,14 +1746,21 @@ public final class NativeEventEditor implements Listener {
                 "Выключи, чтобы с мобов сценария не падали стандартные предметы. Награды VoidRift"
                         + " сохраняются.",
                 back);
-        toggle(
+        e.putIfAbsent("navigation-mode", Boolean.TRUE.equals(e.get("navigation-compass")) ? "COMPASS" : "NONE");
+        choice(
                 v,
                 p,
                 c,
-                "Компас текущей цели",
+                "Навигация к текущей цели",
                 e,
-                "navigation-compass",
-                "Выдаёт компас к текущей цели. Нужен свободный слот; личные вещи не заменяются.",
+                "navigation-mode",
+                options("NONE", "Выключена", "COMPASS", "Компас в инвентаре", "HUD", "Полоска сверху"),
+                "Полоска показывает направление относительно взгляда и расстояние. Без ресурспака — упрощённый вид.",
+                back);
+        e.putIfAbsent("hint-display", "CHAT");
+        choice(v, p, c, "Найденные подсказки", e, "hint-display",
+                options("CHAT", "Обычные книги и чат", "JOURNAL", "Дневник на экране", "BOTH", "Обычный вид и архив дневника"),
+                "В дневнике только прочитанные книги и запрошенные подсказки, без целей и будущих записей. /event journal — открыть снова.",
                 back);
         if (c.plan.arena()) {
             choice(
@@ -6360,7 +6367,7 @@ public final class NativeEventEditor implements Listener {
                             + " своего варианта.");
         YamlConfiguration bundle = new YamlConfiguration();
         bundle.set("format", "voidrift-drafts");
-        bundle.set("version", 6);
+        bundle.set("version", 7);
         bundle.set("drafts", Collections.singletonList(c.plan.portable()));
         repository.importBundle(bundle, exists);
         c.base = repository.revision(spec.id);

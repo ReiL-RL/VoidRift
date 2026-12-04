@@ -40,6 +40,24 @@ public final class EventDefinition {
     }
 
     private boolean blockNaturalSpawns, navigationCompass;
+    private String navigationMode, hintDisplay = "CHAT";
+
+    public String getNavigationMode() {
+        return navigationMode == null ? (navigationCompass ? "COMPASS" : "NONE") : navigationMode;
+    }
+
+    public void setNavigationMode(String mode) {
+        if (!java.util.Arrays.asList("NONE", "COMPASS", "HUD").contains(mode))
+            throw new IllegalArgumentException("navigation-mode: NONE / COMPASS / HUD");
+        navigationMode = mode;
+    }
+
+    public String getHintDisplay() { return hintDisplay; }
+    public void setHintDisplay(String mode) {
+        if (!java.util.Arrays.asList("CHAT", "JOURNAL", "BOTH").contains(mode))
+            throw new IllegalArgumentException("hint-display: CHAT / JOURNAL / BOTH");
+        hintDisplay = mode;
+    }
     private boolean vanillaMobDrops = true;
     private Map<String, me.reil.voidrift.puzzle.PuzzleSpec> puzzles = Collections.emptyMap();
 

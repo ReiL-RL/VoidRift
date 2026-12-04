@@ -11,6 +11,10 @@ public final class EventOptions {
     private EventOptions() {}
 
     public static void validate(ConfigurationSection s) {
+        if (s.contains("navigation-mode") && !Arrays.asList("NONE", "COMPASS", "HUD").contains(s.getString("navigation-mode")))
+            fail("navigation-mode: NONE / COMPASS / HUD");
+        if (s.contains("hint-display") && !Arrays.asList("CHAT", "JOURNAL", "BOTH").contains(s.getString("hint-display")))
+            fail("hint-display: CHAT / JOURNAL / BOTH");
         for (String key : Arrays.asList("preview.enabled", "announcements.enabled"))
             if (s.contains(key) && !s.isBoolean(key)) fail(key + ": да/нет");
         for (String key :

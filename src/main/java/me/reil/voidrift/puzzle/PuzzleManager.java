@@ -59,6 +59,16 @@ public final class PuzzleManager {
         for (Active row : choices)
             if (selected.isEmpty() || selected.equals(row.puzzle.id)) {
                 shown = true;
+                String display = row.event.getDefinition().getHintDisplay();
+                if (hint && !row.puzzle.hint.isEmpty() && !"CHAT".equals(display)) {
+                    boolean saved = plugin.getJournal().discover(row.event, player, "puzzle_"+row.puzzle.id,
+                            "Подсказка: "+row.puzzle.id,
+                            Arrays.asList(color(row.puzzle.question),color(row.puzzle.hint),"Ответ: /event answer "+row.puzzle.id+" <ответ>"));
+                    if(saved && "JOURNAL".equals(display)) {
+                        plugin.getJournal().open(player,row.event.getDefinition().getId(),"puzzle_"+row.puzzle.id,1);
+                        continue;
+                    }
+                }
                 player.sendMessage(color("&6" + row.puzzle.question));
                 if (hint)
                     player.sendMessage(

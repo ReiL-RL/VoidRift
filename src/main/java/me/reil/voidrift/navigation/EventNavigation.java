@@ -25,12 +25,16 @@ public final class EventNavigation implements Listener, AutoCloseable {
     private final NamespacedKey key;
     private final BukkitTask task;
     private final Set<UUID> fullNotified = new HashSet<>();
+    private final Map<UUID, org.bukkit.boss.BossBar> ribbons = new HashMap<>();
+    private final Map<UUID, Location> ribbonTargets = new HashMap<>();
+    private final BukkitTask ribbonTask;
 
     public EventNavigation(VoidRiftPlugin plugin) {
         this.plugin = plugin;
         key = new NamespacedKey(plugin, "event_compass");
         Bukkit.getPluginManager().registerEvents(this, plugin);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 10L);
+        ribbonTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateRibbons, 20L, 2L);
     }
 
     public static boolean naturalReason(String reason) {
@@ -61,6 +65,17 @@ public final class EventNavigation implements Listener, AutoCloseable {
     }
 
     private void clear(Player player) {
+        clearRibbon(player.getUniqueId());
+        clearCompass(player);
+    }
+
+    private void clearRibbon(UUID id) {
+        ribbonTargets.remove(id);
+        org.bukkit.boss.BossBar bar = ribbons.remove(id);
+        if (bar != null) bar.removeAll();
+    }
+
+    private void clearCompass(Player player) {
         PlayerInventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getSize(); i++)
             if (owned(inventory.getItem(i))) inventory.setItem(i, null);
@@ -72,7 +87,7 @@ public final class EventNavigation implements Listener, AutoCloseable {
         for (Player player : Bukkit.getOnlinePlayers()) {
             ActiveEvent selected = null;
             for (ActiveEvent active : plugin.getEventManager().getActiveEvents())
-                if (active.getDefinition().isNavigationCompass()
+                if (!active.getDefinition().getNavigationMode().equals("NONE")
                         && active.isParticipant(player.getUniqueId())) {
                     selected = active;
                     break;
@@ -82,6 +97,13 @@ public final class EventNavigation implements Listener, AutoCloseable {
                 continue;
             }
             Location target = target(selected, player);
+            if (selected.getDefinition().getNavigationMode().equals("HUD")) {
+                clearCompass(player);
+                if (target == null) clearRibbon(player.getUniqueId());
+                else ribbonTargets.put(player.getUniqueId(), target.clone());
+                continue;
+            }
+            clearRibbon(player.getUniqueId());
             ItemStack compass = null;
             int slot = -1;
             for (int i = 0; i < player.getInventory().getSize(); i++) {
@@ -125,6 +147,39 @@ public final class EventNavigation implements Listener, AutoCloseable {
             meta.setLodestone(target);
             compass.setItemMeta(meta);
             player.getInventory().setItem(slot, compass);
+        }
+    }
+
+    private void updateRibbons() {
+        for (UUID id : new ArrayList<>(ribbonTargets.keySet())) {
+            Player player = Bukkit.getPlayer(id);
+            Location target = ribbonTargets.get(id);
+            if (player == null
+                    || !player.isOnline()
+                    || player.isDead()
+                    || !player.getWorld().equals(target.getWorld())) {
+                clearRibbon(id);
+                continue;
+            }
+            Location at = player.getLocation();
+            String title =
+                    NavigationRibbon.title(
+                            at.getYaw(),
+                            target.getX() - at.getX(),
+                            target.getY() - at.getY(),
+                            target.getZ() - at.getZ(),
+                            plugin.getLootChestManager().hasAcceptedVisualPack(player));
+            org.bukkit.boss.BossBar bar = ribbons.get(id);
+            if (bar == null) {
+                bar =
+                        Bukkit.createBossBar(
+                                title,
+                                org.bukkit.boss.BarColor.WHITE,
+                                org.bukkit.boss.BarStyle.SOLID);
+                bar.setProgress(0);
+                bar.addPlayer(player);
+                ribbons.put(id, bar);
+            } else bar.setTitle(title);
         }
     }
 
@@ -270,6 +325,8 @@ public final class EventNavigation implements Listener, AutoCloseable {
     @Override
     public void close() {
         task.cancel();
+        ribbonTask.cancel();
         for (Player player : Bukkit.getOnlinePlayers()) clear(player);
+        for (UUID id : new ArrayList<>(ribbons.keySet())) clearRibbon(id);
     }
 }
