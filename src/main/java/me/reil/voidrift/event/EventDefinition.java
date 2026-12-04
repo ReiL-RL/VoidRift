@@ -41,6 +41,13 @@ public final class EventDefinition {
 
     private boolean blockNaturalSpawns, navigationCompass;
     private String navigationMode, hintDisplay = "CHAT";
+    private String scenarioDisplay = "CHAT";
+    public String getScenarioDisplay() { return scenarioDisplay; }
+    public void setScenarioDisplay(String mode) {
+        if(!java.util.Arrays.asList("CHAT","PANEL","BOTH").contains(mode))
+            throw new IllegalArgumentException("scenario-display: CHAT / PANEL / BOTH");
+        scenarioDisplay=mode;
+    }
 
     public String getNavigationMode() {
         return navigationMode == null ? (navigationCompass ? "COMPASS" : "NONE") : navigationMode;

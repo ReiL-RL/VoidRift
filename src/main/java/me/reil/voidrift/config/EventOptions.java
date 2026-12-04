@@ -11,6 +11,8 @@ public final class EventOptions {
     private EventOptions() {}
 
     public static void validate(ConfigurationSection s) {
+        if(s.contains("scenario-display") && !Arrays.asList("CHAT","PANEL","BOTH").contains(s.getString("scenario-display")))
+            fail("scenario-display: CHAT / PANEL / BOTH");
         if (s.contains("navigation-mode") && !Arrays.asList("NONE", "COMPASS", "HUD").contains(s.getString("navigation-mode")))
             fail("navigation-mode: NONE / COMPASS / HUD");
         if (s.contains("hint-display") && !Arrays.asList("CHAT", "JOURNAL", "BOTH").contains(s.getString("hint-display")))

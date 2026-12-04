@@ -1757,8 +1757,12 @@ public final class NativeEventEditor implements Listener {
                 options("NONE", "Выключена", "COMPASS", "Компас в инвентаре", "HUD", "Полоска сверху"),
                 "Полоска показывает направление относительно взгляда и расстояние. Без ресурспака — упрощённый вид.",
                 back);
+        e.putIfAbsent("scenario-display", "CHAT");
+        choice(v,p,c,"Текст текущего этапа",e,"scenario-display",
+                options("CHAT","В чат","PANEL","Постоянная панель справа","BOTH","Панель и чат"),
+                "Текущие указания постоянно видны без открытия чата. Длинный текст показывается страницами; будущие этапы не видны.",back);
         e.putIfAbsent("hint-display", "CHAT");
-        choice(v, p, c, "Найденные подсказки", e, "hint-display",
+        choice(v, p, c, "Книги и дневник", e, "hint-display",
                 options("CHAT", "Обычные книги и чат", "JOURNAL", "Дневник на экране", "BOTH", "Обычный вид и архив дневника"),
                 "В дневнике только прочитанные книги и запрошенные подсказки, без целей и будущих записей. /event journal — открыть снова.",
                 back);
@@ -6367,7 +6371,7 @@ public final class NativeEventEditor implements Listener {
                             + " своего варианта.");
         YamlConfiguration bundle = new YamlConfiguration();
         bundle.set("format", "voidrift-drafts");
-        bundle.set("version", 7);
+        bundle.set("version", 8);
         bundle.set("drafts", Collections.singletonList(c.plan.portable()));
         repository.importBundle(bundle, exists);
         c.base = repository.revision(spec.id);

@@ -554,6 +554,15 @@ test('basic editor exposes journal and HUD alternatives and persists the selecte
  const group=label=>[...app.document.querySelectorAll('fieldset')].find(e=>e.querySelector('legend')?.textContent===label);
  const nav=group('Навигация к текущей цели');assert.ok(nav);
  const hud=nav.querySelector('input[value="HUD"]');assert.ok(hud);hud.checked=true;hud.dispatchEvent(new app.window.Event('change'));
- const journal=group('Найденные подсказки').querySelector('input[value="JOURNAL"]');journal.checked=true;journal.dispatchEvent(new app.window.Event('change'));
+ const journal=group('Книги и дневник').querySelector('input[value="JOURNAL"]');journal.checked=true;journal.dispatchEvent(new app.window.Event('change'));
  const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['navigation-mode'],'HUD');assert.equal(d.event['hint-display'],'JOURNAL');
+});
+
+
+test('current scenario messages can use a persistent panel without changing book delivery',()=>{
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
+ const group=[...app.document.querySelectorAll('fieldset')].find(e=>e.querySelector('legend')?.textContent==='Текст текущего этапа');assert.ok(group);
+ const panel=group.querySelector('input[value="PANEL"]');panel.checked=true;panel.dispatchEvent(new app.window.Event('change'));
+ const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['scenario-display'],'PANEL');assert.equal(C.bundle([d]).version,8);
+ const copy=C.parse(JSON.stringify(C.bundle([d])))[0];assert.equal(copy.event['scenario-display'],'PANEL');d.event['scenario-display']='WRONG';assert.ok(C.validate(d).some(e=>e.includes('Текст сценария')));
 });

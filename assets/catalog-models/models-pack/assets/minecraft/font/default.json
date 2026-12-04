@@ -6,6 +6,10 @@
     },
     {
       "type": "reference",
+      "id": "voidrift:scenario_panel"
+    },
+    {
+      "type": "reference",
       "id": "minecraft:include/space"
     },
     {

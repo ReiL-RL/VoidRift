@@ -98,6 +98,49 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void persistentPanelFollowsEachPlayersStageWithoutFutureTextOrChat() {
+        EventDefinition def=definition();def.setSharedQuest(false);def.setScenarioDisplay("PANEL");
+        def.setQuestChain(Arrays.asList(
+                new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,1,"one")),"Идите к маяку"),
+                new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,1,"two")),"Откройте тайник")));
+        start(def);
+        assertEquals(Collections.singletonList("Идите к маяку"),tracker.getCurrentScenarioMessages(event,first.getUniqueId()));
+        tracker.showScenarioHint(event,first,"Ищи слева от входа");
+        assertTrue(tracker.getCurrentScenarioMessages(event,first.getUniqueId()).contains("Ищи слева от входа"));
+        assertFalse(tracker.getCurrentScenarioMessages(event,second.getUniqueId()).contains("Ищи слева от входа"));
+        tracker.onCustom("probe",first.getUniqueId(),"one");
+        assertEquals(Collections.singletonList("Откройте тайник"),tracker.getCurrentScenarioMessages(event,first.getUniqueId()));
+        assertEquals(Collections.singletonList("Идите к маяку"),tracker.getCurrentScenarioMessages(event,second.getUniqueId()));
+        verify(first,never()).sendMessage(anyString());
+    }
+
+    @Test
+    public void graphPanelOnlyUsesActiveNodesNotCompletedOrFutureMessages() {
+        EventDefinition def=definition();def.setSharedQuest(true);def.setScenarioDisplay("PANEL");
+        def.setQuestChain(Arrays.asList(
+                new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,1,"one")),"Первый этап"),
+                new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,1,"two")),"Следующий этап")));
+        List<Map<String,Object>> chain=Arrays.asList(
+                ScenarioGraphTest.map("graph-id","first","objectives",Collections.singletonList(ScenarioGraphTest.map("type","CUSTOM"))),
+                ScenarioGraphTest.map("graph-id","second","objectives",Collections.singletonList(ScenarioGraphTest.map("type","CUSTOM"))));
+        def.setGraph(new me.reil.voidrift.graph.ScenarioGraph(
+                ScenarioGraphTest.map("nodes",Arrays.asList(
+                        ScenarioGraphTest.node("start","START"),
+                        ScenarioGraphTest.map("id","clue","type","MESSAGE","message","Запомните номер 1739"),
+                        ScenarioGraphTest.map("id","first","type","GOAL","stage","first"),
+                        ScenarioGraphTest.map("id","second","type","GOAL","stage","second"),
+                        ScenarioGraphTest.node("win","SUCCESS")),
+                        "edges",Arrays.asList(ScenarioGraphTest.link("start","clue"),ScenarioGraphTest.link("clue","first"),ScenarioGraphTest.link("first","second"),ScenarioGraphTest.link("second","win"))),chain));
+        start(def);
+        assertTrue(tracker.getCurrentScenarioMessages(event,first.getUniqueId()).contains("Первый этап"));
+        assertTrue(tracker.getCurrentScenarioMessages(event,second.getUniqueId()).contains("Запомните номер 1739"));
+        assertFalse(tracker.getCurrentScenarioMessages(event,first.getUniqueId()).contains("Следующий этап"));
+        tracker.onCustom("probe",first.getUniqueId(),"one");
+        assertEquals(Collections.singletonList("Следующий этап"),tracker.getCurrentScenarioMessages(event,first.getUniqueId()));
+        verify(first,never()).sendMessage(anyString());
+    }
+
+    @Test
     public void craftingBatchAddsItemsRatherThanOneClickAndIgnoresZero() {
         start(definition(new Objective(ObjectiveType.CRAFT_ITEM, 3, "REDSTONE_TORCH")));
         tracker.onCraftItem("probe", first.getUniqueId(), "REDSTONE_TORCH", 0);

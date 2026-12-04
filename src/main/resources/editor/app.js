@@ -463,7 +463,9 @@
     arena.append(choices("Обычный дроп мобов сценария",e["vanilla-mob-drops"]===false?"NO":"YES",{YES:"Разрешён",NO:"Отключён — только настроенные награды"},value=>{e["vanilla-mob-drops"]=value==="YES";}));
     if(C.hasArena(d))arena.append(selectField("Куда вернуть после закрытия события",e["return-mode"]||"ORIGIN",{ORIGIN:"К месту входа; если его нет — на спаун",SPAWN:"На спаун сервера"},value=>{e["return-mode"]=value;}));
     arena.append(choices("Навигация к текущей цели",e["navigation-mode"]??(e["navigation-compass"]?"COMPASS":"NONE"),{NONE:"Выключена",COMPASS:"Компас в инвентаре",HUD:"Полоска сверху с направлением и расстоянием"},value=>{e["navigation-mode"]=value;delete e["navigation-compass"];}));
-    arena.append(choices("Найденные подсказки",e["hint-display"]??"CHAT",{CHAT:"Обычные книги и чат",JOURNAL:"Дневник на экране",BOTH:"Обычный вид и архив дневника"},value=>{e["hint-display"]=value;}));
+    arena.append(choices("Текст текущего этапа",e["scenario-display"]??"CHAT",{CHAT:"В чат",PANEL:"Постоянная панель справа",BOTH:"Панель и чат"},value=>{e["scenario-display"]=value;}));
+    arena.append(node("p",{class:"help",text:"Панель постоянно показывает текущие сообщения сценария и прогресс без открытия чата. Длинные указания показываются частями, будущие этапы не раскрываются."}));
+    arena.append(choices("Книги и дневник",e["hint-display"]??"CHAT",{CHAT:"Обычные книги и чат",JOURNAL:"Дневник на экране",BOTH:"Обычный вид и архив дневника"},value=>{e["hint-display"]=value;}));
     arena.append(node("p",{class:"help",text:"Дневник содержит только найденные записи. Он открывается при чтении личной книги или запросе подсказки; /event journal открывает его повторно. Без принятого ресурспака используются обычные страницы и упрощённая полоска."}));
     container.append(arena);
     if (C.hasArena(d)) {

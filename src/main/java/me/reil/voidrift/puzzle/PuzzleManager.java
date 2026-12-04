@@ -59,6 +59,14 @@ public final class PuzzleManager {
         for (Active row : choices)
             if (selected.isEmpty() || selected.equals(row.puzzle.id)) {
                 shown = true;
+                if (!"CHAT".equals(row.event.getDefinition().getScenarioDisplay())
+                        && row.event.getDefinition().getScenarioDisplay()!=null) {
+                    String text=row.puzzle.question;
+                    if(hint)text+="\n"+(row.puzzle.hint.isEmpty()?"Подсказка для этой задачи отключена.":row.puzzle.hint);
+                    text+="\nОтвет: /event answer "+row.puzzle.id+" <ответ>";
+                    plugin.getObjectiveTracker().showScenarioHint(row.event,player,text);
+                    continue;
+                }
                 String display = row.event.getDefinition().getHintDisplay();
                 if (hint && !row.puzzle.hint.isEmpty() && !"CHAT".equals(display)) {
                     boolean saved = plugin.getJournal().discover(row.event, player, "puzzle_"+row.puzzle.id,

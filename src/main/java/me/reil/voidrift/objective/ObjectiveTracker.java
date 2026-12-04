@@ -28,6 +28,14 @@ public final class ObjectiveTracker {
             new LinkedHashMap<String, Map<UUID, PlayerProgress>>();
     // Track players who already completed (don't reward twice)
     private final Map<String, Set<UUID>> completedPlayers = new LinkedHashMap<String, Set<UUID>>();
+    private final Map<String, Map<UUID,String>> scenarioMessages = new LinkedHashMap<>();
+    private final Map<String, Map<UUID,ScenarioHint>> scenarioHints = new LinkedHashMap<>();
+    private final Map<String,Map<UUID,Set<String>>> pendingNarratives=new LinkedHashMap<>();
+    private final Map<String,Map<UUID,ScenarioHint>> visibleNarratives=new LinkedHashMap<>();
+    private static final class ScenarioHint {
+        final String context, text;
+        ScenarioHint(String context,String text){this.context=context;this.text=text;}
+    }
 
     public ObjectiveTracker(VoidRiftPlugin plugin) {
         this.plugin = plugin;
@@ -36,12 +44,18 @@ public final class ObjectiveTracker {
     // === Lifecycle ===
 
     public void onEventStart(String eventId) {
+        scenarioMessages.remove(eventId);
+        scenarioHints.remove(eventId);
+        pendingNarratives.remove(eventId);visibleNarratives.remove(eventId);
         scenarioErrors.remove(eventId);
         eventProgress.put(eventId, new LinkedHashMap<UUID, PlayerProgress>());
         completedPlayers.put(eventId, new HashSet<UUID>());
     }
 
     public void onEventEnd(String eventId) {
+        scenarioMessages.remove(eventId);
+        scenarioHints.remove(eventId);
+        pendingNarratives.remove(eventId);visibleNarratives.remove(eventId);
         if (plugin.getScenarioRewards() != null) plugin.getScenarioRewards().clear(eventId);
         Map<UUID, me.reil.voidrift.graph.GraphRun> runs = graphRuns.remove(eventId);
         if (runs != null) for (me.reil.voidrift.graph.GraphRun run : runs.values()) run.cancel();
@@ -723,10 +737,10 @@ public final class ObjectiveTracker {
                     player.sendMessage(plugin.getLang().msg("messages.objective.complete"));
                 }
             } else if (player != null && player.isOnline()) {
-                player.sendMessage(plugin.getLang().msg("messages.objective.stage-complete"));
+                if (!"PANEL".equals(def.getScenarioDisplay()))
+                    player.sendMessage(plugin.getLang().msg("messages.objective.stage-complete"));
                 String message = chain.get(nextStage).getMessage();
-                if (message != null && !message.isEmpty())
-                    player.sendMessage(ChatColor.translateAlternateColorCodes('&', message));
+                if (message != null && !message.isEmpty()) announceScenario(event, player, message);
             }
         }
         if (nextStage >= chain.size() && !def.isTimerFinishMode())
@@ -760,6 +774,71 @@ public final class ObjectiveTracker {
 
     public int getCurrentStage(ActiveEvent event, UUID playerId) {
         return stage(event, playerId);
+    }
+
+    private void announceScenario(ActiveEvent event, Player player, String message) {
+        scenarioMessages.computeIfAbsent(event.getDefinition().getId(), k->new LinkedHashMap<>())
+                .put(player.getUniqueId(),message);
+        if(!"PANEL".equals(event.getDefinition().getScenarioDisplay()))
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&',message));
+    }
+
+    public String scenarioContext(ActiveEvent event, UUID player) {
+        if(event.isFinished())return "finished:"+event.getEntries(player);
+        String scope=event.getDefinition().isSharedQuest()?"team":String.valueOf(event.getEntries(player));
+        if(event.getDefinition().getGraph()!=null)
+            return scope+":"+new java.util.TreeSet<>(graphRun(event,player).active());
+        return scope+":"+getCurrentStage(event,player);
+    }
+
+    public void showScenarioHint(ActiveEvent event, Player player, String message) {
+        if(!event.isParticipant(player.getUniqueId()) || event.isFinished())return;
+        scenarioHints.computeIfAbsent(event.getDefinition().getId(), k->new LinkedHashMap<>())
+                .put(player.getUniqueId(),new ScenarioHint(scenarioContext(event,player.getUniqueId()),message));
+        if("BOTH".equals(event.getDefinition().getScenarioDisplay()))
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&',message));
+    }
+
+    /** Current instructions only: never traverse future graph nodes or completed chapters. */
+    public List<String> getCurrentScenarioMessages(ActiveEvent event, UUID player) {
+        if(!event.isParticipant(player))return java.util.Collections.emptyList();
+        if(event.isFinished()||hasCompleted(event.getDefinition().getId(),player))return java.util.Collections.singletonList("Событие завершено. Забери награду и покинь локацию.");
+        EventDefinition def=event.getDefinition();
+        Set<String> messages=new java.util.LinkedHashSet<>();
+        if(def.getGraph()!=null) {
+            for(String id:graphRun(event,player).active()) {
+                me.reil.voidrift.graph.ScenarioGraph.Node node=def.getGraph().nodes.get(id);
+                String text=node.message;
+                if(text.isEmpty() && node.type.equals("GOAL"))text=def.getQuestChain().get(node.stage).getMessage();
+                if(text!=null && !text.trim().isEmpty())messages.add(text);
+            }
+        } else if(def.hasQuestChain()) {
+            int current=getCurrentStage(event,player);
+            if(current<def.getQuestChain().size()) {
+                String text=def.getQuestChain().get(current).getMessage();
+                if(text!=null && !text.trim().isEmpty())messages.add(text);
+            }
+        }
+        if(messages.isEmpty() && def.getGraph()==null) {
+            String text=scenarioMessages.getOrDefault(def.getId(),java.util.Collections.emptyMap()).get(player);
+            if(text!=null && !text.trim().isEmpty())messages.add(text);
+        }
+        String context=scenarioContext(event,player);
+        UUID narrativeKey=def.isSharedQuest()?GRAPH_TEAM:player;
+        Map<UUID,Set<String>> queued=pendingNarratives.get(def.getId());
+        Set<String> pending=queued==null?null:queued.remove(narrativeKey);
+        ScenarioHint narrative=visibleNarratives.getOrDefault(def.getId(),java.util.Collections.emptyMap()).get(narrativeKey);
+        if(pending!=null&&!pending.isEmpty()) {
+            String text=String.join("\n\n",pending);
+            if(narrative!=null&&narrative.context.equals(context)&&!narrative.text.equals(text))text=narrative.text+"\n\n"+text;
+            narrative=new ScenarioHint(context,text);
+            visibleNarratives.computeIfAbsent(def.getId(),k->new LinkedHashMap<>()).put(narrativeKey,narrative);
+        }
+        if(narrative!=null&&narrative.context.equals(context))messages.add(narrative.text);
+        ScenarioHint hint=scenarioHints.getOrDefault(def.getId(),java.util.Collections.emptyMap()).get(player);
+        if(hint!=null && hint.context.equals(context))messages.add(hint.text);
+        if(messages.isEmpty())messages.add("Выполни текущие задачи события.");
+        return new ArrayList<>(messages);
     }
 
     /** Get the global objective index offset for a quest chain stage. */
@@ -1067,8 +1146,11 @@ public final class ObjectiveTracker {
                         if (message == null || message.isEmpty()) return;
                         for (UUID id : graphMembers(event, actor)) {
                             Player p = Bukkit.getPlayer(id);
-                            if (p != null && p.isOnline())
-                                p.sendMessage(ChatColor.translateAlternateColorCodes('&', message));
+                            if (p != null && p.isOnline()) {
+                                if(!node.type.equals("GOAL"))pendingNarratives.computeIfAbsent(def.getId(),k->new LinkedHashMap<>())
+                                        .computeIfAbsent(def.isSharedQuest()?GRAPH_TEAM:id,k->new java.util.LinkedHashSet<>()).add(message);
+                                announceScenario(event, p, message);
+                            }
                         }
                     }
 
