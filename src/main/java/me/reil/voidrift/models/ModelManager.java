@@ -362,7 +362,9 @@ public final class ModelManager implements Listener, AutoCloseable {
         Path temp = Files.createTempFile(parent, ".models-", ".tmp");
         try {
             Files.write(
-                    temp, data.saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    temp,
+                    me.reil.voidrift.config.ConfigDocumentation.annotate(file.getName(), data.saveToString())
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
             try {
                 Files.move(
                         temp,

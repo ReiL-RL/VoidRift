@@ -41,7 +41,7 @@ public final class ConfigUpdater {
             boolean changed = copyMissing(current, defaults, "");
             if (!changed) return false;
 
-            current.save(file);
+            YamlFiles.save(file, current);
             plugin.getLogger().info("Updated " + resourceName + ": added missing config keys.");
             return true;
         } catch (Exception ex) {

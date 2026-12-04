@@ -13,7 +13,7 @@ public final class YamlFiles {
     public static void save(File file, YamlConfiguration cfg) throws IOException {
         if (file.getName().equals("events.yml"))
             EventSchema.validate(cfg.getConfigurationSection("events"));
-        String text = cfg.saveToString();
+        String text = ConfigDocumentation.annotate(file.getName(), cfg.saveToString());
         StrictYaml.parse(text);
         Path target = file.toPath().toAbsolutePath();
         Files.createDirectories(target.getParent());

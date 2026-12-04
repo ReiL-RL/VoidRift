@@ -462,6 +462,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
             getLogger().warning("Cannot prepare offline editor archive: " + ex.getMessage());
         }
         saveResource("DRAFTS.txt", true);
+        saveResource("START_HERE.txt", true);
         saveResource("NATIVE_EDITOR.txt", true);
         saveResource("CHESTS_AND_GRAPHS.txt", true);
         saveResource("MODELS.txt", true);

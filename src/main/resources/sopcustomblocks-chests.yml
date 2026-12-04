@@ -1,4 +1,15 @@
-# Add these definitions to SopCustomBlocks/blocks.yml; keep your other blocks.
+# VOIDRIFT / ПРИМЕРЫ БЛОКОВ ДЛЯ SOPCUSTOMBLOCKS
+# Этот файл не загружается как реестр: перенеси нужные записи в SopCustomBlocks/blocks.yml.
+# Сохраняй остальные блоки стороннего плагина. Его исходники и JAR менять не нужно.
+# Модели/текстуры — models-resourcepack.zip; анимация — models.yml; награды — arenas.yml.
+# material: STONE — предмет, который можно поставить; PAPER для ручного размещения не подходит.
+# model — CustomModelData, связанный с ресурсным паком; это не ID анимации.
+# replacement-block — физический блок в мире. BARRIER даёт невидимую опору модели.
+# use-yaw/use-pitch — учитывать горизонтальный/вертикальный поворот при установке.
+# scale-x/y/z — размер модели (множители); pos-x/y/z — смещение внутри блока.
+# break-only-admin / break-by-hit / can-exploded — правила разрушения.
+# common/rare/legendary/mythic — готовые ID; собственные типы и модели разрешены.
+# Порядок подключения и пример связи custom-block — START_HERE.txt и MODELS.txt.
 voidrift_common:
   material: STONE
   model: 921001

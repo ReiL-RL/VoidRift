@@ -485,7 +485,7 @@ public final class PortalManager {
         }
 
         try {
-            cfg.save(file);
+            me.reil.voidrift.config.YamlFiles.save(file, cfg);
         } catch (java.io.IOException e) {
             plugin.getLogger().severe("Failed to save portals.yml: " + e.getMessage());
         }
