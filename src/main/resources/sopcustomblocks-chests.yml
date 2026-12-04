@@ -1,6 +1,6 @@
 # Add these definitions to SopCustomBlocks/blocks.yml; keep your other blocks.
 voidrift_common:
-  material: PAPER
+  material: STONE
   model: 921001
   replacement-block: BARRIER
   name: 'Обычный сундук'
@@ -17,7 +17,7 @@ voidrift_common:
   pos-z: 0.5
 
 voidrift_rare:
-  material: PAPER
+  material: STONE
   model: 921002
   replacement-block: BARRIER
   name: 'Редкий сундук'
@@ -34,7 +34,7 @@ voidrift_rare:
   pos-z: 0.5
 
 voidrift_legendary:
-  material: PAPER
+  material: STONE
   model: 921003
   replacement-block: BARRIER
   name: 'Легендарный сундук'
@@ -51,7 +51,7 @@ voidrift_legendary:
   pos-z: 0.5
 
 voidrift_mythic:
-  material: PAPER
+  material: STONE
   model: 921004
   replacement-block: BARRIER
   name: 'Мифический сундук'
@@ -68,7 +68,7 @@ voidrift_mythic:
   pos-z: 0.5
 
 voidrift_crate_common:
-  material: PAPER
+  material: STONE
   model: 921011
   replacement-block: BARRIER
   name: 'Грузовой ящик: common'
@@ -85,7 +85,7 @@ voidrift_crate_common:
   pos-z: 0.5
 
 voidrift_crate_rare:
-  material: PAPER
+  material: STONE
   model: 921012
   replacement-block: BARRIER
   name: 'Грузовой ящик: rare'
@@ -102,7 +102,7 @@ voidrift_crate_rare:
   pos-z: 0.5
 
 voidrift_crate_legendary:
-  material: PAPER
+  material: STONE
   model: 921013
   replacement-block: BARRIER
   name: 'Грузовой ящик: legendary'
@@ -119,7 +119,7 @@ voidrift_crate_legendary:
   pos-z: 0.5
 
 voidrift_crate_mythic:
-  material: PAPER
+  material: STONE
   model: 921014
   replacement-block: BARRIER
   name: 'Грузовой ящик: mythic'

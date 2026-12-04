@@ -35,7 +35,7 @@ for rarity, name in [('common', 'Обычный'), ('rare', 'Редкий'), ('l
     item = pack / ('items/chests/fantasy/' + rarity + '.json')
     item.write_text(json.dumps({'model': {'type': 'minecraft:model', 'model': 'sopcustomblocks:chests/fantasy/' + rarity}}, indent=2) + '\n', encoding='utf-8')
     definitions.append(f'''voidrift_{rarity}:
-  material: PAPER
+  material: STONE
   model: {921001 + ['common', 'rare', 'legendary', 'mythic'].index(rarity)}
   replacement-block: BARRIER
   name: '{name} сундук'

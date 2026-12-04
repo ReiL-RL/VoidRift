@@ -45,10 +45,13 @@ setOpen(true/false), close(), entities() и contains(entity).
 voidrift_crate_legendary, voidrift_crate_mythic. Это обычные определения
 SopCustomBlocks; администратор может заменить любой ID в типе сундука.
 Подключение: добавьте определения из sopcustomblocks-chests.yml и объедините
-models-resourcepack.zip со своим паком. Модели PAPER выбираются числом model,
+models-resourcepack.zip со своим паком. Для ручной установки используется material: STONE. Модели выбираются числом model,
 а не custom-item-key: последний задаёт переводимое название предмета.
 Зарезервированные значения CustomModelData: 921001–921004 (фэнтези),
 921011–921014 (грузовые ящики). При конфликте выберите свои числа и измените
-оба селектора PAPER: assets/minecraft/items/paper.json (новые клиенты)
-и assets/minecraft/models/item/paper.json (старые клиенты).
+селекторы STONE: assets/minecraft/items/stone.json (новые клиенты)
+и assets/minecraft/models/item/stone.json (старые клиенты).
+Селекторы PAPER сохранены для старых предметов и визуалов. Старые предметы
+на основе бумаги нельзя поставить через BlockPlaceEvent: после обновления
+ресурспака и конфигов выдайте их заново через /sopcustomblocks give.
 Исходники SopCustomBlocks при этом не меняются.

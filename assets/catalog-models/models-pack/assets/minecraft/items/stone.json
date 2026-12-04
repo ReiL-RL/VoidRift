@@ -1,0 +1,188 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "921001",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/fantasy/common"
+        }
+      },
+      {
+        "when": "921002",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/fantasy/rare"
+        }
+      },
+      {
+        "when": "921003",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/fantasy/legendary"
+        }
+      },
+      {
+        "when": "921004",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/fantasy/mythic"
+        }
+      },
+      {
+        "when": "921011",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/crates/common"
+        }
+      },
+      {
+        "when": "921012",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/crates/rare"
+        }
+      },
+      {
+        "when": "921013",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/crates/legendary"
+        }
+      },
+      {
+        "when": "921014",
+        "model": {
+          "type": "minecraft:model",
+          "model": "sopcustomblocks:chests/crates/mythic"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "minecraft:block/stone"
+      },
+      "entries": [
+        {
+          "threshold": 921001,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/fantasy/common"
+          }
+        },
+        {
+          "threshold": 921001.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921002,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/fantasy/rare"
+          }
+        },
+        {
+          "threshold": 921002.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921003,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/fantasy/legendary"
+          }
+        },
+        {
+          "threshold": 921003.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921004,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/fantasy/mythic"
+          }
+        },
+        {
+          "threshold": 921004.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921011,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/crates/common"
+          }
+        },
+        {
+          "threshold": 921011.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921012,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/crates/rare"
+          }
+        },
+        {
+          "threshold": 921012.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921013,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/crates/legendary"
+          }
+        },
+        {
+          "threshold": 921013.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        },
+        {
+          "threshold": 921014,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sopcustomblocks:chests/crates/mythic"
+          }
+        },
+        {
+          "threshold": 921014.5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:block/stone"
+          }
+        }
+      ]
+    }
+  }
+}

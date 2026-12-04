@@ -47,7 +47,7 @@ for index, rarity in enumerate(rarities):
         entries += [{'threshold': number, 'model': {'type': 'minecraft:model', 'model': 'sopcustomblocks:chests/'+path}},
                     {'threshold': number+0.5, 'model': {'type': 'minecraft:model', 'model': 'minecraft:item/paper'}}]
     definitions.append(f'''voidrift_crate_{rarity}:
-  material: PAPER
+  material: STONE
   model: {921011+index}
   replacement-block: BARRIER
   name: 'Грузовой ящик: {rarity}'
@@ -64,31 +64,30 @@ for index, rarity in enumerate(rarities):
   pos-z: 0.5
 ''')
 
-dest = pack / 'assets/minecraft/items/paper.json'
-dest.parent.mkdir(parents=True, exist_ok=True)
-numeric = {'type': 'minecraft:range_dispatch',
-    'property': 'minecraft:custom_model_data', 'index': 0,
-    'fallback': {'type': 'minecraft:model', 'model': 'minecraft:item/paper'},
-    'entries': sorted(entries, key=lambda e: e['threshold'])}
-# SopLib 1.21.11 stores an integer model in custom_model_data.strings, whereas
-# legacy Bukkit setters populate floats. Support both without modifying SopLib.
-string_cases = [{'when': str(e['threshold']), 'model': e['model']}
-                for e in sorted(entries, key=lambda e: e['threshold'])
-                if e['threshold'] == int(e['threshold'])]
-dest.write_text(json.dumps({'model': {'type': 'minecraft:select',
-    'property': 'minecraft:custom_model_data', 'index': 0,
-    'cases': string_cases, 'fallback': numeric}}, indent=2)+'\n', encoding='utf-8')
-# Older clients use integer CustomModelData predicates instead of item definitions.
-dest = pack / 'assets/minecraft/models/item/paper.json'
-dest.parent.mkdir(parents=True, exist_ok=True)
-overrides = []
-for entry in sorted(entries, key=lambda e: e['threshold']):
-    threshold = entry['threshold']
-    overrides.append({'predicate': {'custom_model_data': int(threshold) if threshold == int(threshold) else int(threshold)+1},
-                      'model': entry['model']['model']})
-dest.write_text(json.dumps({'parent': 'minecraft:item/generated',
-    'textures': {'layer0': 'minecraft:item/paper'}, 'overrides': overrides}, indent=2)+'\n', encoding='utf-8')
+# STONE fires BlockPlaceEvent in the original plugin. Keep PAPER selectors for
+# old issued items and displays until administrators replace those items.
+for material, base in [('paper', 'minecraft:item/paper'), ('stone', 'minecraft:block/stone')]:
+    selected = json.loads(json.dumps(sorted(entries, key=lambda e: e['threshold'])))
+    for entry in selected:
+        if entry['model']['model'] == 'minecraft:item/paper': entry['model']['model'] = base
+    numeric = {'type': 'minecraft:range_dispatch', 'property': 'minecraft:custom_model_data', 'index': 0,
+               'fallback': {'type': 'minecraft:model', 'model': base}, 'entries': selected}
+    # SopLib currently stores integer models in strings; legacy Bukkit uses floats.
+    cases = [{'when': str(e['threshold']), 'model': e['model']} for e in selected
+             if e['threshold'] == int(e['threshold'])]
+    dest = pack / f'assets/minecraft/items/{material}.json'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps({'model': {'type': 'minecraft:select', 'property': 'minecraft:custom_model_data',
+        'index': 0, 'cases': cases, 'fallback': numeric}}, indent=2)+'\n', encoding='utf-8')
+    overrides = [{'predicate': {'custom_model_data': int(e['threshold']) if e['threshold'] == int(e['threshold']) else int(e['threshold'])+1},
+                  'model': e['model']['model']} for e in selected]
+    legacy = {'parent': 'minecraft:item/generated', 'textures': {'layer0': base}} if material == 'paper' else {'parent': base}
+    legacy['overrides'] = overrides
+    dest = pack / f'assets/minecraft/models/item/{material}.json'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(legacy, indent=2)+'\n', encoding='utf-8')
+
 dest = root / 'src/main/resources/sopcustomblocks-chests.yml'
 existing = dest.read_text(encoding='utf-8').split('voidrift_crate_common:')[0].rstrip()
 dest.write_text(existing+'\n\n'+'\n'.join(definitions), encoding='utf-8')
-print('Created cargo crates and PAPER model selectors; unrelated model values use vanilla paper.')
+print('Created placeable STONE cargo crates; retained PAPER compatibility selectors.')

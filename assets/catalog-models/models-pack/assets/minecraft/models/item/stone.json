@@ -1,0 +1,101 @@
+{
+  "parent": "minecraft:block/stone",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 921001
+      },
+      "model": "sopcustomblocks:chests/fantasy/common"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921002
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921002
+      },
+      "model": "sopcustomblocks:chests/fantasy/rare"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921003
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921003
+      },
+      "model": "sopcustomblocks:chests/fantasy/legendary"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921004
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921004
+      },
+      "model": "sopcustomblocks:chests/fantasy/mythic"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921005
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921011
+      },
+      "model": "sopcustomblocks:chests/crates/common"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921012
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921012
+      },
+      "model": "sopcustomblocks:chests/crates/rare"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921013
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921013
+      },
+      "model": "sopcustomblocks:chests/crates/legendary"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921014
+      },
+      "model": "minecraft:block/stone"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921014
+      },
+      "model": "sopcustomblocks:chests/crates/mythic"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 921015
+      },
+      "model": "minecraft:block/stone"
+    }
+  ]
+}
