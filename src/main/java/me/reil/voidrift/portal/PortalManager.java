@@ -185,7 +185,13 @@ public final class PortalManager {
                         return true;
 
                     case EXIT:
-                        if (!eventId.equals(playerEventIds.get(player.getUniqueId()))) continue;
+                        String trackedEvent = playerEventIds.get(player.getUniqueId());
+                        if (trackedEvent != null && !eventId.equals(trackedEvent)) continue;
+                        me.reil.voidrift.event.ActiveEvent exiting =
+                                ((me.reil.voidrift.VoidRiftPlugin) plugin)
+                                        .getEventManager().getActiveEvent(eventId);
+                        if (!eventId.equals(trackedEvent)
+                                && (exiting == null || !exiting.isParticipant(player.getUniqueId()))) continue;
                         if (!exitOpenEventIds.contains(eventId)) {
                             try {
                                 me.reil.voidrift.VoidRiftPlugin vr = (me.reil.voidrift.VoidRiftPlugin) plugin;

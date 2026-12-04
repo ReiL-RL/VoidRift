@@ -1,7 +1,7 @@
 # Add these definitions to SopCustomBlocks/blocks.yml; keep your other blocks.
 voidrift_common:
   material: PAPER
-  custom-item-key: 'sopcustomblocks:chests/fantasy/common'
+  model: 921001
   replacement-block: BARRIER
   name: 'Обычный сундук'
   break-only-admin: true
@@ -18,7 +18,7 @@ voidrift_common:
 
 voidrift_rare:
   material: PAPER
-  custom-item-key: 'sopcustomblocks:chests/fantasy/rare'
+  model: 921002
   replacement-block: BARRIER
   name: 'Редкий сундук'
   break-only-admin: true
@@ -35,7 +35,7 @@ voidrift_rare:
 
 voidrift_legendary:
   material: PAPER
-  custom-item-key: 'sopcustomblocks:chests/fantasy/legendary'
+  model: 921003
   replacement-block: BARRIER
   name: 'Легендарный сундук'
   break-only-admin: true
@@ -52,9 +52,77 @@ voidrift_legendary:
 
 voidrift_mythic:
   material: PAPER
-  custom-item-key: 'sopcustomblocks:chests/fantasy/mythic'
+  model: 921004
   replacement-block: BARRIER
   name: 'Мифический сундук'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_crate_common:
+  material: PAPER
+  model: 921011
+  replacement-block: BARRIER
+  name: 'Грузовой ящик: common'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_crate_rare:
+  material: PAPER
+  model: 921012
+  replacement-block: BARRIER
+  name: 'Грузовой ящик: rare'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_crate_legendary:
+  material: PAPER
+  model: 921013
+  replacement-block: BARRIER
+  name: 'Грузовой ящик: legendary'
+  break-only-admin: true
+  break-by-hit: false
+  can-exploded: false
+  use-yaw: true
+  use-pitch: false
+  scale-x: 1.0
+  scale-y: 1.0
+  scale-z: 1.0
+  pos-x: 0.5
+  pos-y: 0.5
+  pos-z: 0.5
+
+voidrift_crate_mythic:
+  material: PAPER
+  model: 921014
+  replacement-block: BARRIER
+  name: 'Грузовой ящик: mythic'
   break-only-admin: true
   break-by-hit: false
   can-exploded: false

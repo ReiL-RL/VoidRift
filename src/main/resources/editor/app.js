@@ -443,6 +443,8 @@
     const arena = section("Арена и порталы", [node("p", { class: "muted", text: e.scope==="UNSET"?"Выбери место проведения на первом шаге, чтобы настроить локацию.":e.type==="ISLAND_WAR"?"Событие проходит на существующих островах SkyBound. Размечать арену не нужно.":e.scope === "GLOBAL" ? "Это событие проходит в обычных мирах. Границы, спавны и порталы не требуются." : "Подготовь постройки в мире. После переноса сценария плагин проведёт по точкам: границы объёма → вход → прибытие → выход → спавны → цели. Координаты вводить в браузере не нужно." })]);
     if(C.hasArena(d))arena.append(arenaOptionFields(d),spatialFields(d));
     if (C.hasArena(d)) arena.append(choices("Выход из арены", e["exit-required"] ? "YES" : "NO", { YES: "Через выходной портал", NO: "Можно без портала" }, value => { e["exit-required"] = value === "YES"; if(!e["exit-required"])e["exit-opens-on-complete"]=false;renderEditor(); }), ...(e["exit-required"]?[choices("Когда открывать выход", e["exit-opens-on-complete"] ? "COMPLETE" : "START", { START: "С начала события", COMPLETE: "После выполнения целей" }, value => { e["exit-opens-on-complete"] = value === "COMPLETE"; })]:[]));
+    if(C.hasArena(d))arena.append(choices("Естественный спавн мобов в зоне",e["block-natural-spawns"]?"BLOCK":"ALLOW",{ALLOW:"Разрешён",BLOCK:"Запрещён во время события"},value=>{e["block-natural-spawns"]=value==="BLOCK";}));
+    arena.append(choices("Компас текущей цели",e["navigation-compass"]?"YES":"NO",{NO:"Выключен",YES:"Выдавать участникам"},value=>{e["navigation-compass"]=value==="YES";}));
     container.append(arena);
     if (C.hasArena(d)) {
       container.append(mobFields(d),section("Лимиты и пополнение мобов",[fullSpawnFields(d)]));

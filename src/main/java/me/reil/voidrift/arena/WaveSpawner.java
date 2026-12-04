@@ -1079,6 +1079,10 @@ public final class WaveSpawner {
         return value == null ? 0 : value;
     }
 
+    public List<Entity> navigationEntities(String eventId) {
+        return new ArrayList<Entity>(getTrackedEntities(eventId));
+    }
+
     private List<Entity> getTrackedEntities(String eventId) {
         List<Entity> entities = spawnedEntities.get(eventId);
         if (entities == null) {

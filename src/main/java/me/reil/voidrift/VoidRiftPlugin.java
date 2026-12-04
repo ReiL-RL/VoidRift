@@ -127,6 +127,8 @@ public final class VoidRiftPlugin extends JavaPlugin {
     private me.reil.voidrift.islandwar.IslandWarMenu islandWarMenu;
     private BukkitTask schedulerTask;
 
+    private me.reil.voidrift.navigation.EventNavigation navigation;
+
     @Override
     public void onEnable() {
         // Config
@@ -249,6 +251,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
 
         // Listeners
         Bukkit.getPluginManager().registerEvents(new EventListener(this, eventManager), this);
+        navigation = new me.reil.voidrift.navigation.EventNavigation(this);
         Bukkit.getPluginManager()
                 .registerEvents(new PortalListener(this, portalManager, eventManager), this);
         Bukkit.getPluginManager().registerEvents(new WizardListener(this), this);
@@ -290,6 +293,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         if (schedulerTask != null) schedulerTask.cancel();
         if (eventDisplay != null) eventDisplay.stop();
         if (bossBarDisplay != null) bossBarDisplay.stop();
+        if (navigation != null) navigation.close();
         if (lootChestManager != null) lootChestManager.shutdown();
         if (modelManager != null) modelManager.close();
         if (eventManager != null) eventManager.shutdown();

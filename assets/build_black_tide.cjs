@@ -21,7 +21,7 @@ goal('quay','&b1. Выйдите к причалу северо-восточне
 spawn('quay_raiders',8);
 goal('clear_quay','&b2. Победите &f8 налётчиков&b на причале. Подкреплений здесь не будет.',[{type:'KILL_MOBS',amount:8,target:'HUSK'}]);
 goal('warehouse','&b3. Проверьте восточную сторону большого склада: &fX −486, Z −714&b.',[{type:'REACH_LOCATION',amount:1,target:'@warehouse'}]);
-d['chest-types']={manifest:{name:'Грузовой журнал',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_common','roll-mode':'CHANCE',rolls:1,table:[{material:'PAPER',amount:3,chance:100,weight:1,'display-name':'&eСтраница грузового журнала'}],rewards:{money:0,commands:[]}}};
+d['chest-types']={manifest:{name:'Грузовой журнал',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_crate_common','roll-mode':'CHANCE',rolls:1,table:[{material:'PAPER',amount:3,chance:100,weight:1,'display-name':'&eСтраница грузового журнала'}],rewards:{money:0,commands:[]}}};
 const manifest=C.appendScenarioStep(d,'REWARD');manifest.message='&eУ склада появился ящик с документами: &fX −486, Z −718&e. Откройте его и заберите все три страницы.';
 manifest.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'SHARED','location-mode':'POINT',types:{manifest:1},table:[],money:0,commands:[]};
 goal('manifest','&b4. Заберите &f3 страницы грузового журнала&b из появившегося ящика. Обычная бумага из инвентаря не засчитывается.',[{type:'COLLECT_FROM_CHEST',amount:3,target:'PAPER'}]);
@@ -36,10 +36,11 @@ spawn('captain',1);
 const boss=goal('captain','&c8. Победите капитана Морвейна до истечения времени события. Награду получит вся оставшаяся команда.',[{type:'KILL_BOSS',amount:1,target:'voidrift_black_tide_captain.yml'}]);
 for(const [id,name,money,diamond,chance] of [['common','Обычный',100,0,0],['rare','Редкий',200,1,100],['legendary','Легендарный',350,3,100],['mythic','Мифический',500,5,100]]){
  const table=[{material:'IRON_INGOT',amount:6,weight:1,chance:100},{material:'COOKED_BEEF',amount:8,weight:1,chance:100}];if(diamond)table.push({material:'DIAMOND',amount:diamond,weight:1,chance});if(id==='mythic')table.push({material:'NETHERITE_SCRAP',amount:1,weight:1,chance:25});
- d['chest-types'][id]={name:name+' портовый трофей',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_'+id,'roll-mode':'CHANCE',rolls:1,table,rewards:{money,commands:[]}};
+ d['chest-types'][id]={name:name+' портовый трофей',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_crate_'+id,'roll-mode':'CHANCE',rolls:1,table,rewards:{money,commands:[]}};
 }
 const trophy=C.appendScenarioStep(d,'REWARD');trophy.message='&aПорт освобождён! Личный трофей ждёт у груза: &fX −418, Z −757&a. Заберите его и выходите через разлом у X −425, Z −765.';
 trophy.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'PERSONAL','location-mode':'POINT',types:{common:35,rare:45,legendary:17,mythic:3},table:[],money:0,commands:[]};
+d.event["block-natural-spawns"]=true;d.event["navigation-compass"]=true;
 const errors=C.validate(d);if(errors.length)throw Error(errors.join('\n'));
 fs.writeFileSync('src/main/resources/examples/black-tide.json',JSON.stringify(C.bundle([d]),null,2)+'\n');
 const pos=(x,y,z,yaw=0)=>({world:'Amberlight',x,y,z,yaw,pitch:0});

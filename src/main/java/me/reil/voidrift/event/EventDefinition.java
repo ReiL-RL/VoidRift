@@ -39,6 +39,24 @@ public final class EventDefinition {
         return mechanics.control(type);
     }
 
+    private boolean blockNaturalSpawns, navigationCompass;
+
+    public boolean isBlockNaturalSpawns() {
+        return blockNaturalSpawns;
+    }
+
+    public void setBlockNaturalSpawns(boolean value) {
+        blockNaturalSpawns = value;
+    }
+
+    public boolean isNavigationCompass() {
+        return navigationCompass;
+    }
+
+    public void setNavigationCompass(boolean value) {
+        navigationCompass = value;
+    }
+
     private final String arenaId;
     private boolean global;
     private boolean automaticParticipation;

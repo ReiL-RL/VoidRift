@@ -37,6 +37,11 @@ public final class LocationTarget {
         }
     }
 
+    public Location location() {
+        org.bukkit.World targetWorld = org.bukkit.Bukkit.getWorld(world);
+        return targetWorld == null ? null : new Location(targetWorld, x, y, z);
+    }
+
     public boolean contains(Location at) {
         if (at == null || at.getWorld() == null || !world.equals(at.getWorld().getName()))
             return false;

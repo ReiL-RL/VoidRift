@@ -1729,7 +1729,26 @@ public final class NativeEventEditor implements Listener {
                     "",
                     back);
         }
+        toggle(
+                v,
+                p,
+                c,
+                "Компас текущей цели",
+                e,
+                "navigation-compass",
+                "Выдаёт компас к текущей цели. Нужен свободный слот; личные вещи не заменяются.",
+                back);
         if (c.plan.arena()) {
+            toggle(
+                    v,
+                    p,
+                    c,
+                    "Запрет естественного спавна",
+                    e,
+                    "block-natural-spawns",
+                    "В зоне активного события не появляются природные мобы, патрули и подкрепления."
+                        + " Мобы сценария разрешены.",
+                    back);
             toggle(
                     v,
                     p,
@@ -3258,14 +3277,14 @@ public final class NativeEventEditor implements Listener {
                     3600,
                     false,
                     "Частота проверки очередей и натиска. Порции и момент появления задаются в"
-                        + " шагах.",
+                            + " шагах.",
                     again);
             card(
                     v,
                     Material.COMMAND_BLOCK,
                     "Появления задаются в этапах",
                     "Один раз или натиск до задания. Автоматические начальные группы здесь не"
-                        + " применяются.",
+                            + " применяются.",
                     () -> scenarioSteps(p, c, back));
             show(p, v);
             return;

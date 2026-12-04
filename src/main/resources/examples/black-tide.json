@@ -403,7 +403,9 @@
               "port": "next"
             }
           ]
-        }
+        },
+        "block-natural-spawns": true,
+        "navigation-compass": true
       },
       "mobs": [
         {
@@ -475,7 +477,7 @@
         "manifest": {
           "name": "Грузовой журнал",
           "visual": "SOP_CUSTOM_BLOCKS",
-          "model": "voidrift_common",
+          "model": "voidrift_crate_common",
           "roll-mode": "CHANCE",
           "rolls": 1,
           "table": [
@@ -495,7 +497,7 @@
         "common": {
           "name": "Обычный портовый трофей",
           "visual": "SOP_CUSTOM_BLOCKS",
-          "model": "voidrift_common",
+          "model": "voidrift_crate_common",
           "roll-mode": "CHANCE",
           "rolls": 1,
           "table": [
@@ -520,7 +522,7 @@
         "rare": {
           "name": "Редкий портовый трофей",
           "visual": "SOP_CUSTOM_BLOCKS",
-          "model": "voidrift_rare",
+          "model": "voidrift_crate_rare",
           "roll-mode": "CHANCE",
           "rolls": 1,
           "table": [
@@ -551,7 +553,7 @@
         "legendary": {
           "name": "Легендарный портовый трофей",
           "visual": "SOP_CUSTOM_BLOCKS",
-          "model": "voidrift_legendary",
+          "model": "voidrift_crate_legendary",
           "roll-mode": "CHANCE",
           "rolls": 1,
           "table": [
@@ -582,7 +584,7 @@
         "mythic": {
           "name": "Мифический портовый трофей",
           "visual": "SOP_CUSTOM_BLOCKS",
-          "model": "voidrift_mythic",
+          "model": "voidrift_crate_mythic",
           "roll-mode": "CHANCE",
           "rolls": 1,
           "table": [

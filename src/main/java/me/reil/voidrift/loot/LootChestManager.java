@@ -637,6 +637,19 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                     }
     }
 
+    public List<Location> navigationChests(String eventId, UUID playerId) {
+        List<Location> result = new ArrayList<>();
+        for (ActiveLootChest chest : activeChests)
+            if (eventId.equals(chest.eventId)
+                    && (chest.eligible == null || chest.eligible.contains(playerId))
+                    && !(chest.context != null
+                            && chest.context.isFinished()
+                            && (chest.personal
+                                    ? chest.rewarded.contains(playerId)
+                                    : chest.sharedRewarded))) result.add(chest.location.clone());
+        return result;
+    }
+
     public boolean isActiveLootChest(String eventId, Location blockLoc) {
         if (eventId == null || blockLoc == null || blockLoc.getWorld() == null) return false;
         for (ActiveLootChest chest : activeChests) {
