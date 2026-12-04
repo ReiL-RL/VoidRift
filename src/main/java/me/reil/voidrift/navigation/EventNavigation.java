@@ -153,6 +153,14 @@ public final class EventNavigation implements Listener, AutoCloseable {
         Location destination = nearest(player, locations);
         if (destination != null) return destination;
         for (Objective goal : goals) {
+            if (goal.getType() == ObjectiveType.CUSTOM
+                    && goal.getTarget() != null
+                    && goal.getTarget().startsWith("book:"))
+                return nearest(
+                        player,
+                        plugin.getLootChestManager()
+                                .navigationBookChests(
+                                        id, player.getUniqueId(), goal.getTarget().substring(5)));
             if (goal.getType() == ObjectiveType.COLLECT_FROM_CHEST)
                 return nearest(
                         player,

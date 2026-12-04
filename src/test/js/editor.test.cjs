@@ -235,7 +235,7 @@ test('DOM wizard shows one step at a time and reaches every common module',()=>{
   for(const section of document.querySelectorAll('#editor > .section:not([hidden])')) {
    const title=section.querySelector('h3')?.textContent;
    if(index===3)assert.ok(['Мобы и боссы','Лимиты и пополнение мобов'].includes(title));
-   if(index===4)assert.ok(['Каталог типов сундуков','Добыча из сундука','Сундуки на арене','Награда за босса','Завершение и награды','Награды за участие и рейтинг'].includes(title));
+   if(index===4)assert.ok(['Сундуки с подсказками','Каталог типов сундуков','Добыча из сундука','Сундуки на арене','Награда за босса','Завершение и награды','Награды за участие и рейтинг'].includes(title));
   }
  }
  assert.ok([...document.querySelectorAll('button')].some(b=>b.textContent==='Скачать этот вариант'));
@@ -491,8 +491,8 @@ test('Black Tide has a linear guided route and uses only staged chests and stage
  assert.equal(d.id,'black_tide');assert.equal(d.event.enabled,false);assert.equal(d.event['quest-progress'],'TEAM');
  const order=C.orderedScenario(d);assert.ok(order);assert.equal(order.filter(n=>n.type==='SPAWN_MOBS').length,4);
  const points=C.requirements(d);assert.ok(!points.some(p=>p.key==='loot'));assert.equal(points.filter(p=>p.key.startsWith('reward_')).length,2);
- const journal=order.find(n=>n.type==='REWARD');const journalGoal=order[order.indexOf(journal)+1];assert.equal(d.event['quest-chain'].find(s=>s['graph-id']===journalGoal.stage).objectives[0].type,'COLLECT_FROM_CHEST');
- assert.equal(d['chest-types'].manifest.table[0].amount,3);assert.equal(d['chest-types'].manifest.visual,'SOP_CUSTOM_BLOCKS');
+ const journal=order.find(n=>n.type==='REWARD');const journalGoal=order[order.indexOf(journal)+1];assert.deepEqual(d.event['quest-chain'].find(s=>s['graph-id']===journalGoal.stage).objectives[0],{type:'CUSTOM',amount:1,target:'book:port_manifest'});assert.equal(d['chest-types'].manifest.table[0].material,'WRITTEN_BOOK');
+ assert.equal(d['chest-types'].manifest.table[0].amount,1);assert.equal(d['chest-types'].manifest.table[0].book.pages.length,3);assert.equal(d['chest-types'].manifest.visual,'SOP_CUSTOM_BLOCKS');
  assert.equal(order.filter(n=>n.type==='SPAWN_MOBS'&&n['spawn-mode']==='REFILL').length,2);
  assert.ok(d.event['quest-chain'].some(s=>s.objectives.some(g=>g.type==='ALL_MOBS_DEAD')));
 });
@@ -501,4 +501,21 @@ test('Black Tide has a linear guided route and uses only staged chests and stage
 test('dormant explicit spawn graphs do not hide automatic spawn settings',()=>{
  const d=C.create('boss',[]);C.ensureScenario(d);C.appendScenarioStep(d,'SPAWN_MOBS');
  assert.equal(C.explicitSpawns(d),true);d.event.graph.enabled=false;assert.equal(C.explicitSpawns(d),false);
+});
+
+test('hint chest preset creates a personal book location without replacing existing points',()=>{
+ const d=C.create('blank',[]);C.changeScope(d,'ARENA');
+ const id=C.addHintChest(d);assert.equal(d.chests.mode,'POINTS');
+ assert.equal(d['chest-types'][id].table[0].material,'WRITTEN_BOOK');
+ assert.deepEqual(C.hintBookErrors(d['chest-types'][id].table[0]),[]);assert.equal(C.bundleVersion([d]),5);
+ const second=C.addHintChest(d);assert.notEqual(id,second);assert.equal(d.chests.placements.length,2);
+ const row=d['chest-types'][id].table[0];row.book.pages=[];assert.ok(C.hintBookErrors(row).length);
+});
+
+test('book editor exposes pages and per-player receipt controls',()=>{
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
+ click(app.document,'5. Награды и сундуки');click(app.document,'+ Сундук с личной книгой');
+ assert.ok(app.document.body.textContent.includes('Повторная выдача'));
+ assert.ok(app.document.body.textContent.includes('Страница 1'));
+ assert.ok(app.document.body.textContent.includes('Добавить этап открытия этой книги'));
 });

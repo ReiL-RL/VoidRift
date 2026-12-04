@@ -211,6 +211,7 @@
         if (g.type === "KILL_ELITE" && !draft.mobs.some(m => m.provider === "ELITEMOBS")) errors.push("Для элитных убийств добавь моба EliteMobs.");
         if (g.type === "SCORE_TOP" && (e["finish-mode"] !== "TIMER" || !graphEnabled(draft)&&index !== chain.length - 1)) errors.push("Место в топе определяется по таймеру; в последовательном режиме — в последнем этапе.");
         if (g.type === "REVIVE_PLAYER" && !e.integrations?.revive) errors.push("Возрождение требует подключённой внешней системы: подтверди интеграцию.");
+        if(g.type==="CUSTOM"&&String(g.target||"").startsWith("book:")&&(g.amount!==1||!/^book:[a-z0-9][a-z0-9_-]{0,47}$/.test(g.target)))errors.push("Открытие книги: book:ID_книги, количество 1.");
         if (g.type === "USE_PORTAL" && g.target === "exit" && e["exit-required"] === false) errors.push("Для цели выхода включи выходной портал на шаге «Арена».");
         if(g.target==="_OTHER")errors.push("Укажи ID выбранного моба или блока.");
         const item=g["item-condition"];
@@ -276,6 +277,7 @@
       if(!["VANILLA","FANTASY","MODEL","SOP_CUSTOM_BLOCKS"].includes(p.visual??"VANILLA"))errors.push(id+": выбери внешний вид.");
       if(p.visual==="MODEL"&&!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(p.model||"")||p.visual==="SOP_CUSTOM_BLOCKS"&&!/^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(p.model||""))errors.push(id+": укажи ID модели или блока SopCustomBlocks.");
       if(!["WEIGHTED","CHANCE"].includes(p["roll-mode"]??"WEIGHTED")||!integer(p.rolls??2,1,54))errors.push(id+": проверь способ выбора и число наград.");
+      for(const row of Array.isArray(p.table)?p.table:[])errors.push(...hintBookErrors(row));
       table(p.table||[],id);const r=p.rewards||{};
       if(!number(r.money??0,0,1e9)||!Array.isArray(r.commands||[])||(r.commands||[]).length>32||(r.commands||[]).some(s=>typeof s!=="string"||!s.trim()||s.length>1024||s.includes("\n")))errors.push(id+": проверь деньги и команды.");
       if(!p.table?.length&&!r.money&&!r.commands?.length)errors.push(id+": добавь предметы, деньги или команды.");
@@ -293,6 +295,7 @@
     }
     if(!["DEATH","RANDOM","POINT"].includes(b["location-mode"]??"DEATH")||!["DEATH","RANDOM","POINT","PLAYER"].includes(b["drop-location"]??"DEATH")||!["PUBLIC","RECIPIENTS","PERSONAL"].includes(b["drop-access"]??"PUBLIC")||!["PLAYER","DEATH"].includes(b["overflow-location"]??"PLAYER"))errors.push("Проверь место появления и доступ к награде босса.");
     if(b.enabled&&b.mode==="DROP"&&b["drop-location"]==="PLAYER"&&b["drop-access"]!=="PERSONAL")errors.push("Дроп возле каждого игрока требует личного доступа.");
+    for(const row of [...(draft.loot||[]),...(b.table||[])])errors.push(...hintBookErrors(row));
     table(draft.loot||[],"Добыча");table(b.table||[],"Награда босса");
     return errors;
   }
@@ -301,7 +304,7 @@
   function mobLabel(m){return m["group-name"]||m.name||MOB_NAMES[m.id]||m.id;}
   function newGroupId(d){let n=1;while(d.mobs.some(m=>mobKey(m)==="group_"+n))n++;return "group_"+n;}
   function explicitSpawns(d){return graphEnabled(d)&&(d.event.graph.nodes||[]).some(n=>n.type==="SPAWN_MOBS");}
-  function bundleVersion(drafts){if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
+  function bundleVersion(drafts){if(drafts.some(d=>hasHintBook(d)||d.event?.["vanilla-mob-drops"]===false||d.event?.["navigation-compass"]||d.event?.["block-natural-spawns"]))return 5;if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
   function bundle(drafts) {
     if (!Array.isArray(drafts) || !drafts.length || drafts.length > 64) throw new Error("В одном файле может быть 1–64 черновика.");
     const ids = new Set();
@@ -310,7 +313,7 @@
   }
   function parse(text) {
     const value = JSON.parse(text);
-    if (!value || !["voidrift-drafts","voidrift-editor"].includes(value.format) || ![1,2,3,4].includes(value.version) || !Array.isArray(value.drafts) || value.drafts.length>256) throw new Error("Открой файл черновиков VoidRift версии 1–4.");
+    if (!value || !["voidrift-drafts","voidrift-editor"].includes(value.format) || ![1,2,3,4,5].includes(value.version) || !Array.isArray(value.drafts) || value.drafts.length>256) throw new Error("Открой файл черновиков VoidRift версии 1–5.");
     for(const d of value.drafts) {
       if (d?.event && !d.event["quest-chain"] && Array.isArray(d.event.objectives)) { d.event["quest-chain"] = [{ message: "Задача события", "complete-on": d.event["complete-on"] || "ALL", objectives: d.event.objectives }]; delete d.event.objectives; }
       if (d?.boss && (typeof d.boss !== "object" || Array.isArray(d.boss) || d.boss.table != null && (!Array.isArray(d.boss.table) || !d.boss.table.every(item => item && typeof item.material === "string")) || d.boss.rewards != null && (typeof d.boss.rewards !== "object" || d.boss.rewards.commands != null && (!Array.isArray(d.boss.rewards.commands) || !d.boss.rewards.commands.every(c => typeof c === "string"))))) throw new Error("Повреждены настройки награды за босса.");
@@ -388,6 +391,8 @@
     else for(const row of r.table||[])if(!row||!/^[A-Z][A-Z0-9_]*$/.test(row.material)||!integer(row.amount??1,1,64)||!integer(row.weight??1,0,10000)||!Number.isFinite(row.chance??100)||(row.chance??100)<0||(row.chance??100)>100)errors.push("Проверь предмет, количество, вес и шанс награды.");
     if(!["WEIGHTED","CHANCE"].includes(r["roll-mode"]??"WEIGHTED")||!integer(r.rolls??1,1,54))errors.push("Проверь способ выбора и число наград.");
     if(r.types!=null&&(typeof r.types!=="object"||Array.isArray(r.types)||Object.entries(r.types).some(([id,w])=>!Object.hasOwn(d["chest-types"]||{},id)||!integer(w,1,10000))))errors.push("Выбери существующие типы сундуков и веса 1–10000.");
+    for(const row of Array.isArray(r.table)?r.table:[])errors.push(...hintBookErrors(row));
+    if(r.delivery!=="CHEST"&&(Array.isArray(r.table)?r.table:[]).some(row=>row?.book))errors.push("Личные книги-подсказки выдаются через сундук.");
     if(r.delivery==="CHEST"&&!Object.keys(r.types||{}).length&&!r.table?.length)errors.push("Для сундука шага выбери тип или добавь предметы.");
     if((r.delivery==="NONE"||r.delivery!=="CHEST"&&!r.table?.length)&&!r.money&&!r.commands?.length)errors.push("Добавь предметы, деньги или команды награды.");
     return [...new Set(errors)];
@@ -489,7 +494,27 @@
     for(const p of [options["entry-portal"],options["exit-portal"],...(Array.isArray(options.portals)?options.portals:[])].filter(Boolean))for(const [key,label,type,fallback,min,max] of PORTAL_FIELDS)if(p[key]!==undefined&&(type==="number"?(!Number.isFinite(p[key])||p[key]<min||p[key]>max||key==="preview-seconds"&&!Number.isInteger(p[key])):typeof p[key]!=="string"||p[key].length>1024))errors.push("Проверь: "+label);return errors;
   }
 
-  const api = { explicitSpawns, insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
+  function hasHintBook(value){if(!value||typeof value!=="object")return false;if(value.book&&typeof value.book==="object")return true;return Object.values(value).some(v=>hasHintBook(v));}
+  function bookIdUsed(value,id){if(!value||typeof value!=="object")return false;if(value.book?.id===id)return true;return Object.values(value).some(v=>bookIdUsed(v,id));}
+  function nextHintBookId(d){let n=1;while(bookIdUsed(d,"hint_"+n))n++;return "hint_"+n;}
+  function hintBook(id="hint_1") {return {id,title:"Забытый журнал",author:"Неизвестный автор",repeat:"RUN",pages:["{player}, найди следующую подсказку на этой локации."]};}
+  function hintBookErrors(row){
+    const b=row?.book;if(b==null)return [];const errors=[];
+    if(row.material!=="WRITTEN_BOOK"||(row.amount??1)!==1)errors.push("Книга-подсказка: WRITTEN_BOOK, количество 1.");
+    if(!b||typeof b!=="object"||Array.isArray(b)||!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(b.id||""))errors.push("Укажи ID книги: латиница, цифры, _ и -.");
+    if(typeof b?.title!=="string"||!b.title.trim()||b.title.length>32||typeof b?.author!=="string"||!b.author.trim()||b.author.length>64)errors.push("Название книги: 1–32 символа, автор: 1–64.");
+    if(!["PLAYTHROUGH","RUN","FOREVER"].includes(b?.repeat??"RUN"))errors.push("Выбери правило повторной выдачи книги.");
+    if(!Array.isArray(b?.pages)||!b.pages.length||b.pages.length>50||b.pages.some(p=>typeof p!=="string"||p.length>2048))errors.push("Книга: 1–50 страниц, до 2048 символов на страницу.");return errors;
+  }
+  function addHintChest(d){extend(d);if(!hasArena(d))throw Error("Сначала выбери арену.");
+    if(Object.keys(d["chest-types"]).length>=32||(d.chests.placements||[]).length>=64)throw Error("Достигнут лимит типов или точек сундуков.");
+    if(d.chests.enabled&&d.chests.mode==="DYNAMIC")throw Error("Для случайных сундуков добавь книгу в тип сундука либо используй награду этапа в отмеченной точке.");
+    let n=1;while(bookIdUsed(d,"hint_"+n)||d["chest-types"]["hint_"+n]||(d.chests.placements||[]).some(p=>p.id==="hint_"+n))n++;const id="hint_"+n;
+    d["chest-types"][id]={name:"Сундук с подсказкой "+n,visual:"VANILLA","roll-mode":"CHANCE",rolls:1,table:[{material:"WRITTEN_BOOK",amount:1,chance:100,weight:1,book:hintBook(id)}],rewards:{money:0,commands:[]}};
+    const mode=d.chests.enabled?d.chests.mode:"POINTS";d.chests.enabled=true;d.chests.mode=mode;d.chests.placements||=[];d.chests.placements.push({id,type:id});return id;
+  }
+
+  const api = { nextHintBookId, hintBook, hintBookErrors, addHintChest, explicitSpawns, insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RiftEditor = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

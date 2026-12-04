@@ -21,10 +21,10 @@ goal('quay','&b1. Выйдите к причалу северо-восточне
 spawn('quay_raiders',8);
 goal('clear_quay','&b2. Победите &f8 налётчиков&b на причале. Подкреплений здесь не будет.',[{type:'KILL_MOBS',amount:8,target:'HUSK'}]);
 goal('warehouse','&b3. Проверьте восточную сторону большого склада: &fX −486, Z −714&b.',[{type:'REACH_LOCATION',amount:1,target:'@warehouse'}]);
-d['chest-types']={manifest:{name:'Грузовой журнал',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_crate_common','roll-mode':'CHANCE',rolls:1,table:[{material:'PAPER',amount:3,chance:100,weight:1,'display-name':'&eСтраница грузового журнала'}],rewards:{money:0,commands:[]}}};
-const manifest=C.appendScenarioStep(d,'REWARD');manifest.message='&eУ склада появился ящик с документами: &fX −486, Z −718&e. Откройте его и заберите все три страницы.';
-manifest.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'SHARED','location-mode':'POINT',types:{manifest:1},table:[],money:0,commands:[]};
-goal('manifest','&b4. Заберите &f3 страницы грузового журнала&b из появившегося ящика. Обычная бумага из инвентаря не засчитывается.',[{type:'COLLECT_FROM_CHEST',amount:3,target:'PAPER'}]);
+d['chest-types']={manifest:{name:'Грузовой журнал',visual:'SOP_CUSTOM_BLOCKS',model:'voidrift_crate_common','roll-mode':'CHANCE',rolls:1,table:[{material:'WRITTEN_BOOK',amount:1,chance:100,weight:1,book:{id:'port_manifest',title:'Грузовой журнал',author:'Портовый диспетчер',repeat:'RUN',pages:['Последняя запись.\n\nК причалу пришёл Чёрный прилив. Капитан Морвейн закрыл проход к кораблям и оставил стрелков у грузов.','{player}, передай сигнал бедствия!\n\nЗа большим складом, среди контейнеров, осталась площадка связи. Удерживайте её, пока идёт передача.','После сигнала зачистите оставшихся врагов. Капитан выйдет к причалу у борта корабля. Не подходите к нему, пока команда не готова.']}}],rewards:{money:0,commands:[]}}};
+const manifest=C.appendScenarioStep(d,'REWARD');manifest.message='&eУ склада появился ящик с документами: &fX −486, Z −718&e. Каждый может взять свою книгу. Заберите её и откройте ПКМ в руке.';
+manifest.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'PERSONAL','location-mode':'POINT',types:{manifest:1},table:[],money:0,commands:[]};
+goal('manifest','&b4. Возьмите личный &fгрузовой журнал&b из ящика и откройте книгу ПКМ в руке.',[{type:'CUSTOM',amount:1,target:'book:port_manifest'}]);
 goal('signal','&b5. Доберитесь до площадки между контейнерами: &fX −464, Z −758&b. Там можно передать сигнал.',[{type:'REACH_LOCATION',amount:1,target:'@signal'}]);
 const defence=spawn('signal_raiders',4,true),archers=spawn('signal_archers',2,true);
 const hold=goal('signal_defence','&b6. Передача сигнала займёт &f30 секунд&b. Отбейте натиск: одновременно до четырёх матросов и двух стрелков.',[{type:'SURVIVE_TIME',amount:30}]);
@@ -40,7 +40,7 @@ for(const [id,name,money,diamond,chance] of [['common','Обычный',100,0,0]
 }
 const trophy=C.appendScenarioStep(d,'REWARD');trophy.message='&aПорт освобождён! Личный трофей ждёт у груза: &fX −418, Z −757&a. Заберите его и выходите через разлом у X −425, Z −765.';
 trophy.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'PERSONAL','location-mode':'POINT',types:{common:35,rare:45,legendary:17,mythic:3},table:[],money:0,commands:[]};
-d.event["block-natural-spawns"]=true;d.event["navigation-compass"]=true;
+d.event["vanilla-mob-drops"]=false;d.event["block-natural-spawns"]=true;d.event["navigation-compass"]=true;
 const errors=C.validate(d);if(errors.length)throw Error(errors.join('\n'));
 fs.writeFileSync('src/main/resources/examples/black-tide.json',JSON.stringify(C.bundle([d]),null,2)+'\n');
 const pos=(x,y,z,yaw=0)=>({world:'Amberlight',x,y,z,yaw,pitch:0});

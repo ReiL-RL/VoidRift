@@ -105,7 +105,7 @@ public class PersonalChestTest {
     @Test
     public void chestCurrencyIsPaidOncePerPersonalOwnerAndOnceForSharedStock() throws Exception {
         set(record, "profile", profile());
-        set(record, "context", mock(me.reil.voidrift.event.ActiveEvent.class));
+        set(record, "context", mock(me.reil.voidrift.event.ActiveEvent.class, RETURNS_DEEP_STUBS));
         manager.handleChestOpen(first, at);
         manager.handleChestOpen(second, at);
         org.bukkit.event.inventory.InventoryOpenEvent open =

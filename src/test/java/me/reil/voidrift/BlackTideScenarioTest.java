@@ -56,6 +56,8 @@ public class BlackTideScenarioTest {
                 Collections.singleton("black_tide"),
                 events.getConfigurationSection("events").getKeys(false));
         assertFalse(events.getBoolean("events.black_tide.enabled"));
+        assertFalse(events.getBoolean("events.black_tide.vanilla-mob-drops", true));
+
         YamlConfiguration arenas = StrictYaml.load(new File(temp.getRoot(), "arenas.yml"));
         assertFalse(arenas.getBoolean("arenas.vr_black_tide.loot.random.enabled"));
         assertEquals(
@@ -78,6 +80,10 @@ public class BlackTideScenarioTest {
             assertEquals(4, arena.getMobPools().size());
             assertEquals(Collections.emptyList(), validate.invoke(command, arena, true));
         }
+        Map<?, ?> bookRow =
+                (Map<?, ?>) arenas.getList("arenas.vr_black_tide.loot.types.manifest.table").get(0);
+        assertEquals("WRITTEN_BOOK", bookRow.get("material"));
+        assertEquals("port_manifest", ((Map<?, ?>) bookRow.get("book")).get("id"));
         Map<String, Object> compiled =
                 DraftSpec.map(
                         (Map<?, ?>)

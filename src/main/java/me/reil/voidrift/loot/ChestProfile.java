@@ -71,8 +71,12 @@ public final class ChestProfile {
                             amount,
                             chance / 100.0,
                             weight,
-                            text(item, "display-name", text(item, "name", ""))));
+                            text(item, "display-name", text(item, "name", "")),
+                            item.containsKey("book") ? new HintBook(item.get("book")) : null));
         }
+        if (rollMode.equals("CHANCE")
+                && table.stream().filter(entry -> entry.getBook() != null).count() > 54)
+            fail("В одном сундуке помещается максимум 54 книги-подсказки");
         Object rewards = source.getOrDefault("rewards", Collections.emptyMap());
         if (!(rewards instanceof Map)) fail("Награды типа сундука должны быть разделом");
         Map<?, ?> r = (Map<?, ?>) rewards;
@@ -92,6 +96,17 @@ public final class ChestProfile {
         commands = Collections.unmodifiableList(list);
         if (table.isEmpty() && money == 0 && commands.isEmpty())
             fail("Тип сундука " + id + ": добавь предметы, деньги или команды");
+    }
+
+    public boolean containsHintBook(String id) {
+        for (LootEntry item : table)
+            if (item.getBook() != null && item.getBook().id.equals(id)) return true;
+        return false;
+    }
+
+    public boolean hasHintBooks() {
+        for (LootEntry item : table) if (item.getBook() != null) return true;
+        return false;
     }
 
     public boolean hasExtraRewards() {

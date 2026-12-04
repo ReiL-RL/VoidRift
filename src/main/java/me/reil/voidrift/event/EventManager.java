@@ -967,6 +967,7 @@ public final class EventManager {
             def.setPreviewSeconds(es.getInt("preview.seconds", -1));
             def.setAnnouncementsEnabled(es.getBoolean("announcements.enabled", true));
             def.setWarningSeconds(readWarningSeconds(es));
+            def.setVanillaMobDrops(es.getBoolean("vanilla-mob-drops", true));
             def.setBlockNaturalSpawns(es.getBoolean("block-natural-spawns", false));
             def.setNavigationCompass(es.getBoolean("navigation-compass", false));
             def.setExitRequired(es.getBoolean("exit-required", !def.isGlobal()));

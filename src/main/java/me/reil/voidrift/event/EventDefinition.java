@@ -40,6 +40,15 @@ public final class EventDefinition {
     }
 
     private boolean blockNaturalSpawns, navigationCompass;
+    private boolean vanillaMobDrops = true;
+
+    public boolean isVanillaMobDrops() {
+        return vanillaMobDrops;
+    }
+
+    public void setVanillaMobDrops(boolean value) {
+        vanillaMobDrops = value;
+    }
 
     public boolean isBlockNaturalSpawns() {
         return blockNaturalSpawns;

@@ -76,8 +76,8 @@ public final class DraftRepository {
     public List<String> inspectImportFile(String name) throws IOException {
         YamlConfiguration bundle = readImportFile(name);
         if (!"voidrift-drafts".equals(bundle.getString("format"))
-                || !Arrays.asList(1, 2, 3, 4).contains(bundle.getInt("version")))
-            throw new IllegalArgumentException("Ожидается пакет voidrift-drafts версии 1–4");
+                || !Arrays.asList(1, 2, 3, 4, 5).contains(bundle.getInt("version")))
+            throw new IllegalArgumentException("Ожидается пакет voidrift-drafts версии 1–5");
         List<Map<?, ?>> values = bundle.getMapList("drafts");
         if (values.isEmpty() || values.size() > 64)
             throw new IllegalArgumentException("Пакет должен содержать 1–64 черновика");
@@ -106,8 +106,8 @@ public final class DraftRepository {
 
     public List<String> importBundle(YamlConfiguration bundle, boolean replace) throws IOException {
         if (!"voidrift-drafts".equals(bundle.getString("format"))
-                || !Arrays.asList(1, 2, 3, 4).contains(bundle.getInt("version")))
-            throw new IllegalArgumentException("Ожидается пакет voidrift-drafts версии 1–4");
+                || !Arrays.asList(1, 2, 3, 4, 5).contains(bundle.getInt("version")))
+            throw new IllegalArgumentException("Ожидается пакет voidrift-drafts версии 1–5");
         Object raw = bundle.get("drafts");
         if (!(raw instanceof List) || ((List<?>) raw).isEmpty() || ((List<?>) raw).size() > 64)
             throw new IllegalArgumentException("Пакет должен содержать 1–64 черновика");

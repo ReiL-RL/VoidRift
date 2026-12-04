@@ -128,6 +128,8 @@ public final class VoidRiftPlugin extends JavaPlugin {
     private BukkitTask schedulerTask;
 
     private me.reil.voidrift.navigation.EventNavigation navigation;
+    private me.reil.voidrift.loot.HintBooks hintBooks;
+    public me.reil.voidrift.loot.HintBooks getHintBooks() { return hintBooks; }
 
     @Override
     public void onEnable() {
@@ -151,6 +153,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         this.portalManager = new PortalManager(this, eventsConfig);
         this.lootManager = new LootManager(this);
         this.extractionManager = new ExtractionManager(this);
+        this.hintBooks = new me.reil.voidrift.loot.HintBooks(this);
         this.lootChestManager = new me.reil.voidrift.loot.LootChestManager(this);
         this.eventManager =
                 new EventManager(
@@ -295,6 +298,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         if (bossBarDisplay != null) bossBarDisplay.stop();
         if (navigation != null) navigation.close();
         if (lootChestManager != null) lootChestManager.shutdown();
+        if (hintBooks != null) hintBooks.close();
         if (modelManager != null) modelManager.close();
         if (eventManager != null) eventManager.shutdown();
         if (arenaRollbackManager != null) arenaRollbackManager.shutdown();
@@ -457,6 +461,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         saveResource("NATIVE_EDITOR.txt", true);
         saveResource("CHESTS_AND_GRAPHS.txt", true);
         saveResource("MODELS.txt", true);
+        saveResource("HINT_BOOKS.txt", true);
         if (!new java.io.File(getDataFolder(), "models-resourcepack.zip").exists())
             saveResource("models-resourcepack.zip", false);
         saveResource("boss-chest-pack.zip", true);

@@ -1729,6 +1729,17 @@ public final class NativeEventEditor implements Listener {
                     "",
                     back);
         }
+        e.putIfAbsent("vanilla-mob-drops", true);
+        toggle(
+                v,
+                p,
+                c,
+                "Обычный дроп мобов",
+                e,
+                "vanilla-mob-drops",
+                "Выключи, чтобы с мобов сценария не падали стандартные предметы. Награды VoidRift"
+                        + " сохраняются.",
+                back);
         toggle(
                 v,
                 p,
@@ -1747,7 +1758,7 @@ public final class NativeEventEditor implements Listener {
                     e,
                     "block-natural-spawns",
                     "В зоне активного события не появляются природные мобы, патрули и подкрепления."
-                        + " Мобы сценария разрешены.",
+                            + " Мобы сценария разрешены.",
                     back);
             toggle(
                     v,
@@ -4942,6 +4953,13 @@ public final class NativeEventEditor implements Listener {
         Map<String, Object> settings = m(c.plan.data, "chests");
         View v = view(p, "Сундуки события", back);
         Runnable again = () -> chests(p, c, back);
+        card(
+                v,
+                Material.WRITTEN_BOOK,
+                "Добавить сундук с личной книгой",
+                "С начала события. Место отметишь мастером. Для появления после этапа используй"
+                        + " награду шага.",
+                () -> change(p, c, () -> addHintChest(c), again));
         toggle(
                 v,
                 p,
@@ -5655,6 +5673,31 @@ public final class NativeEventEditor implements Listener {
                                             () -> loot(p, c, table, chance, back))));
         choices.add(
                 new Choice(
+                        "Добавить книгу-подсказку",
+                        "Личный экземпляр каждому игроку. Страницы и повторы настраиваются"
+                                + " отдельно.",
+                        Material.WRITTEN_BOOK,
+                        () ->
+                                change(
+                                        p,
+                                        c,
+                                        () -> {
+                                            if (table.size() >= 128)
+                                                throw new IllegalArgumentException(
+                                                        "Максимум 128 строк.");
+                                            int n = 1;
+                                            while (containsBookId(c.plan.data, "hint_" + n)) n++;
+                                            Map<String, Object> item = new LinkedHashMap<>();
+                                            item.put("material", "WRITTEN_BOOK");
+                                            item.put("amount", 1);
+                                            item.put("weight", 1);
+                                            item.put("chance", 100);
+                                            item.put("book", hintDocument("hint_" + n));
+                                            table.add(item);
+                                        },
+                                        () -> loot(p, c, table, chance, back))));
+        choices.add(
+                new Choice(
                         "Добавить предмет",
                         "Выбрать предмет Minecraft.",
                         Material.DIAMOND,
@@ -5741,12 +5784,229 @@ public final class NativeEventEditor implements Listener {
                 "display-name",
                 "Необязательно. Для SopItemsCreator можно указать sop:ID_предмета.",
                 again);
+        if (item.get("book") instanceof Map)
+            card(
+                    v,
+                    Material.WRITTEN_BOOK,
+                    "Книга: страницы и повторная выдача",
+                    "Личный экземпляр. Условие открытия — счётчик book:ID, количество 1.",
+                    () -> hintBookSettings(p, c, m(item, "book"), again));
         card(
                 v,
                 Material.BARRIER,
                 "Удалить предмет",
                 "Удалить только эту строку таблицы.",
                 () -> change(p, c, () -> table.remove(item), back));
+        show(p, v);
+    }
+
+    private void addHintChest(Ctx c) {
+        Map<String, Object> settings = m(c.plan.data, "chests"),
+                catalog = m(c.plan.data, "chest-types");
+        List<Map<String, Object>> points = NativePlan.list(settings, "placements");
+        if (catalog.size() >= 32 || points.size() >= 64)
+            throw new IllegalArgumentException("Достигнут лимит типов или точек.");
+        if (Boolean.TRUE.equals(settings.get("enabled")) && "DYNAMIC".equals(settings.get("mode")))
+            throw new IllegalArgumentException(
+                    "Для случайных сундуков добавь книгу в тип или используй сундук этапа.");
+        int n = 1;
+        while (catalog.containsKey("hint_" + n) || containsBookId(c.plan.data, "hint_" + n)) n++;
+        String id = "hint_" + n;
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("material", "WRITTEN_BOOK");
+        item.put("amount", 1);
+        item.put("chance", 100);
+        item.put("weight", 1);
+        item.put("book", hintDocument(id));
+        Map<String, Object> profile = new LinkedHashMap<>();
+        profile.put("name", "Сундук с подсказкой " + n);
+        profile.put("visual", "VANILLA");
+        profile.put("roll-mode", "CHANCE");
+        profile.put("rolls", 1);
+        profile.put("table", new ArrayList<>(Collections.singletonList(item)));
+        catalog.put(id, profile);
+        if (!Boolean.TRUE.equals(settings.get("enabled"))) settings.put("mode", "POINTS");
+        settings.put("enabled", true);
+        Map<String, Object> point = new LinkedHashMap<>();
+        point.put("id", id);
+        point.put("type", id);
+        points.add(point);
+    }
+
+    private static boolean containsBookId(Object value, String id) {
+        if (value instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) value;
+            if (map.get("book") instanceof Map
+                    && id.equals(((Map<?, ?>) map.get("book")).get("id"))) return true;
+            for (Object child : map.values()) if (containsBookId(child, id)) return true;
+        } else if (value instanceof List)
+            for (Object child : (List<?>) value) if (containsBookId(child, id)) return true;
+        return false;
+    }
+
+    private static Map<String, Object> hintDocument(String id) {
+        Map<String, Object> book = new LinkedHashMap<>();
+        book.put("id", id);
+        book.put("title", "Забытый журнал");
+        book.put("author", "Неизвестный автор");
+        book.put("repeat", "RUN");
+        book.put(
+                "pages",
+                new ArrayList<>(
+                        Collections.singletonList(
+                                "{player}, найди следующую подсказку на этой локации.")));
+        return book;
+    }
+
+    private void hintBookSettings(Player p, Ctx c, Map<String, Object> book, Runnable back) {
+        View v = view(p, "Книга-подсказка", back);
+        Runnable again = () -> hintBookSettings(p, c, book, back);
+        text(
+                v,
+                p,
+                c,
+                "Постоянный ID книги",
+                book,
+                "id",
+                "Латиница, цифры, _ и -. Один ID — одна подсказка в событии.",
+                again);
+        text(
+                v,
+                p,
+                c,
+                "Название книги",
+                book,
+                "title",
+                "1–32 символа. Подстановки: {player}, {event}.",
+                again);
+        text(v, p, c, "Автор", book, "author", "1–64 символа.", again);
+        choice(
+                v,
+                p,
+                c,
+                "Повторная выдача",
+                book,
+                "repeat",
+                options(
+                        "PLAYTHROUGH",
+                        "Каждая новая попытка игрока",
+                        "RUN",
+                        "Раз игроку за запуск события",
+                        "FOREVER",
+                        "Раз игроку навсегда"),
+                "Получение считается при взятии, не при открытии сундука.",
+                again);
+        card(
+                v,
+                Material.LECTERN,
+                "Добавить задание открытия книги",
+                "Добавится в конец сценария. Перемести задание к нужному этапу.",
+                () ->
+                        change(
+                                p,
+                                c,
+                                () -> {
+                                    ScenarioPlan.append(c.plan, "GOAL");
+                                    Map<String, Object> stage =
+                                            c.plan.stages().get(c.plan.stages().size() - 1);
+                                    stage.put(
+                                            "message",
+                                            "Откройте книгу «" + value(book, "title") + "».");
+                                    Map<String, Object> goal = new LinkedHashMap<>();
+                                    goal.put("type", "CUSTOM");
+                                    goal.put("amount", 1);
+                                    goal.put("target", "book:" + value(book, "id"));
+                                    stage.put(
+                                            "objectives",
+                                            new ArrayList<>(Collections.singletonList(goal)));
+                                },
+                                again));
+        card(
+                v,
+                Material.WRITTEN_BOOK,
+                "Страницы книги",
+                "До 50 страниц. Для открытия по этапу: свой счётчик book:"
+                        + value(book, "id")
+                        + ", количество 1.",
+                () -> hintPages(p, c, book, again));
+        show(p, v);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void hintPages(Player p, Ctx c, Map<String, Object> book, Runnable back) {
+        List<String> pages = (List<String>) book.get("pages");
+        List<Choice> choices = new ArrayList<>();
+        for (int i = 0; i < pages.size(); i++) {
+            final int index = i;
+            choices.add(
+                    new Choice(
+                            "Страница " + (i + 1),
+                            pages.get(i),
+                            Material.PAPER,
+                            () -> hintPage(p, c, book, index, () -> hintPages(p, c, book, back))));
+        }
+        choices.add(
+                new Choice(
+                        "Добавить страницу",
+                        "Максимум 50 страниц.",
+                        Material.WRITABLE_BOOK,
+                        () ->
+                                change(
+                                        p,
+                                        c,
+                                        () -> {
+                                            if (pages.size() >= 50)
+                                                throw new IllegalArgumentException(
+                                                        "Максимум 50 страниц.");
+                                            pages.add("");
+                                        },
+                                        () -> hintPages(p, c, book, back))));
+        list(p, "Страницы книги", choices, 0, back);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void hintPage(Player p, Ctx c, Map<String, Object> book, int index, Runnable back) {
+        List<String> pages = (List<String>) book.get("pages");
+        View v = view(p, "Страница " + (index + 1), back);
+        Runnable again = () -> hintPage(p, c, book, index, back);
+        for (boolean append : new boolean[] {false, true})
+            card(
+                    v,
+                    Material.WRITABLE_BOOK,
+                    append ? "Дополнить текст" : "Заменить текст",
+                    "Текст: "
+                            + pages.get(index)
+                            + ". Перенос строки: \\n. Длинный текст можно дополнять частями.",
+                    () ->
+                            prompt(
+                                    p,
+                                    "Текст страницы",
+                                    "Подстановки: {player}, {event}. Перенос строки: \\n.",
+                                    value -> {
+                                        String next =
+                                                (append ? pages.get(index) : "")
+                                                        + value.replace("\\n", "\n");
+                                        if (next.length() > 2048)
+                                            throw new IllegalArgumentException(
+                                                    "Страница до 2048 символов.");
+                                        change(p, c, () -> pages.set(index, next), again);
+                                    },
+                                    again));
+        card(
+                v,
+                Material.BARRIER,
+                "Удалить страницу",
+                "В книге должна остаться хотя бы одна страница.",
+                () ->
+                        change(
+                                p,
+                                c,
+                                () -> {
+                                    if (pages.size() < 2)
+                                        throw new IllegalArgumentException("Нужна одна страница.");
+                                    pages.remove(index);
+                                },
+                                back));
         show(p, v);
     }
 
@@ -5906,7 +6166,7 @@ public final class NativeEventEditor implements Listener {
                             + " своего варианта.");
         YamlConfiguration bundle = new YamlConfiguration();
         bundle.set("format", "voidrift-drafts");
-        bundle.set("version", 4);
+        bundle.set("version", 5);
         bundle.set("drafts", Collections.singletonList(c.plan.portable()));
         repository.importBundle(bundle, exists);
         c.base = repository.revision(spec.id);

@@ -95,6 +95,7 @@ public final class LootTable {
                     }
                 }
 
+                if (entry.getBook() != null) entry.getBook().apply(item, "Путник", "Событие");
                 prepare.accept(item);
                 location.getWorld().dropItemNaturally(location, item);
             }

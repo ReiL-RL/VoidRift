@@ -65,7 +65,7 @@
     const descriptions=["Дай событию имя, выбери правила участия и общий замысел.","Построй последовательность: что появляется, что нужно сделать и что произойдёт дальше.","Выбери обычный мир или отдельную локацию. Координаты отметишь позже в Minecraft.","Создай группы существ и их точки. Когда они появляются — укажи в этапах события.","Настрой способы выдачи, типы сундуков, блоки SopCustomBlocks и содержимое каждого типа.","Реши, кто и когда запускает событие: вручную, по расписанию или случайно.","Проверь результат и скачай файл. Мастер в Minecraft поможет расставить оставшиеся точки."];
     const sections = [...container.children].filter(el => !el.classList.contains("editor-head") && el.id !== "validation");
     const nav = node("nav", { class: "step-nav", "aria-label": "Шаги настройки" });
-    const mapping = {"Сценарий события":1,"Основное":0,"Оформление и объявления":0,"Очки и дополнительные действия":1,"Награды за участие и рейтинг":4,"Условия участия":0,"Дополнительные действия":1,"Правила войны островов":0,"Арена и порталы":2,"Мобы и боссы":3,"Лимиты и пополнение мобов":3,"Каталог типов сундуков":4,"Добыча из сундука":4,"Сундуки на арене":4,"Награда за босса":4,"Завершение и награды":4,"Запуск":5};
+    const mapping = {"Сценарий события":1,"Основное":0,"Оформление и объявления":0,"Очки и дополнительные действия":1,"Награды за участие и рейтинг":4,"Условия участия":0,"Дополнительные действия":1,"Правила войны островов":0,"Арена и порталы":2,"Мобы и боссы":3,"Лимиты и пополнение мобов":3,"Каталог типов сундуков":4,"Сундуки с подсказками":4,"Добыча из сундука":4,"Сундуки на арене":4,"Награда за босса":4,"Завершение и награды":4,"Запуск":5};
     order.forEach((index, number) => { const text=labels[index]; const b = button((number + 1) + ". " + text, () => { activeStep = index; renderEditor(); $("step-heading")?.focus(); }); b.setAttribute("aria-current", index === activeStep ? "step" : "false"); nav.append(b); });
     const heading = node("h3", { text: labels[activeStep], id: "step-heading", tabindex: "-1", class: "step-title" });
     container.insertBefore(nav, sections[0]);
@@ -185,7 +185,14 @@
     table.forEach((item,index)=>{
       const row=node("div",{class:"loot-row"});
       row.append(field("Предмет Minecraft",item.material,value=>{item.material=value.trim().toUpperCase();},{placeholder:"DIAMOND"}),field("Количество",item.amount??1,value=>{item.amount=value;},{type:"number",min:1,max:64}),field(chance?"Шанс, %":"Вес",chance?(item.chance??100):(item.weight??1),value=>{item[chance?"chance":"weight"]=value;},{type:"number",min:0,max:chance?100:10000,step:chance?".1":"1"}),field("Название предмета (необязательно)",item["display-name"]??item.name??"",value=>{item["display-name"]=value;}),button("Удалить предмет",()=>{table.splice(index,1);changed();renderEditor();},"danger"));box.append(row);
+      if(item.book){const b=item.book,fields=node("div",{class:"fields"});
+        fields.append(field("ID книги",b.id,value=>{b.id=value.trim();},{help:"Постоянный ID подсказки. Одинаковый ID в одном событии означает одну и ту же книгу."}),field("Название книги",b.title,value=>{b.title=value;},{maxLength:32}),field("Автор",b.author,value=>{b.author=value;},{maxLength:64}),selectField("Повторная выдача",b.repeat||"RUN",{PLAYTHROUGH:"Каждая новая попытка игрока",RUN:"Раз каждому игроку за запуск события",FOREVER:"Раз каждому игроку навсегда"},value=>{b.repeat=value;}));
+        b.pages.forEach((page,i)=>fields.append(field("Страница "+(i+1),page,value=>{b.pages[i]=value;},{textarea:true,wide:true,help:"До 2048 символов. Подстановки: {player}, {event}. Переносы строк сохраняются."}),button("Удалить страницу "+(i+1),()=>{if(b.pages.length<2){notify("Нужна хотя бы одна страница.");return;}b.pages.splice(i,1);changed();renderEditor();},"danger")));
+        fields.append(button("Добавить этап открытия этой книги",()=>{try{const d=current();const step=C.appendScenarioStep(d,"GOAL");const stage=d.event["quest-chain"].find(s=>s["graph-id"]===step.stage);stage.message="Откройте книгу «"+b.title+"».";stage.objectives=[{type:"CUSTOM",amount:1,target:"book:"+b.id}];changed();renderEditor();notify("Этап добавлен в конец сценария. Перемести его в нужное место.");}catch(error){notify(error.message);}}));
+        fields.append(button("+ Страница",()=>{if(b.pages.length>=50){notify("Максимум 50 страниц.");return;}b.pages.push("");changed();renderEditor();}),node("p",{class:"help",text:"Книги-подсказки автоматически делают сундук личным. Получение учитывается при взятии. Для цели открытия: «Свой счётчик», ID book:"+b.id+", количество 1. Открытие до нужного этапа не засчитывается."}));row.append(fields);
+      }
     });
+    box.append(button("+ Книга-подсказка",()=>{if(table.length>=128){notify("Максимум 128 строк.");return;}table.push({material:"WRITTEN_BOOK",amount:1,weight:1,chance:100,book:C.hintBook(C.nextHintBookId(current()))});changed();renderEditor();}));
     box.append(button("+ Предмет",()=>{if(table.length>=128){notify("Максимум 128 строк добычи.");return;}table.push({material:"IRON_INGOT",amount:1,weight:1,chance:100});changed();renderEditor();}));return box;
   }
   function chestTypePool(d,settings) {
@@ -217,6 +224,7 @@
     }));box.append(add);return box;
   }
   function chestSettings(container,d) {
+    const hints=section("Сундуки с подсказками",[node("p",{class:"help",text:"Добавь личный сундук с книгой, доступный с начала события. Место отметишь мастером в игре. Для появления после этапа используй действие «Выдать награду» → сундук → отмеченная точка и выбери созданный тип."}),button("+ Сундук с личной книгой",()=>{try{C.addHintChest(d);changed();renderEditor();}catch(error){notify(error.message);}})]);container.append(hints);
     container.append(chestCatalog(d));const ch=d.chests;
     const random=section("Сундуки на арене",[choices("Сундуки с добычей",ch.enabled?"YES":"NO",{YES:"Включены",NO:"Выключены"},value=>{ch.enabled=value==="YES";renderEditor();})]);
     if(ch.enabled) {
@@ -444,6 +452,7 @@
     if(C.hasArena(d))arena.append(arenaOptionFields(d),spatialFields(d));
     if (C.hasArena(d)) arena.append(choices("Выход из арены", e["exit-required"] ? "YES" : "NO", { YES: "Через выходной портал", NO: "Можно без портала" }, value => { e["exit-required"] = value === "YES"; if(!e["exit-required"])e["exit-opens-on-complete"]=false;renderEditor(); }), ...(e["exit-required"]?[choices("Когда открывать выход", e["exit-opens-on-complete"] ? "COMPLETE" : "START", { START: "С начала события", COMPLETE: "После выполнения целей" }, value => { e["exit-opens-on-complete"] = value === "COMPLETE"; })]:[]));
     if(C.hasArena(d))arena.append(choices("Естественный спавн мобов в зоне",e["block-natural-spawns"]?"BLOCK":"ALLOW",{ALLOW:"Разрешён",BLOCK:"Запрещён во время события"},value=>{e["block-natural-spawns"]=value==="BLOCK";}));
+    arena.append(choices("Обычный дроп мобов сценария",e["vanilla-mob-drops"]===false?"NO":"YES",{YES:"Разрешён",NO:"Отключён — только настроенные награды"},value=>{e["vanilla-mob-drops"]=value==="YES";}));
     arena.append(choices("Компас текущей цели",e["navigation-compass"]?"YES":"NO",{NO:"Выключен",YES:"Выдавать участникам"},value=>{e["navigation-compass"]=value==="YES";}));
     container.append(arena);
     if (C.hasArena(d)) {

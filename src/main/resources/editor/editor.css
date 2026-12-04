@@ -72,3 +72,5 @@ main{min-width:0;padding:32px clamp(20px,3vw,48px) 28px}.editor-head{display:fle
 
 @media(min-width:1450px){body.guided-layout .layout{grid-template-columns:210px minmax(0,1fr) 280px}body.guided-layout .plan{grid-column:3;grid-row:1;align-self:start;position:sticky;top:20px;max-height:calc(100dvh - 40px);overflow:auto;padding:28px 16px 28px 0}body.guided-layout .plan #plan-content{grid-template-columns:minmax(0,1fr)}body.guided-layout .plan .point-list{grid-template-columns:minmax(0,1fr)}body.guided-layout .plan details{padding:16px}body.guided-layout .event-preview{margin-block:0 20px}body.guided-layout .step-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .inline-mob-library{padding:16px;border:1px solid var(--line);border-radius:8px;margin-block:24px}.inline-mob-library>summary{font-size:15px;min-height:44px;display:flex;align-items:center}.inline-mob-library .section{padding:16px 0;border:0;background:transparent}
+
+.loot-row > .fields{grid-column:1 / -1;min-width:0}.loot-row > .fields > .field{min-width:0}

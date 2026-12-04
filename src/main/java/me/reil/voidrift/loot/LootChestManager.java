@@ -159,6 +159,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                         true);
         chest.profile = profile;
         chest.context = event;
+        personal = personal || profile.hasHintBooks();
         chest.personal = personal;
         chest.eligible = new HashSet<>(eligible);
         List<ItemStack> contents = new ArrayList<>();
@@ -479,6 +480,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
         for (ActiveLootChest chest : activeChests) {
             if (!isSameBlock(chest.location, blockLoc)) continue;
             ActiveEvent event = plugin.getEventManager().getActiveEvent(chest.eventId);
+            if (event == null) event = chest.context;
             if (chest.eligible != null && !chest.eligible.contains(player.getUniqueId()))
                 return true;
             if (!chest.personal) {
@@ -496,18 +498,35 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                 chest.personalInventories.put(player.getUniqueId(), inventory);
                 List<ItemStack> items = new ArrayList<>();
                 if (chest.profile != null)
-                    for (LootEntry entry : chest.profile.roll(random)) items.add(itemStack(entry));
+                    for (LootEntry entry : chest.profile.roll(random)) {
+                        ItemStack item = personalItem(entry, event, player);
+                        if (item != null) items.add(item);
+                    }
                 else if (event != null)
                     for (LootEntry entry :
-                            rollLoot(event, chest.type, lootTable(event, chest.type)))
-                        items.add(itemStack(entry));
+                            rollLoot(event, chest.type, lootTable(event, chest.type))) {
+                        ItemStack item = personalItem(entry, event, player);
+                        if (item != null) items.add(item);
+                    }
                 else for (ItemStack item : chest.lootItems) items.add(item.clone());
                 if (event != null
                         && event.getDefinition().getType() == EventType.EXTRACTION
                         && chest.type == ChestType.RANDOM)
                     items.add(plugin.getExtractionManager().createArtifact(event.getDefinition()));
+                if (plugin.getHintBooks() != null)
+                    items.sort(
+                            java.util.Comparator.comparing(
+                                    item -> !plugin.getHintBooks().isHint(item)));
                 for (ItemStack item : items)
                     for (ItemStack leftover : inventory.addItem(item).values()) {
+                        if (plugin.getHintBooks() != null
+                                && plugin.getHintBooks().isHint(leftover)) {
+                            plugin.getLogger()
+                                    .warning(
+                                            "Hint book inventory overflow: reduce the chest table"
+                                                    + " to 54 books or fewer.");
+                            continue;
+                        }
                         if (chest.context != null)
                             plugin.getLootOrigins().mark(leftover, chest.context);
                         protectDrop(
@@ -635,6 +654,24 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                         event.setCancelled(true);
                         return;
                     }
+    }
+
+    public List<Location> navigationBookChests(String eventId, UUID playerId, String bookId) {
+        List<Location> result = new ArrayList<>();
+        for (ActiveLootChest chest : activeChests) {
+            if (!eventId.equals(chest.eventId)
+                    || chest.eligible != null && !chest.eligible.contains(playerId)) continue;
+            boolean match = chest.profile != null && chest.profile.containsHintBook(bookId);
+            if (chest.profile == null && chest.context != null) {
+                LootTable table = lootTable(chest.context, chest.type);
+                if (table != null)
+                    for (LootEntry entry : table.getEntries())
+                        if (entry.getBook() != null && entry.getBook().id.equals(bookId))
+                            match = true;
+            }
+            if (match) result.add(chest.location.clone());
+        }
+        return result;
     }
 
     public List<Location> navigationChests(String eventId, UUID playerId) {
@@ -893,6 +930,10 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                                                 : "random.access",
                                         "SHARED"));
 
+        if (chest.profile != null && chest.profile.hasHintBooks()) chest.personal = true;
+        if (table != null)
+            for (LootEntry entry : table.getEntries())
+                if (entry.getBook() != null) chest.personal = true;
         List<ItemStack> items = new ArrayList<ItemStack>();
         if (chest.profile != null && !chest.personal)
             for (LootEntry entry : chest.profile.roll(random)) items.add(itemStack(entry));
@@ -906,15 +947,6 @@ public final class LootChestManager implements org.bukkit.event.Listener {
             return false;
         }
         chest.setLootItems(items);
-        chest.personal =
-                "PERSONAL"
-                        .equalsIgnoreCase(
-                                arenaString(
-                                        event,
-                                        chest.getType() == ChestType.BOSS
-                                                ? "boss.access"
-                                                : "random.access",
-                                        "SHARED"));
         if (!chest.personal) fillPhysicalChest(chest, items);
         else clearPhysicalChest(chest.getLocation().getBlock());
         plugin.getLogger()
@@ -1822,7 +1854,8 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                 Math.max(1, amount),
                 Math.max(0.0, Math.min(1.0, chance)),
                 Math.max(0, weight),
-                displayName);
+                displayName,
+                map.containsKey("book") ? new HintBook(map.get("book")) : null);
     }
 
     private String readMapString(java.util.Map<?, ?> map, String key, String def) {
@@ -1850,6 +1883,14 @@ public final class LootChestManager implements org.bukkit.event.Listener {
         }
     }
 
+    private ItemStack personalItem(LootEntry entry, ActiveEvent event, Player player) {
+        ItemStack item = itemStack(entry);
+        if (entry.getBook() != null && event != null && plugin.getHintBooks() != null)
+            item = plugin.getHintBooks().prepare(item, entry.getBook(), event, player);
+        if (item != null && event != null) plugin.getLootOrigins().mark(item, event);
+        return item;
+    }
+
     private ItemStack itemStack(LootEntry entry) {
         ItemStack item = new ItemStack(entry.getMaterial(), entry.getAmount());
         if (entry.getDisplayName() != null
@@ -1862,6 +1903,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                 item.setItemMeta(meta);
             }
         }
+        if (entry.getBook() != null) entry.getBook().apply(item, "{player}", "{event}");
         return item;
     }
 

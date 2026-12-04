@@ -1,6 +1,6 @@
 {
   "format": "voidrift-drafts",
-  "version": 4,
+  "version": 5,
   "drafts": [
     {
       "id": "black_tide",
@@ -62,13 +62,13 @@
             "graph-id": "step_5_task_1"
           },
           {
-            "message": "&b4. Заберите &f3 страницы грузового журнала&b из появившегося ящика. Обычная бумага из инвентаря не засчитывается.",
+            "message": "&b4. Возьмите личный &fгрузовой журнал&b из ящика и откройте книгу ПКМ в руке.",
             "complete-on": "ALL",
             "objectives": [
               {
-                "type": "COLLECT_FROM_CHEST",
-                "amount": 3,
-                "target": "PAPER"
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:port_manifest"
               }
             ],
             "graph-id": "step_7_task_1"
@@ -193,7 +193,7 @@
               "reward": {
                 "delivery": "CHEST",
                 "recipients": "PARTICIPANTS",
-                "access": "SHARED",
+                "access": "PERSONAL",
                 "location-mode": "POINT",
                 "types": {
                   "manifest": 1
@@ -202,7 +202,7 @@
                 "money": 0,
                 "commands": []
               },
-              "message": "&eУ склада появился ящик с документами: &fX −486, Z −718&e. Откройте его и заберите все три страницы."
+              "message": "&eУ склада появился ящик с документами: &fX −486, Z −718&e. Каждый может взять свою книгу. Заберите её и откройте ПКМ в руке."
             },
             {
               "id": "step_7",
@@ -404,6 +404,7 @@
             }
           ]
         },
+        "vanilla-mob-drops": false,
         "block-natural-spawns": true,
         "navigation-compass": true
       },
@@ -482,11 +483,21 @@
           "rolls": 1,
           "table": [
             {
-              "material": "PAPER",
-              "amount": 3,
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
               "chance": 100,
               "weight": 1,
-              "display-name": "&eСтраница грузового журнала"
+              "book": {
+                "id": "port_manifest",
+                "title": "Грузовой журнал",
+                "author": "Портовый диспетчер",
+                "repeat": "RUN",
+                "pages": [
+                  "Последняя запись.\n\nК причалу пришёл Чёрный прилив. Капитан Морвейн закрыл проход к кораблям и оставил стрелков у грузов.",
+                  "{player}, передай сигнал бедствия!\n\nЗа большим складом, среди контейнеров, осталась площадка связи. Удерживайте её, пока идёт передача.",
+                  "После сигнала зачистите оставшихся врагов. Капитан выйдет к причалу у борта корабля. Не подходите к нему, пока команда не готова."
+                ]
+              }
             }
           ],
           "rewards": {

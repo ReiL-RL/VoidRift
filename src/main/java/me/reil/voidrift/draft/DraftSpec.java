@@ -227,6 +227,12 @@ public final class DraftSpec {
                 if (item.containsKey("chance"))
                     me.reil.voidrift.loot.ChestProfile.number(
                             item.get("chance"), 0, 100, "Шанс предмета, %");
+                if (item.containsKey("book")) {
+                    me.reil.voidrift.loot.HintBook book =
+                            new me.reil.voidrift.loot.HintBook(item.get("book"));
+                    new me.reil.voidrift.loot.LootEntry(
+                            org.bukkit.Material.valueOf(material), amount, 1, weight, "", book);
+                }
                 loot.add(item);
             }
         if (spatial) {

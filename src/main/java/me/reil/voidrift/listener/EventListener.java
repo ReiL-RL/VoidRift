@@ -65,6 +65,14 @@ public final class EventListener implements Listener {
         plugin.getLootChestManager().cleanupWorld(unloading.getWorld());
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void vanillaMobDrops(EntityDeathEvent event) {
+        if (event.getEntity() instanceof Player) return;
+        String id = metadata(event.getEntity(), "voidrift.event");
+        ActiveEvent active = id == null ? null : eventManager.getActiveEvent(id);
+        if (active != null && !active.getDefinition().isVanillaMobDrops()) event.getDrops().clear();
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();

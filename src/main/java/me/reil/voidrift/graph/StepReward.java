@@ -73,6 +73,8 @@ public final class StepReward {
             profile.put("roll-mode", data.getOrDefault("roll-mode", "WEIGHTED"));
             items = ChestProfile.read("step", profile);
         } else items = null;
+        if (items != null && items.hasHintBooks() && !delivery.equals("CHEST"))
+            fail("Личные книги-подсказки выдаются через сундук");
         if (delivery.equals("CHEST") && types.isEmpty() && items == null)
             fail("Для сундука шага выбери тип или добавь предметы");
         if (!delivery.equals("NONE")
