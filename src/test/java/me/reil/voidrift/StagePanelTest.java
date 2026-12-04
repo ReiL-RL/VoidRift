@@ -69,10 +69,10 @@ public class StagePanelTest {
             when(board.getObjective("voidrift")).thenReturn(objective);
             update.invoke(display);
             verify(board, times(1)).registerNewObjective(eq("voidrift"), eq("dummy"), anyString());
-            verify(board.getTeam("vrhint_2"), times(2)).setPrefix(contains("Идите к маяку"));
+            verify(board.getTeam("vrhint_3"), times(2)).setPrefix(contains("Идите к маяку"));
             verify(player, never()).openBook(any());
             display.stop();
-            verify(board.getTeam("vrhint_2")).unregister();
+            verify(board.getTeam("vrhint_3")).unregister();
         }
     }
 }

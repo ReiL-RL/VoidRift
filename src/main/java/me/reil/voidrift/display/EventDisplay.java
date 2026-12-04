@@ -214,7 +214,7 @@ public final class EventDisplay {
         List<List<String>> pages =
                 StagePanel.pages(
                         messages,
-                        plugin.getConfig().getInt("display.stage-panel.lines-per-page", 8));
+                        plugin.getConfig().getInt("display.stage-panel.lines-per-page", 6));
         long period =
                 Math.max(
                                 3,
@@ -234,7 +234,9 @@ public final class EventDisplay {
                             + "/"
                             + goals.get(i).getAmount();
             progressLines.add(
-                    StagePanel.crop(objectiveName(goals.get(i)), Math.max(3, 28 - ratio.length()))
+                    StagePanel.crop(
+                                    goals.size() == 1 ? "Прогресс" : objectiveName(goals.get(i)),
+                                    Math.max(3, 27 - ratio.length()))
                             + ": "
                             + ratio);
         }
@@ -243,7 +245,7 @@ public final class EventDisplay {
                         pages,
                         page,
                         progressLines,
-                        "Время: " + formatTime(event.getRemainingSeconds()),
+                        "Осталось " + formatTime(event.getRemainingSeconds()),
                         plugin.getLootChestManager().hasAcceptedVisualPack(player));
         if (clock.rows != 0 && clock.rows != rows.size()) {
             objective.unregister();

@@ -50,8 +50,8 @@ public final class StagePanel {
     }
 
     public static List<List<String>> pages(List<String> messages, int maxLines) {
-        maxLines = Math.max(1, Math.min(9, maxLines));
-        List<String> lines = wrap(String.join("\n\n", messages), 30);
+        maxLines = Math.max(1, Math.min(7, maxLines));
+        List<String> lines = wrap(String.join("\n\n", messages), 29);
         List<List<String>> pages = new ArrayList<>();
         for (int i = 0; i < lines.size(); i += maxLines)
             pages.add(new ArrayList<>(lines.subList(i, Math.min(i + maxLines, lines.size()))));
@@ -68,23 +68,25 @@ public final class StagePanel {
         rows.add(packed ? "§f\ue460" : "§8──────────────────────────────");
         rows.add(
                 body(
-                        "Текущий этап"
+                        "§6§lЗАДАНИЕ"
                                 + (pages.size() > 1
                                         ? " · " + (index + 1) + "/" + pages.size()
                                         : ""),
                         packed));
+        rows.add(body("", packed));
         for (String line : pages.get(index)) rows.add(body(line, packed));
         int height = pages.stream().mapToInt(List::size).max().orElse(1);
         for (int i = pages.get(index).size(); i < height; i++) rows.add(body("", packed));
+        rows.add(body("", packed));
         for (String line : progress.subList(0, Math.min(2, progress.size())))
-            rows.add(body(crop(line, 30), packed));
-        rows.add(body(crop(footer, 30), packed));
+            rows.add(body("§a" + crop(line, 29), packed));
+        rows.add(body("§7" + crop(footer, 29), packed));
         rows.add(packed ? "§f\ue462" : "§8──────────────────────────────");
         return rows;
     }
 
     private static String body(String text, boolean packed) {
-        return (packed ? "§f\ue461\ue463§0 " : "§f") + text;
+        return (packed ? "§f\ue461\ue463§f  " : "§f  ") + text;
     }
 
     public static String crop(String text, int count) {

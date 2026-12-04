@@ -20,16 +20,14 @@ for x in [2, 107]:
         draw.rectangle((x, y, x+2, y+2), fill='#8e6e3a')
 page.save(gui / 'journal_page.png')
 
-panel = Image.new('RGBA', (192, 27), '#efdfb9')
+panel = Image.new('RGBA', (192, 27), (21, 26, 34, 238))
 p = ImageDraw.Draw(panel)
 for row in range(3):
     y = row*9
-    p.line((0,y,0,y+8),fill='#715437')
-    p.line((191,y,191,y+8),fill='#715437')
-p.line((0,0,191,0),fill='#503b33')
-p.line((1,1,190,1),fill='#b48b50')
-p.line((1,25,190,25),fill='#b48b50')
-p.line((0,26,191,26),fill='#503b33')
+    p.line((0,y,0,y+8),fill=(191,148,74,230))
+    p.line((191,y,191,y+8),fill=(255,255,255,24))
+p.line((1,0,190,0),fill=(255,255,255,32))
+p.line((1,26,190,26),fill=(0,0,0,100))
 panel.save(gui / 'scenario_panel.png')
 
 # A shared underline gives every ruler cell exactly the same glyph advance.
