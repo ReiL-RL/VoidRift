@@ -1,6 +1,7 @@
 package me.reil.voidrift.loot;
 
 import me.reil.voidrift.VoidRiftPlugin;
+
 import net.enelson.sopli.lib.models.AnimatedModel;
 
 import org.bukkit.*;
@@ -26,6 +27,7 @@ public final class SopChestVisuals implements Listener, AutoCloseable {
     private static final class Visual {
         Location at;
         AnimatedModel model;
+        Entity original;
         Set<UUID> viewers = new HashSet<>();
     }
 
@@ -39,20 +41,41 @@ public final class SopChestVisuals implements Listener, AutoCloseable {
                         .runTaskTimer(
                                 plugin,
                                 () -> {
-                                    for (Visual model : new ArrayList<>(models.values()))
-                                        for (Player p : Bukkit.getOnlinePlayers()) sync(p, model);
+                                    for (Visual model : new ArrayList<>(models.values())) {
+                                        if (model.model.isClosed()) remove(model.at);
+                                        else
+                                            for (Player p : Bukkit.getOnlinePlayers())
+                                                sync(p, model);
+                                    }
                                 },
                                 20L,
                                 20L);
     }
 
     public void add(Location at, String id) {
+        add(at, id, null);
+    }
+
+    public void addCustomBlock(Location at, String blockId) {
+        String id = plugin.getModelManager().animationForBlock(blockId);
+        if (id == null) return;
+        Entity original = plugin.getSopCustomBlocksHook().visualEntity(at);
+        if (original == null) return;
+        Location oriented = at.clone();
+        oriented.setYaw(plugin.getSopCustomBlocksHook().rotationYaw(at));
+        add(oriented, id, original);
+    }
+
+    private void add(Location at, String id, Entity original) {
         Location key = at.getBlock().getLocation();
         remove(key);
         try {
             Visual visual = new Visual();
             visual.at = key;
-            visual.model = plugin.getModelManager().spawn(id, key, plugin);
+            Location pose = key.clone();
+            pose.setYaw(at.getYaw());
+            visual.model = plugin.getModelManager().spawn(id, pose, plugin);
+            visual.original = original;
             models.put(key, visual);
             for (Player player : Bukkit.getOnlinePlayers()) sync(player, visual);
         } catch (RuntimeException ex) {
@@ -70,6 +93,13 @@ public final class SopChestVisuals implements Listener, AutoCloseable {
                             org.bukkit.plugin.Plugin.class,
                             Entity.class);
             for (Entity entity : visual.model.entities()) method.invoke(p, plugin, entity);
+            if (visual.original != null && visual.original.isValid())
+                Player.class
+                        .getMethod(
+                                accepted ? "hideEntity" : "showEntity",
+                                org.bukkit.plugin.Plugin.class,
+                                Entity.class)
+                        .invoke(p, plugin, visual.original);
             if (p.getWorld().equals(visual.at.getWorld())
                     && p.getLocation().distanceSquared(visual.at) < 4096)
                 p.sendBlockChange(
@@ -127,6 +157,16 @@ public final class SopChestVisuals implements Listener, AutoCloseable {
         } catch (RuntimeException ex) {
             plugin.getLogger().warning(ex.getMessage());
         }
+        if (visual.original != null && visual.original.isValid())
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                try {
+                    Player.class
+                            .getMethod("showEntity", org.bukkit.plugin.Plugin.class, Entity.class)
+                            .invoke(player, plugin, visual.original);
+                } catch (ReflectiveOperationException ex) {
+                    plugin.getLogger().fine("Restore custom chest visibility: " + ex.getMessage());
+                }
+            }
         for (Player player : Bukkit.getOnlinePlayers())
             if (player.getWorld().equals(at.getWorld())
                     && player.getLocation().distanceSquared(at) < 4096)

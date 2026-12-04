@@ -28,3 +28,132 @@ models:
         # У этого экспортированного элемента центр уже перенесён на заднюю петлю.
         closed: {x: 0.5, y: 0.625, z: 0.9375}
         open: {rotation-x: 100}
+
+# BEGIN GENERATED CUSTOM CHEST ANIMATIONS
+  voidrift_common_animated:
+    name: 'voidrift_common: открывающийся сундук'
+    custom-block: voidrift_common
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/common_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/common_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.125, z: -0.4375}
+        open: {rotation-x: -100}
+
+  voidrift_rare_animated:
+    name: 'voidrift_rare: открывающийся сундук'
+    custom-block: voidrift_rare
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/rare_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/rare_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.125, z: -0.4375}
+        open: {rotation-x: -100}
+
+  voidrift_legendary_animated:
+    name: 'voidrift_legendary: открывающийся сундук'
+    custom-block: voidrift_legendary
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/legendary_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/legendary_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.125, z: -0.4375}
+        open: {rotation-x: -100}
+
+  voidrift_mythic_animated:
+    name: 'voidrift_mythic: открывающийся сундук'
+    custom-block: voidrift_mythic
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/mythic_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/fantasy/mythic_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.125, z: -0.4375}
+        open: {rotation-x: -100}
+
+  voidrift_crate_common_animated:
+    name: 'voidrift_crate_common: открывающийся сундук'
+    custom-block: voidrift_crate_common
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/common_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/common_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.3125, z: -0.375}
+        open: {rotation-x: -100}
+
+  voidrift_crate_rare_animated:
+    name: 'voidrift_crate_rare: открывающийся сундук'
+    custom-block: voidrift_crate_rare
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/rare_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/rare_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.3125, z: -0.375}
+        open: {rotation-x: -100}
+
+  voidrift_crate_legendary_animated:
+    name: 'voidrift_crate_legendary: открывающийся сундук'
+    custom-block: voidrift_crate_legendary
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/legendary_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/legendary_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.3125, z: -0.375}
+        open: {rotation-x: -100}
+
+  voidrift_crate_mythic_animated:
+    name: 'voidrift_crate_mythic: открывающийся сундук'
+    custom-block: voidrift_crate_mythic
+    animation: {open-ticks: 12, close-ticks: 10}
+    parts:
+      body:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/mythic_body'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+      lid:
+        material: PAPER
+        item-model: 'sopcustomblocks:chests/crates/mythic_lid'
+        closed: {x: 0.5, y: 0.5, z: 0.5}
+        pivot: {x: 0, y: 0.3125, z: -0.375}
+        open: {rotation-x: -100}

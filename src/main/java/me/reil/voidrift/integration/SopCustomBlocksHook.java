@@ -226,6 +226,34 @@ public final class SopCustomBlocksHook {
         }
     }
 
+    /** The original visual remains owned by SopCustomBlocks, even while animated. */
+    public org.bukkit.entity.Entity visualEntity(Location location) {
+        if (!available || location == null) return null;
+        try {
+            Object block = getBlockMethod.invoke(modelApi == null ? blockManager : null, location);
+            Object visual =
+                    block == null ? null : block.getClass().getMethod("getEntity").invoke(block);
+            return visual instanceof org.bukkit.entity.Entity
+                    ? (org.bukkit.entity.Entity) visual
+                    : null;
+        } catch (ReflectiveOperationException error) {
+            return null;
+        }
+    }
+
+    public float rotationYaw(Location location) {
+        if (!available || location == null) return 0;
+        try {
+            Object block = getBlockMethod.invoke(modelApi == null ? blockManager : null, location);
+            return block == null
+                    ? 0
+                    : ((Number) block.getClass().getMethod("getRotationYaw").invoke(block))
+                            .floatValue();
+        } catch (ReflectiveOperationException error) {
+            return 0;
+        }
+    }
+
     /** Generate a custom block item (for loot/rewards). */
     public ItemStack getItem(String blockId) {
         if (!available || generateItemMethod == null || blockId == null) return null;

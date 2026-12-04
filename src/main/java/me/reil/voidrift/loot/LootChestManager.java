@@ -1480,6 +1480,7 @@ public final class LootChestManager implements org.bukkit.event.Listener {
                 }
             }
             clearPhysicalChest(chest.location.getBlock());
+            modelVisuals.addCustomBlock(chest.location, chest.profile.model);
             if (!chest.personal) {
                 chest.sharedInventory = Bukkit.createInventory(null, 54, chestTitle(chest, false));
                 for (ItemStack item : chest.lootItems)

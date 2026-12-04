@@ -155,6 +155,13 @@ public final class ModelManager implements Listener, AutoCloseable {
         return AnimatedModel.spawn(owner, at, definition(id), false);
     }
 
+    /** Optional animation binding; unknown administrator blocks keep their original visual. */
+    public String animationForBlock(String blockId) {
+        for (String id : definitions.keySet())
+            if (blockId.equals(config.getString("models." + id + ".custom-block", ""))) return id;
+        return null;
+    }
+
     public void update(String id, String path, Object value) throws IOException {
         if (!definitions.containsKey(id)) throw new IllegalArgumentException("Неизвестная модель");
         YamlConfiguration next = new YamlConfiguration();
@@ -183,24 +190,44 @@ public final class ModelManager implements Listener, AutoCloseable {
         commit(next);
     }
 
-    public void copy(String source,String id)throws IOException {
-        if(!id.matches("[a-z0-9][a-z0-9_-]{0,63}")||definitions.containsKey(id))throw new IllegalArgumentException("ID занят или неверен");
-        ConfigurationSection original=section(source);YamlConfiguration next=new YamlConfiguration();
-        try{next.loadFromString(config.saveToString());}catch(Exception ex){throw new IOException(ex);}
-        next.createSection("models."+id,plain(original));next.set("models."+id+".name",name(source)+" — копия");commit(next);
+    public void copy(String source, String id) throws IOException {
+        if (!id.matches("[a-z0-9][a-z0-9_-]{0,63}") || definitions.containsKey(id))
+            throw new IllegalArgumentException("ID занят или неверен");
+        ConfigurationSection original = section(source);
+        YamlConfiguration next = new YamlConfiguration();
+        try {
+            next.loadFromString(config.saveToString());
+        } catch (Exception ex) {
+            throw new IOException(ex);
+        }
+        next.createSection("models." + id, plain(original));
+        next.set("models." + id + ".name", name(source) + " — копия");
+        commit(next);
     }
-    private static Map<String,Object> plain(ConfigurationSection section) {
-        Map<String,Object> out=new LinkedHashMap<>();for(Map.Entry<String,Object> e:section.getValues(false).entrySet())out.put(e.getKey(),e.getValue() instanceof ConfigurationSection?plain((ConfigurationSection)e.getValue()):e.getValue());return out;
+
+    private static Map<String, Object> plain(ConfigurationSection section) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : section.getValues(false).entrySet())
+            out.put(
+                    e.getKey(),
+                    e.getValue() instanceof ConfigurationSection
+                            ? plain((ConfigurationSection) e.getValue())
+                            : e.getValue());
+        return out;
     }
 
     private void commit(YamlConfiguration next) throws IOException {
         // Bukkit stores set(path, Map) as a raw map until a YAML round trip.
-        try { next.loadFromString(next.saveToString()); }
-        catch (org.bukkit.configuration.InvalidConfigurationException ex) { throw new IOException(ex); }
+        try {
+            next.loadFromString(next.saveToString());
+        } catch (org.bukkit.configuration.InvalidConfigurationException ex) {
+            throw new IOException(ex);
+        }
         Map<String, ModelDefinition> parsed = parse(next);
         if (!Arrays.equals(revision, Files.readAllBytes(file.toPath())))
             throw new IllegalArgumentException(
-                    "models.yml изменён извне. Сначала выполни /riftadmin → Модели и декорации → Перечитать модели.");
+                    "models.yml изменён извне. Сначала выполни /riftadmin → Модели и декорации →"
+                        + " Перечитать модели.");
         save(file, next);
         revision = Files.readAllBytes(file.toPath());
         config = next;
