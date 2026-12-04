@@ -1729,6 +1729,12 @@ public final class NativeEventEditor implements Listener {
                     "",
                     back);
         }
+        card(
+                v,
+                Material.TRIPWIRE_HOOK,
+                "Головоломки с ответами",
+                "Вопрос, варианты ответа, подсказка и пауза. Игрок отвечает через /event answer.",
+                () -> puzzleList(p, c, back));
         e.putIfAbsent("vanilla-mob-drops", true);
         toggle(
                 v,
@@ -1759,7 +1765,7 @@ public final class NativeEventEditor implements Listener {
                     "return-mode",
                     options("ORIGIN", "К месту входа; иначе на спаун", "SPAWN", "На спаун сервера"),
                     "Оставшиеся на арене участники возвращаются автоматически. Ушедших с локации не"
-                        + " переносим.",
+                            + " переносим.",
                     back);
             toggle(
                     v,
@@ -5811,6 +5817,183 @@ public final class NativeEventEditor implements Listener {
         show(p, v);
     }
 
+    private void puzzleList(Player p, Ctx c, Runnable back) {
+        Map<String, Object> puzzles = m(c.plan.event(), "puzzles");
+        List<Choice> choices = new ArrayList<>();
+        for (String id : puzzles.keySet())
+            choices.add(
+                    new Choice(
+                            id,
+                            String.valueOf(m(puzzles, id).getOrDefault("question", "Вопрос")),
+                            Material.TRIPWIRE_HOOK,
+                            () -> puzzleSettings(p, c, id, () -> puzzleList(p, c, back))));
+        choices.add(
+                new Choice(
+                        "Добавить головоломку",
+                        "Уникальный ID: латиница, цифры, _ и -.",
+                        Material.LIME_DYE,
+                        () ->
+                                prompt(
+                                        p,
+                                        "ID головоломки",
+                                        "Например circuit_code",
+                                        id -> {
+                                            if (!id.matches("[a-z0-9][a-z0-9_-]{0,47}")
+                                                    || puzzles.containsKey(id)
+                                                    || puzzles.size() >= 32)
+                                                throw new IllegalArgumentException(
+                                                        "Нужен уникальный ID; максимум 32 задачи.");
+                                            change(
+                                                    p,
+                                                    c,
+                                                    () -> {
+                                                        Map<String, Object> data =
+                                                                new LinkedHashMap<>();
+                                                        data.put("question", "Введи вопрос задачи");
+                                                        data.put(
+                                                                "answers",
+                                                                new ArrayList<>(
+                                                                        Collections.singletonList(
+                                                                                "ответ")));
+                                                        data.put("cooldown-seconds", 5);
+                                                        puzzles.put(id, data);
+                                                    },
+                                                    () ->
+                                                            puzzleSettings(
+                                                                    p,
+                                                                    c,
+                                                                    id,
+                                                                    () -> puzzleList(p, c, back)));
+                                        },
+                                        back)));
+        list(p, "Головоломки с ответами", choices, 0, back);
+    }
+
+    private void puzzleSettings(Player p, Ctx c, String id, Runnable back) {
+        Map<String, Object> data = m(m(c.plan.event(), "puzzles"), id);
+        View v = view(p, "Головоломка: " + id, back);
+        Runnable again = () -> puzzleSettings(p, c, id, back);
+        text(
+                v,
+                p,
+                c,
+                "Вопрос",
+                data,
+                "question",
+                "Показывается по /event puzzle. Максимум 500 символов.",
+                again);
+        text(
+                v,
+                p,
+                c,
+                "Подсказка",
+                data,
+                "hint",
+                "По /event hint. Знак - отключает подсказку.",
+                again);
+        text(v, p, c, "При верном ответе", data, "success-message", "Текст после решения.", again);
+        text(v, p, c, "При ошибке", data, "wrong-message", "Текст неправильного ответа.", again);
+        number(
+                v,
+                p,
+                c,
+                "Пауза между попытками",
+                data,
+                "cooldown-seconds",
+                1,
+                60,
+                false,
+                "В секундах, отдельно для каждого игрока.",
+                again);
+        card(
+                v,
+                Material.PAPER,
+                "Допустимые ответы",
+                "Регистр, ё/е и лишние пробелы не учитываются.",
+                () -> puzzleAnswers(p, c, data, again));
+        card(
+                v,
+                Material.LECTERN,
+                "Добавить задание ответа",
+                "В конце сценария. Перемести к нужному этапу.",
+                () ->
+                        change(
+                                p,
+                                c,
+                                () -> {
+                                    ScenarioPlan.append(c.plan, "GOAL");
+                                    Map<String, Object> stage =
+                                            c.plan.stages().get(c.plan.stages().size() - 1);
+                                    stage.put(
+                                            "message",
+                                            String.valueOf(data.get("question"))
+                                                    + " · /event answer "
+                                                    + id
+                                                    + " <ответ>");
+                                    Map<String, Object> goal = new LinkedHashMap<>();
+                                    goal.put("type", "CUSTOM");
+                                    goal.put("amount", 1);
+                                    goal.put("target", "answer:" + id);
+                                    stage.put(
+                                            "objectives",
+                                            new ArrayList<>(Collections.singletonList(goal)));
+                                },
+                                again));
+        card(
+                v,
+                Material.BARRIER,
+                "Удалить головоломку",
+                "Сначала убери связанные задания ответа.",
+                () -> change(p, c, () -> m(c.plan.event(), "puzzles").remove(id), back));
+        show(p, v);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void puzzleAnswers(Player p, Ctx c, Map<String, Object> data, Runnable back) {
+        List<String> answers =
+                (List<String>) data.computeIfAbsent("answers", key -> new ArrayList<String>());
+        List<Choice> choices = new ArrayList<>();
+        for (int i = 0; i < answers.size(); i++) {
+            final int index = i;
+            choices.add(
+                    new Choice(
+                            answers.get(i),
+                            "Нажми, чтобы удалить вариант.",
+                            Material.PAPER,
+                            () ->
+                                    change(
+                                            p,
+                                            c,
+                                            () -> answers.remove(index),
+                                            () -> puzzleAnswers(p, c, data, back))));
+        }
+        choices.add(
+                new Choice(
+                        "Добавить вариант ответа",
+                        "До 16 вариантов, по 128 символов.",
+                        Material.LIME_DYE,
+                        () ->
+                                prompt(
+                                        p,
+                                        "Ответ",
+                                        "Не показывается игрокам.",
+                                        value -> {
+                                            if (value.trim().isEmpty()
+                                                    || value.length() > 128
+                                                    || answers.size() >= 16)
+                                                throw new IllegalArgumentException(
+                                                        "Ответ до 128 символов, максимум 16"
+                                                            + " вариантов.");
+                                            change(
+                                                    p,
+                                                    c,
+                                                    () -> answers.add(value),
+                                                    () -> puzzleAnswers(p, c, data, back));
+                                        },
+                                        back)));
+        list(p, "Ответы головоломки", choices, 0, back);
+    }
+
     private void addHintChest(Ctx c) {
         Map<String, Object> settings = m(c.plan.data, "chests"),
                 catalog = m(c.plan.data, "chest-types");
@@ -6177,7 +6360,7 @@ public final class NativeEventEditor implements Listener {
                             + " своего варианта.");
         YamlConfiguration bundle = new YamlConfiguration();
         bundle.set("format", "voidrift-drafts");
-        bundle.set("version", 5);
+        bundle.set("version", 6);
         bundle.set("drafts", Collections.singletonList(c.plan.portable()));
         repository.importBundle(bundle, exists);
         c.base = repository.revision(spec.id);

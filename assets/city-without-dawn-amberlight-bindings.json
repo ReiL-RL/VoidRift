@@ -1,0 +1,266 @@
+{
+  "arena_min": {
+    "world": "Amberlight",
+    "x": -420,
+    "y": 60,
+    "z": -590,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "arena_max": {
+    "world": "Amberlight",
+    "x": 90,
+    "y": 165,
+    "z": -80,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "entry": {
+    "world": "world",
+    "x": -57.5,
+    "y": 96,
+    "z": -5.5,
+    "yaw": -140,
+    "pitch": 0
+  },
+  "arrival": {
+    "world": "Amberlight",
+    "x": -303.5,
+    "y": 72,
+    "z": -515.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "exit": {
+    "world": "Amberlight",
+    "x": -46.5,
+    "y": 70,
+    "z": -130.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_square": {
+    "world": "Amberlight",
+    "x": -299.5,
+    "y": 73,
+    "z": -509.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_power": {
+    "world": "Amberlight",
+    "x": -83.5,
+    "y": 72,
+    "z": -423.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_tower": {
+    "world": "Amberlight",
+    "x": -290.5,
+    "y": 72,
+    "z": -487.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_bridge": {
+    "world": "Amberlight",
+    "x": -145.5,
+    "y": 68,
+    "z": -375.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_park": {
+    "world": "Amberlight",
+    "x": -162.5,
+    "y": 67,
+    "z": -205.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "goal_monument": {
+    "world": "Amberlight",
+    "x": -29.5,
+    "y": 71,
+    "z": -130.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "loot_archive_cache": {
+    "world": "Amberlight",
+    "x": -131.5,
+    "y": 70,
+    "z": -546.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "loot_clinic_cache": {
+    "world": "Amberlight",
+    "x": -226.5,
+    "y": 70,
+    "z": -495.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "loot_station_cache": {
+    "world": "Amberlight",
+    "x": -328.5,
+    "y": 69,
+    "z": -385.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "loot_legacy_cache": {
+    "world": "Amberlight",
+    "x": -220.5,
+    "y": 67,
+    "z": -149.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_square_watch": {
+    "world": "Amberlight",
+    "x": -307.5,
+    "y": 72,
+    "z": -518.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_square_watch_extra_1": {
+    "world": "Amberlight",
+    "x": -290.5,
+    "y": 72,
+    "z": -513.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_grid_workers": {
+    "world": "Amberlight",
+    "x": -88.5,
+    "y": 72,
+    "z": -423.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_grid_workers_extra_1": {
+    "world": "Amberlight",
+    "x": -83.5,
+    "y": 72,
+    "z": -437.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_grid_archers": {
+    "world": "Amberlight",
+    "x": -83.5,
+    "y": 70,
+    "z": -417.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_grid_archers_extra_1": {
+    "world": "Amberlight",
+    "x": -75.5,
+    "y": 72,
+    "z": -444.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_outage_workers": {
+    "world": "Amberlight",
+    "x": -88.5,
+    "y": 72,
+    "z": -423.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_outage_workers_extra_1": {
+    "world": "Amberlight",
+    "x": -83.5,
+    "y": 72,
+    "z": -437.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_outage_archers": {
+    "world": "Amberlight",
+    "x": -83.5,
+    "y": 70,
+    "z": -417.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_outage_archers_extra_1": {
+    "world": "Amberlight",
+    "x": -75.5,
+    "y": 72,
+    "z": -444.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_park_shadows": {
+    "world": "Amberlight",
+    "x": -163.5,
+    "y": 67,
+    "z": -193.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_park_shadows_extra_1": {
+    "world": "Amberlight",
+    "x": -161.5,
+    "y": 67,
+    "z": -210.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "mob_last_hour_warden": {
+    "world": "Amberlight",
+    "x": -29.5,
+    "y": 71,
+    "z": -130.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_17": {
+    "world": "Amberlight",
+    "x": -70.5,
+    "y": 72,
+    "z": -444.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_27": {
+    "world": "Amberlight",
+    "x": -279.5,
+    "y": 72,
+    "z": -483.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_36": {
+    "world": "Amberlight",
+    "x": -9.5,
+    "y": 71,
+    "z": -132.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_49": {
+    "world": "Amberlight",
+    "x": -19.5,
+    "y": 71,
+    "z": -131.5,
+    "yaw": 0,
+    "pitch": 0
+  },
+  "reward_step_50": {
+    "world": "Amberlight",
+    "x": -19.5,
+    "y": 71,
+    "z": -131.5,
+    "yaw": 0,
+    "pitch": 0
+  }
+}

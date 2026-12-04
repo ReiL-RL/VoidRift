@@ -48,6 +48,11 @@ public final class EventCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase();
         switch (sub) {
+            case "answer":
+            case "puzzle":
+            case "hint":
+                plugin.getPuzzles().command(p, args);
+                return true;
             case "join":
                 if (!plugin.getConfig().getBoolean("commands.join-enabled", true)) {
                     p.sendMessage(
@@ -330,12 +335,18 @@ public final class EventCommand implements CommandExecutor, TabCompleter {
                                     "attack",
                                     "heart",
                                     "status",
+                                    "answer",
+                                    "puzzle",
+                                    "hint",
                                     "warnings"));
             if (plugin.getConfig().getBoolean("commands.join-enabled", true)) {
                 commands.add(0, "join");
             }
             return filter(commands, args[0]);
         }
+        if (args.length == 2
+                && Arrays.asList("answer", "hint", "puzzle").contains(args[0].toLowerCase())
+                && sender instanceof Player) return plugin.getPuzzles().activeIds((Player) sender);
         if (args.length == 2
                 && ("join".equalsIgnoreCase(args[0]) || "top".equalsIgnoreCase(args[0]))) {
             List<String> ids = new ArrayList<String>();

@@ -181,6 +181,7 @@
     if (!draft || !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(draft.id || "")) errors.push("ID: 1–48 строчных латинских букв, цифр, _ или -.");
     if (!e || !TYPES[e.type]) return errors.concat("Выбери поддерживаемый тип сценария.");
     if(!["ARENA","GLOBAL"].includes(e.scope))errors.push("Выбери место проведения: отдельная арена или обычные миры.");
+    errors.push(...puzzleErrors(e.puzzles));
     if(!["ORIGIN","SPAWN"].includes(e["return-mode"]??"ORIGIN"))errors.push("Выбери возврат к месту входа или на спаун.");
     if (!String(e["display-name"] || "").trim()) errors.push("Укажи название сценария.");
     if (!Number.isInteger(e["duration-seconds"]) || e["duration-seconds"] < 1 || e["duration-seconds"] > 604800) errors.push("Длительность: целое число от 1 до 604800 секунд.");
@@ -212,6 +213,7 @@
         if (g.type === "KILL_ELITE" && !draft.mobs.some(m => m.provider === "ELITEMOBS")) errors.push("Для элитных убийств добавь моба EliteMobs.");
         if (g.type === "SCORE_TOP" && (e["finish-mode"] !== "TIMER" || !graphEnabled(draft)&&index !== chain.length - 1)) errors.push("Место в топе определяется по таймеру; в последовательном режиме — в последнем этапе.");
         if (g.type === "REVIVE_PLAYER" && !e.integrations?.revive) errors.push("Возрождение требует подключённой внешней системы: подтверди интеграцию.");
+        if(g.type==="CUSTOM"&&String(g.target||"").startsWith("answer:")&&(g.amount!==1||!Object.hasOwn(e.puzzles||{},String(g.target).slice(7))))errors.push("Для цели ответа настрой головоломку answer:ID, количество 1.");
         if(g.type==="CUSTOM"&&String(g.target||"").startsWith("book:")&&(g.amount!==1||!/^book:[a-z0-9][a-z0-9_-]{0,47}$/.test(g.target)))errors.push("Открытие книги: book:ID_книги, количество 1.");
         if (g.type === "USE_PORTAL" && g.target === "exit" && e["exit-required"] === false) errors.push("Для цели выхода включи выходной портал на шаге «Арена».");
         if(g.target==="_OTHER")errors.push("Укажи ID выбранного моба или блока.");
@@ -305,7 +307,7 @@
   function mobLabel(m){return m["group-name"]||m.name||MOB_NAMES[m.id]||m.id;}
   function newGroupId(d){let n=1;while(d.mobs.some(m=>mobKey(m)==="group_"+n))n++;return "group_"+n;}
   function explicitSpawns(d){return graphEnabled(d)&&(d.event.graph.nodes||[]).some(n=>n.type==="SPAWN_MOBS");}
-  function bundleVersion(drafts){if(drafts.some(d=>hasHintBook(d)||d.event?.["return-mode"]||d.event?.["vanilla-mob-drops"]===false||d.event?.["navigation-compass"]||d.event?.["block-natural-spawns"]))return 5;if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
+  function bundleVersion(drafts){if(drafts.some(d=>Object.keys(d.event?.puzzles||{}).length))return 6;if(drafts.some(d=>hasHintBook(d)||d.event?.["return-mode"]||d.event?.["vanilla-mob-drops"]===false||d.event?.["navigation-compass"]||d.event?.["block-natural-spawns"]))return 5;if(drafts.some(d=>(d.event.graph?.nodes||[]).some(n=>n.type==="SPAWN_MOBS")||Object.values(d["chest-types"]||{}).some(p=>p.visual==="SOP_CUSTOM_BLOCKS")))return 4;if(drafts.some(d=>d.mobs.some(m=>m["group-id"]||m["group-name"]||m["spawn-mode"])))return 3;return drafts.some(d=>Object.keys(d["arena-options"]||{}).length||(d.mobs||[]).some(m=>m["extra-spawns"]||m.name)||(d.event.graph?.nodes||[]).some(n=>Object.hasOwn(n,"input-mode")||n.reward?.["min-rolls"]!==undefined)||Object.values(d["chest-types"]||{}).some(p=>p["min-rolls"]!==undefined))?2:1;}
   function bundle(drafts) {
     if (!Array.isArray(drafts) || !drafts.length || drafts.length > 64) throw new Error("В одном файле может быть 1–64 черновика.");
     const ids = new Set();
@@ -314,7 +316,7 @@
   }
   function parse(text) {
     const value = JSON.parse(text);
-    if (!value || !["voidrift-drafts","voidrift-editor"].includes(value.format) || ![1,2,3,4,5].includes(value.version) || !Array.isArray(value.drafts) || value.drafts.length>256) throw new Error("Открой файл черновиков VoidRift версии 1–5.");
+    if (!value || !["voidrift-drafts","voidrift-editor"].includes(value.format) || ![1,2,3,4,5,6].includes(value.version) || !Array.isArray(value.drafts) || value.drafts.length>256) throw new Error("Открой файл черновиков VoidRift версии 1–6.");
     for(const d of value.drafts) {
       if (d?.event && !d.event["quest-chain"] && Array.isArray(d.event.objectives)) { d.event["quest-chain"] = [{ message: "Задача события", "complete-on": d.event["complete-on"] || "ALL", objectives: d.event.objectives }]; delete d.event.objectives; }
       if (d?.boss && (typeof d.boss !== "object" || Array.isArray(d.boss) || d.boss.table != null && (!Array.isArray(d.boss.table) || !d.boss.table.every(item => item && typeof item.material === "string")) || d.boss.rewards != null && (typeof d.boss.rewards !== "object" || d.boss.rewards.commands != null && (!Array.isArray(d.boss.rewards.commands) || !d.boss.rewards.commands.every(c => typeof c === "string"))))) throw new Error("Повреждены настройки награды за босса.");
@@ -495,6 +497,14 @@
     for(const p of [options["entry-portal"],options["exit-portal"],...(Array.isArray(options.portals)?options.portals:[])].filter(Boolean))for(const [key,label,type,fallback,min,max] of PORTAL_FIELDS)if(p[key]!==undefined&&(type==="number"?(!Number.isFinite(p[key])||p[key]<min||p[key]>max||key==="preview-seconds"&&!Number.isInteger(p[key])):typeof p[key]!=="string"||p[key].length>1024))errors.push("Проверь: "+label);return errors;
   }
 
+  function puzzleErrors(raw){const errors=[];if(raw==null)return errors;if(typeof raw!=="object"||Array.isArray(raw)||Object.keys(raw).length>32)return ["Головоломки: раздел до 32 записей."];
+    for(const [id,p] of Object.entries(raw)){if(!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(id)||!p||typeof p!=="object"||Array.isArray(p)){errors.push("Проверь ID головоломки.");continue;}
+      if(typeof p.question!=="string"||!p.question.trim()||p.question.length>500)errors.push(id+": вопрос до 500 символов.");
+      if(!Array.isArray(p.answers)||!p.answers.length||p.answers.length>16||p.answers.some(a=>typeof a!=="string"||!a.trim()||a.length>128))errors.push(id+": 1–16 допустимых ответов, до 128 символов.");
+      for(const [key,max] of [["hint",1000],["success-message",256],["wrong-message",256]])if(p[key]!=null&&(typeof p[key]!=="string"||p[key].length>max))errors.push(id+": проверь текст "+key);
+      if(!Number.isInteger(p["cooldown-seconds"]??5)||(p["cooldown-seconds"]??5)<1||(p["cooldown-seconds"]??5)>60)errors.push(id+": пауза ответа 1–60 секунд.");
+    }return errors;
+  }
   function hasHintBook(value){if(!value||typeof value!=="object")return false;if(value.book&&typeof value.book==="object")return true;return Object.values(value).some(v=>hasHintBook(v));}
   function bookIdUsed(value,id){if(!value||typeof value!=="object")return false;if(value.book?.id===id)return true;return Object.values(value).some(v=>bookIdUsed(v,id));}
   function nextHintBookId(d){let n=1;while(bookIdUsed(d,"hint_"+n))n++;return "hint_"+n;}
@@ -515,7 +525,7 @@
     const mode=d.chests.enabled?d.chests.mode:"POINTS";d.chests.enabled=true;d.chests.mode=mode;d.chests.placements||=[];d.chests.placements.push({id,type:id});return id;
   }
 
-  const api = { nextHintBookId, hintBook, hintBookErrors, addHintChest, explicitSpawns, insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
+  const api = { puzzleErrors, nextHintBookId, hintBook, hintBookErrors, addHintChest, explicitSpawns, insertScenarioAction, SPAWN_MODES, mobKey, mobLabel, newGroupId, bundleVersion, goalDefault, configureTask, PORTAL_TYPES, PORTAL_FIELDS, spatialPoints, validateSpatial, MODIFIERS, EVENT_FIELDS, SPAWN_FIELDS, getPath, setPath, validateExtended, CONDITION_FACTS, CONDITION_COMPARISONS, legacyCondition, validateConditions, validateStepReward, ensureScenario, orderedScenario, newScenarioNode, appendScenarioStep, moveScenarioStep, removeScenarioStep, duplicateScenarioStep, copyGraphNode, pasteGraphNode, GRAPH_TYPES, graphJoin, graphPorts, graphEnabled, ensureStageIds, createGraph, validateGraph, TYPES, GOALS, GLOBAL_GOALS, TEMPLATES, clone, stage, uniqueId, create, requirements, validate, bundle, parse, archive, extend, pointKey, SPAWNING, mobMechanic, controlEnabled, ITEM_GOALS, TOOLS, ENCHANTMENTS, MOB_NAMES, BLOCK_NAMES, stageRule, hasArena, changeScope, changeType };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RiftEditor = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

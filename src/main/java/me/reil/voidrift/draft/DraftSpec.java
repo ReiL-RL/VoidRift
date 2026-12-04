@@ -94,7 +94,24 @@ public final class DraftSpec {
         me.reil.voidrift.loot.ChestCatalog catalog =
                 new me.reil.voidrift.loot.ChestCatalog(source.get("chest-types"));
         chestTypes = catalog.toMap();
-        if(!Arrays.asList("ORIGIN","SPAWN").contains(String.valueOf(event.getOrDefault("return-mode","ORIGIN"))))
+        Map<String, me.reil.voidrift.puzzle.PuzzleSpec> puzzles =
+                me.reil.voidrift.puzzle.PuzzleSpec.readAll(event.get("puzzles"));
+        Object stagesForPuzzles = event.get("quest-chain");
+        if (stagesForPuzzles instanceof List)
+            for (Object rawStage : (List<?>) stagesForPuzzles)
+                if (rawStage instanceof Map
+                        && ((Map<?, ?>) rawStage).get("objectives") instanceof List)
+                    for (Object rawGoal : (List<?>) ((Map<?, ?>) rawStage).get("objectives"))
+                        if (rawGoal instanceof Map) {
+                            Object target = ((Map<?, ?>) rawGoal).get("target");
+                            if (target instanceof String
+                                    && ((String) target).startsWith("answer:")
+                                    && !puzzles.containsKey(((String) target).substring(7)))
+                                fail("Не настроена головоломка: " + target);
+                        }
+
+        if (!Arrays.asList("ORIGIN", "SPAWN")
+                .contains(String.valueOf(event.getOrDefault("return-mode", "ORIGIN"))))
             fail("return-mode: ORIGIN / SPAWN");
         Map<String, String> rewardPoints = new LinkedHashMap<>();
         Object graph = event.get("graph");

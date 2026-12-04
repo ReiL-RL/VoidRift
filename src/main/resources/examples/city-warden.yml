@@ -1,0 +1,19 @@
+# Optional boss for City Without Dawn. Install as voidrift_city_warden.yml in EliteMobs/custombosses.
+isEnabled: true
+entityType: IRON_GOLEM
+name: '&6Смотритель последнего часа'
+level: '18'
+healthMultiplier: 4.0
+damageMultiplier: 0.45
+dropsEliteMobsLoot: false
+dropsVanillaLoot: false
+dropsRandomLoot: false
+dropsSkillXP: false
+classLoot: false
+powers:
+  - attack_push.lua
+  - invulnerability_fire.lua
+onSpawnBlockStates: []
+onRemoveBlockStates: []
+timeout: 3060
+bossType: NORMAL

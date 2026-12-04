@@ -129,6 +129,8 @@ public final class VoidRiftPlugin extends JavaPlugin {
 
     private me.reil.voidrift.navigation.EventNavigation navigation;
     private me.reil.voidrift.loot.HintBooks hintBooks;
+    private me.reil.voidrift.puzzle.PuzzleManager puzzles;
+    public me.reil.voidrift.puzzle.PuzzleManager getPuzzles(){return puzzles;}
     public me.reil.voidrift.loot.HintBooks getHintBooks() { return hintBooks; }
 
     @Override
@@ -153,6 +155,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         this.portalManager = new PortalManager(this, eventsConfig);
         this.lootManager = new LootManager(this);
         this.extractionManager = new ExtractionManager(this);
+        this.puzzles = new me.reil.voidrift.puzzle.PuzzleManager(this);
         this.hintBooks = new me.reil.voidrift.loot.HintBooks(this);
         this.lootChestManager = new me.reil.voidrift.loot.LootChestManager(this);
         this.eventManager =
@@ -463,6 +466,7 @@ public final class VoidRiftPlugin extends JavaPlugin {
         saveResource("CHESTS_AND_GRAPHS.txt", true);
         saveResource("MODELS.txt", true);
         saveResource("HINT_BOOKS.txt", true);
+        saveResource("PUZZLES.txt", true);
         if (!new java.io.File(getDataFolder(), "models-resourcepack.zip").exists())
             saveResource("models-resourcepack.zip", false);
         saveResource("boss-chest-pack.zip", true);

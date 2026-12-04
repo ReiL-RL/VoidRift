@@ -41,6 +41,16 @@ public final class EventDefinition {
 
     private boolean blockNaturalSpawns, navigationCompass;
     private boolean vanillaMobDrops = true;
+    private Map<String, me.reil.voidrift.puzzle.PuzzleSpec> puzzles = Collections.emptyMap();
+
+    public Map<String, me.reil.voidrift.puzzle.PuzzleSpec> getPuzzles() {
+        return puzzles;
+    }
+
+    public void setPuzzles(Object raw) {
+        puzzles = me.reil.voidrift.puzzle.PuzzleSpec.readAll(raw);
+    }
+
     private String returnMode = "ORIGIN";
 
     public String getReturnMode() {

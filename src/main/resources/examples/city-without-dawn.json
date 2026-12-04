@@ -1,0 +1,1595 @@
+{
+  "format": "voidrift-drafts",
+  "version": 6,
+  "drafts": [
+    {
+      "id": "city_without_dawn",
+      "event": {
+        "display-name": "Город без рассвета",
+        "scope": "ARENA",
+        "type": "CUSTOM",
+        "participation": "MANUAL",
+        "worlds": [],
+        "duration-seconds": 3000,
+        "schedule": "MANUAL",
+        "interval-seconds": 1800,
+        "min-players": 1,
+        "max-players": 4,
+        "exit-required": true,
+        "exit-opens-on-complete": true,
+        "finish-mode": "OBJECTIVE",
+        "winner-mode": "COMPLETERS",
+        "quest-progress": "TEAM",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "quest-chain": [
+          {
+            "message": "&eГлава I. Пройдите на небольшую площадь перед высокой круглой башней. Компас ведёт к цели.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@square"
+              }
+            ],
+            "graph-id": "step_2_task_1"
+          },
+          {
+            "message": "&cПобедите шесть безмолвных горожан. Эта группа конечная, без пополнения.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 6,
+                "target": "ZOMBIE"
+              }
+            ],
+            "graph-id": "step_4_task_1"
+          },
+          {
+            "message": "&7Убедитесь, что все появившиеся противники побеждены.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "ALL_MOBS_DEAD",
+                "amount": 1
+              }
+            ],
+            "graph-id": "step_5_task_1"
+          },
+          {
+            "message": "&bОткройте запись городского архива.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:city_archive"
+              }
+            ],
+            "graph-id": "step_7_task_1"
+          },
+          {
+            "message": "&bОткройте журнал аптекаря.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:city_clinic"
+              }
+            ],
+            "graph-id": "step_8_task_1"
+          },
+          {
+            "message": "&bОткройте запись у стадиона.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:city_station"
+              }
+            ],
+            "graph-id": "step_9_task_1"
+          },
+          {
+            "message": "&eГлава III. Решите логическую задачу: /event answer circuit <код>. В журналах есть все необходимые сведения.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "answer:circuit"
+              }
+            ],
+            "graph-id": "step_11_task_1"
+          },
+          {
+            "message": "&eГлава IV. Доберитесь до узла сети на южной набережной города.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@power"
+              }
+            ],
+            "graph-id": "step_12_task_1"
+          },
+          {
+            "message": "&cОсвободите узел: восемь сторожей и четыре стрелка. Новые здесь не появляются.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 12
+              }
+            ],
+            "graph-id": "step_15_task_1"
+          },
+          {
+            "message": "&7Зачистите оставшихся противников у сети.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "ALL_MOBS_DEAD",
+                "amount": 1
+              }
+            ],
+            "graph-id": "step_16_task_1"
+          },
+          {
+            "message": "&bОткройте инструкцию инженера. Материалы в том же ящике.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:city_engineering"
+              }
+            ],
+            "graph-id": "step_18_task_1"
+          },
+          {
+            "message": "&eУстановите один верстак рядом с узлом. Поставленные блоки восстановятся после события.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "PLACE_BLOCK",
+                "amount": 1,
+                "target": "CRAFTING_TABLE"
+              }
+            ],
+            "graph-id": "step_19_task_1"
+          },
+          {
+            "message": "&eСоберите на верстаке одни контрольные часы и три красных факела. Рецепты записаны инженером.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CRAFT_ITEM",
+                "amount": 1,
+                "target": "CLOCK"
+              },
+              {
+                "type": "CRAFT_ITEM",
+                "amount": 3,
+                "target": "REDSTONE_TORCH"
+              }
+            ],
+            "graph-id": "step_20_task_1"
+          },
+          {
+            "message": "&cВыживите во время включения городской сети: 90 секунд.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "SURVIVE_TIME",
+                "amount": 90
+              }
+            ],
+            "graph-id": "step_24_task_1"
+          },
+          {
+            "message": "&eПитание восстановлено. Подкреплений больше нет — победите оставшихся врагов.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "ALL_MOBS_DEAD",
+                "amount": 1
+              }
+            ],
+            "graph-id": "step_25_task_1"
+          },
+          {
+            "message": "&eГлава VI. Вернитесь к высокой круглой башне в центре города.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@tower"
+              }
+            ],
+            "graph-id": "step_26_task_1"
+          },
+          {
+            "message": "&bОткройте хронику у башни и изучите семь строк.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:city_chronicle"
+              }
+            ],
+            "graph-id": "step_28_task_1"
+          },
+          {
+            "message": "&eНайдите спрятанное слово: /event answer morning <слово>.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "answer:morning"
+              }
+            ],
+            "graph-id": "step_29_task_1"
+          },
+          {
+            "message": "&eГлава VII. Найдите начало длинного моста к городскому парку на юге.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@bridge"
+              }
+            ],
+            "graph-id": "step_30_task_1"
+          },
+          {
+            "message": "&eПерейдите по мосту и доберитесь до дорожки парка.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@park"
+              }
+            ],
+            "graph-id": "step_31_task_1"
+          },
+          {
+            "message": "&cПобедите шесть теней аллеи.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_MOBS",
+                "amount": 6,
+                "target": "ZOMBIE"
+              }
+            ],
+            "graph-id": "step_33_task_1"
+          },
+          {
+            "message": "&7Не оставляйте появившихся врагов за спиной.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "ALL_MOBS_DEAD",
+                "amount": 1
+              }
+            ],
+            "graph-id": "step_34_task_1"
+          },
+          {
+            "message": "&eГлава VIII. Доберитесь до площадки перед большим памятником в восточной части парка. Необязательный тайник находится на западной дорожке.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "REACH_LOCATION",
+                "amount": 1,
+                "target": "@monument"
+              }
+            ],
+            "graph-id": "step_35_task_1"
+          },
+          {
+            "message": "&bОткройте инструкцию у памятника.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "book:city_gate"
+              }
+            ],
+            "graph-id": "step_37_task_1"
+          },
+          {
+            "message": "&eВспомните первый код и решите последний шифр: /event answer gate <код>.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "answer:gate"
+              }
+            ],
+            "graph-id": "step_38_task_1"
+          },
+          {
+            "message": "&cПобедите Смотрителя последнего часа у памятника.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "KILL_BOSS",
+                "amount": 1,
+                "target": "voidrift_city_warden.yml"
+              }
+            ],
+            "graph-id": "step_42_task_1"
+          },
+          {
+            "message": "&5Необязательная тайна. Найдите забытое имя: /event answer legacy <имя>.",
+            "complete-on": "ALL",
+            "objectives": [
+              {
+                "type": "CUSTOM",
+                "amount": 1,
+                "target": "answer:legacy"
+              }
+            ],
+            "graph-id": "step_43_task_1"
+          }
+        ],
+        "random-pool": {
+          "weight": 1,
+          "cooldown-seconds": 3600,
+          "min-online": 1
+        },
+        "mechanics": {
+          "mob-spawning": "DUNGEON_RUN"
+        },
+        "description": "Найдите три свидетельства, раскройте шифр погасшего города, восстановите питание и остановите Смотрителя последнего часа. Есть необязательная тайна и улучшенный финал.",
+        "enabled": false,
+        "return-mode": "SPAWN",
+        "navigation-compass": true,
+        "block-natural-spawns": true,
+        "vanilla-mob-drops": false,
+        "admission": {
+          "join-window-seconds": 600,
+          "max-entries": 6,
+          "lives": 5
+        },
+        "preview": {
+          "enabled": true,
+          "seconds": 5
+        },
+        "puzzles": {
+          "circuit": {
+            "question": "В каком порядке включались четыре цвета? Введите четыре цифры.",
+            "answers": [
+              "1739"
+            ],
+            "cooldown-seconds": 8,
+            "hint": "Жёлтый первый, зелёный последний, красный раньше синего. Подставьте цифры из архива.",
+            "success-message": "Контур узнал код. Ищите узел сети на южной набережной."
+          },
+          "morning": {
+            "question": "Какое слово прячут семь строк хроники?",
+            "answers": [
+              "рассвет",
+              "rassvet"
+            ],
+            "cooldown-seconds": 8,
+            "hint": "Прочитайте первые буквы семи строк сверху вниз.",
+            "success-message": "Слово принято. Открылся путь через мост в городской парк."
+          },
+          "gate": {
+            "question": "Введите код обратного хода у старого памятника.",
+            "answers": [
+              "9371"
+            ],
+            "cooldown-seconds": 8,
+            "hint": "Первый код был 1739. Теперь прочитайте его справа налево.",
+            "success-message": "Последний затвор открыт. Смотритель приближается."
+          },
+          "legacy": {
+            "question": "Необязательная тайна: кто отказался переводить часы на ноль?",
+            "answers": [
+              "иллар",
+              "illar"
+            ],
+            "cooldown-seconds": 8,
+            "hint": "Ищите неофициальный журнал на западной дорожке городского парка. Компас не отмечает этот тайник.",
+            "success-message": "Город вспомнил Иллара. В финале доступен улучшенный трофей."
+          }
+        },
+        "graph": {
+          "enabled": true,
+          "nodes": [
+            {
+              "id": "start",
+              "type": "START",
+              "x": 520,
+              "y": 80
+            },
+            {
+              "id": "step_1",
+              "type": "MESSAGE",
+              "x": 520,
+              "y": 270,
+              "message": "&6Город без рассвета &8• &7На улицах остановилось время. Пять жизней на игрока. Сначала найдите входную площадь; затем исследуйте город. /event puzzle — активные шифры, /event hint ID — подсказка."
+            },
+            {
+              "id": "step_2",
+              "type": "GOAL",
+              "x": 520,
+              "y": 460,
+              "stage": "step_2_task_1"
+            },
+            {
+              "id": "step_3",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 650,
+              "mob-group": "square_watch",
+              "count": 6,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_4",
+              "type": "GOAL",
+              "x": 520,
+              "y": 840,
+              "stage": "step_4_task_1"
+            },
+            {
+              "id": "step_5",
+              "type": "GOAL",
+              "x": 520,
+              "y": 1030,
+              "stage": "step_5_task_1"
+            },
+            {
+              "id": "step_6",
+              "type": "MESSAGE",
+              "x": 520,
+              "y": 1220,
+              "message": "&eГлава II. Найдите и откройте три личных журнала: архив на северо-востоке, аптекарь на центральной улице и смотритель у стадиона на юго-западе. Порядок свободный."
+            },
+            {
+              "id": "step_7",
+              "type": "GOAL",
+              "x": 220,
+              "y": 1410,
+              "stage": "step_7_task_1"
+            },
+            {
+              "id": "step_8",
+              "type": "GOAL",
+              "x": 550,
+              "y": 1410,
+              "stage": "step_8_task_1"
+            },
+            {
+              "id": "step_9",
+              "type": "GOAL",
+              "x": 880,
+              "y": 1410,
+              "stage": "step_9_task_1"
+            },
+            {
+              "id": "step_10",
+              "type": "MESSAGE",
+              "x": 520,
+              "y": 1630,
+              "message": "&6Все три свидетельства найдены. Сопоставьте порядок цветов с цифрами.",
+              "input-mode": "ALL"
+            },
+            {
+              "id": "step_11",
+              "type": "GOAL",
+              "x": 520,
+              "y": 2170,
+              "stage": "step_11_task_1"
+            },
+            {
+              "id": "step_12",
+              "type": "GOAL",
+              "x": 520,
+              "y": 2360,
+              "stage": "step_12_task_1"
+            },
+            {
+              "id": "step_13",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 2550,
+              "mob-group": "grid_workers",
+              "count": 8,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_14",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 2740,
+              "mob-group": "grid_archers",
+              "count": 4,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_15",
+              "type": "GOAL",
+              "x": 520,
+              "y": 2930,
+              "stage": "step_15_task_1"
+            },
+            {
+              "id": "step_16",
+              "type": "GOAL",
+              "x": 520,
+              "y": 3120,
+              "stage": "step_16_task_1"
+            },
+            {
+              "id": "step_17",
+              "type": "REWARD",
+              "x": 520,
+              "y": 3310,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "engineering": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&aПоявился личный ящик инженера. Возьмите книгу и комплект деталей."
+            },
+            {
+              "id": "step_18",
+              "type": "GOAL",
+              "x": 520,
+              "y": 3500,
+              "stage": "step_18_task_1"
+            },
+            {
+              "id": "step_19",
+              "type": "GOAL",
+              "x": 520,
+              "y": 3690,
+              "stage": "step_19_task_1"
+            },
+            {
+              "id": "step_20",
+              "type": "GOAL",
+              "x": 520,
+              "y": 3880,
+              "stage": "step_20_task_1"
+            },
+            {
+              "id": "step_21",
+              "type": "MESSAGE",
+              "x": 520,
+              "y": 4070,
+              "message": "&6Глава V. Запуск занимает 90 секунд. Выживите: одновременно не больше шести теней и двух стрелков. После запуска подкрепления прекратятся."
+            },
+            {
+              "id": "step_22",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 4260,
+              "mob-group": "outage_workers",
+              "count": 6,
+              "spawn-mode": "REFILL",
+              "until-node": "step_24"
+            },
+            {
+              "id": "step_23",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 4450,
+              "mob-group": "outage_archers",
+              "count": 2,
+              "spawn-mode": "REFILL",
+              "until-node": "step_24"
+            },
+            {
+              "id": "step_24",
+              "type": "GOAL",
+              "x": 520,
+              "y": 4640,
+              "stage": "step_24_task_1"
+            },
+            {
+              "id": "step_25",
+              "type": "GOAL",
+              "x": 520,
+              "y": 4830,
+              "stage": "step_25_task_1"
+            },
+            {
+              "id": "step_26",
+              "type": "GOAL",
+              "x": 520,
+              "y": 5020,
+              "stage": "step_26_task_1"
+            },
+            {
+              "id": "step_27",
+              "type": "REWARD",
+              "x": 520,
+              "y": 5210,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "chronicle": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&bУ башни появилась личная хроника. В ней семь строк и ключ к пути через мост."
+            },
+            {
+              "id": "step_28",
+              "type": "GOAL",
+              "x": 520,
+              "y": 5400,
+              "stage": "step_28_task_1"
+            },
+            {
+              "id": "step_29",
+              "type": "GOAL",
+              "x": 520,
+              "y": 5590,
+              "stage": "step_29_task_1"
+            },
+            {
+              "id": "step_30",
+              "type": "GOAL",
+              "x": 520,
+              "y": 5780,
+              "stage": "step_30_task_1"
+            },
+            {
+              "id": "step_31",
+              "type": "GOAL",
+              "x": 520,
+              "y": 5970,
+              "stage": "step_31_task_1"
+            },
+            {
+              "id": "step_32",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 6160,
+              "mob-group": "park_shadows",
+              "count": 6,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_33",
+              "type": "GOAL",
+              "x": 520,
+              "y": 6350,
+              "stage": "step_33_task_1"
+            },
+            {
+              "id": "step_34",
+              "type": "GOAL",
+              "x": 520,
+              "y": 6540,
+              "stage": "step_34_task_1"
+            },
+            {
+              "id": "step_35",
+              "type": "GOAL",
+              "x": 520,
+              "y": 6730,
+              "stage": "step_35_task_1"
+            },
+            {
+              "id": "step_36",
+              "type": "REWARD",
+              "x": 520,
+              "y": 6920,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "gate": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&bПеред памятником появился ящик с инструкцией обратного хода."
+            },
+            {
+              "id": "step_37",
+              "type": "GOAL",
+              "x": 520,
+              "y": 7110,
+              "stage": "step_37_task_1"
+            },
+            {
+              "id": "step_38",
+              "type": "GOAL",
+              "x": 520,
+              "y": 7300,
+              "stage": "step_38_task_1"
+            },
+            {
+              "id": "step_39",
+              "type": "MESSAGE",
+              "x": 520,
+              "y": 7490,
+              "message": "&6Глава IX. Смотритель последнего часа идёт к площадке. Подготовьте команду: он появится через восемь секунд."
+            },
+            {
+              "id": "step_40",
+              "type": "DELAY",
+              "x": 520,
+              "y": 7680,
+              "seconds": 8
+            },
+            {
+              "id": "step_41",
+              "type": "SPAWN_MOBS",
+              "x": 520,
+              "y": 7870,
+              "mob-group": "last_hour_warden",
+              "count": 1,
+              "spawn-mode": "ONCE"
+            },
+            {
+              "id": "step_42",
+              "type": "GOAL",
+              "x": 520,
+              "y": 8060,
+              "stage": "step_42_task_1"
+            },
+            {
+              "id": "success",
+              "type": "SUCCESS",
+              "x": 520,
+              "y": 9840
+            },
+            {
+              "id": "step_43",
+              "type": "GOAL",
+              "x": 1450,
+              "y": 160,
+              "stage": "step_43_task_1"
+            },
+            {
+              "id": "step_44",
+              "type": "SET_VARIABLE",
+              "x": 1450,
+              "y": 350,
+              "variable-key": "secret_found",
+              "variable-operation": "SET",
+              "variable-value": true
+            },
+            {
+              "id": "step_45",
+              "type": "MESSAGE",
+              "x": 1450,
+              "y": 540,
+              "message": "&5Город вспомнил Иллара. Эта тайна улучшит финальный личный трофей."
+            },
+            {
+              "id": "step_46",
+              "type": "SET_VARIABLE",
+              "x": 520,
+              "y": 9010,
+              "variable-key": "main_done",
+              "variable-operation": "SET",
+              "variable-value": true
+            },
+            {
+              "id": "step_47",
+              "type": "WAIT_CONDITION",
+              "x": 1450,
+              "y": 730,
+              "conditions": {
+                "fact": "variable",
+                "key": "main_done",
+                "compare": "EQ",
+                "value": true
+              }
+            },
+            {
+              "id": "step_48",
+              "type": "CONDITION",
+              "x": 520,
+              "y": 9390,
+              "conditions": {
+                "fact": "variable",
+                "key": "secret_found",
+                "compare": "EQ",
+                "value": true
+              }
+            },
+            {
+              "id": "step_49",
+              "type": "REWARD",
+              "x": 240,
+              "y": 9610,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "city_rare": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&aГород освобождён. Заберите личный трофей у памятника и выйдите через разлом. При закрытии оставшихся вернёт на спаун."
+            },
+            {
+              "id": "step_50",
+              "type": "REWARD",
+              "x": 800,
+              "y": 9610,
+              "reward": {
+                "delivery": "CHEST",
+                "recipients": "PARTICIPANTS",
+                "access": "PERSONAL",
+                "location-mode": "POINT",
+                "types": {
+                  "city_legendary": 1
+                },
+                "table": [],
+                "money": 0,
+                "commands": []
+              },
+              "message": "&aГород освобождён. Заберите личный трофей у памятника и выйдите через разлом. При закрытии оставшихся вернёт на спаун."
+            }
+          ],
+          "edges": [
+            {
+              "from": "start",
+              "to": "step_1",
+              "port": "next"
+            },
+            {
+              "from": "step_1",
+              "to": "step_2",
+              "port": "next"
+            },
+            {
+              "from": "step_2",
+              "to": "step_3",
+              "port": "next"
+            },
+            {
+              "from": "step_3",
+              "to": "step_4",
+              "port": "next"
+            },
+            {
+              "from": "step_4",
+              "to": "step_5",
+              "port": "next"
+            },
+            {
+              "from": "step_5",
+              "to": "step_6",
+              "port": "next"
+            },
+            {
+              "from": "step_10",
+              "to": "step_11",
+              "port": "next"
+            },
+            {
+              "from": "step_11",
+              "to": "step_12",
+              "port": "next"
+            },
+            {
+              "from": "step_12",
+              "to": "step_13",
+              "port": "next"
+            },
+            {
+              "from": "step_13",
+              "to": "step_14",
+              "port": "next"
+            },
+            {
+              "from": "step_14",
+              "to": "step_15",
+              "port": "next"
+            },
+            {
+              "from": "step_15",
+              "to": "step_16",
+              "port": "next"
+            },
+            {
+              "from": "step_16",
+              "to": "step_17",
+              "port": "next"
+            },
+            {
+              "from": "step_17",
+              "to": "step_18",
+              "port": "next"
+            },
+            {
+              "from": "step_18",
+              "to": "step_19",
+              "port": "next"
+            },
+            {
+              "from": "step_19",
+              "to": "step_20",
+              "port": "next"
+            },
+            {
+              "from": "step_20",
+              "to": "step_21",
+              "port": "next"
+            },
+            {
+              "from": "step_21",
+              "to": "step_22",
+              "port": "next"
+            },
+            {
+              "from": "step_22",
+              "to": "step_23",
+              "port": "next"
+            },
+            {
+              "from": "step_23",
+              "to": "step_24",
+              "port": "next"
+            },
+            {
+              "from": "step_24",
+              "to": "step_25",
+              "port": "next"
+            },
+            {
+              "from": "step_25",
+              "to": "step_26",
+              "port": "next"
+            },
+            {
+              "from": "step_26",
+              "to": "step_27",
+              "port": "next"
+            },
+            {
+              "from": "step_27",
+              "to": "step_28",
+              "port": "next"
+            },
+            {
+              "from": "step_28",
+              "to": "step_29",
+              "port": "next"
+            },
+            {
+              "from": "step_29",
+              "to": "step_30",
+              "port": "next"
+            },
+            {
+              "from": "step_30",
+              "to": "step_31",
+              "port": "next"
+            },
+            {
+              "from": "step_31",
+              "to": "step_32",
+              "port": "next"
+            },
+            {
+              "from": "step_32",
+              "to": "step_33",
+              "port": "next"
+            },
+            {
+              "from": "step_33",
+              "to": "step_34",
+              "port": "next"
+            },
+            {
+              "from": "step_34",
+              "to": "step_35",
+              "port": "next"
+            },
+            {
+              "from": "step_35",
+              "to": "step_36",
+              "port": "next"
+            },
+            {
+              "from": "step_36",
+              "to": "step_37",
+              "port": "next"
+            },
+            {
+              "from": "step_37",
+              "to": "step_38",
+              "port": "next"
+            },
+            {
+              "from": "step_38",
+              "to": "step_39",
+              "port": "next"
+            },
+            {
+              "from": "step_39",
+              "to": "step_40",
+              "port": "next"
+            },
+            {
+              "from": "step_40",
+              "to": "step_41",
+              "port": "next"
+            },
+            {
+              "from": "step_41",
+              "to": "step_42",
+              "port": "next"
+            },
+            {
+              "from": "step_6",
+              "to": "step_7",
+              "port": "next"
+            },
+            {
+              "from": "step_7",
+              "to": "step_10",
+              "port": "next"
+            },
+            {
+              "from": "step_6",
+              "to": "step_8",
+              "port": "next"
+            },
+            {
+              "from": "step_8",
+              "to": "step_10",
+              "port": "next"
+            },
+            {
+              "from": "step_6",
+              "to": "step_9",
+              "port": "next"
+            },
+            {
+              "from": "step_9",
+              "to": "step_10",
+              "port": "next"
+            },
+            {
+              "from": "start",
+              "to": "step_43",
+              "port": "next"
+            },
+            {
+              "from": "step_43",
+              "to": "step_44",
+              "port": "next"
+            },
+            {
+              "from": "step_44",
+              "to": "step_45",
+              "port": "next"
+            },
+            {
+              "from": "step_45",
+              "to": "step_47",
+              "port": "next"
+            },
+            {
+              "from": "step_47",
+              "to": "step_48",
+              "port": "next"
+            },
+            {
+              "from": "step_42",
+              "to": "step_46",
+              "port": "next"
+            },
+            {
+              "from": "step_46",
+              "to": "step_48",
+              "port": "next"
+            },
+            {
+              "from": "step_48",
+              "to": "step_50",
+              "port": "yes"
+            },
+            {
+              "from": "step_48",
+              "to": "step_49",
+              "port": "no"
+            },
+            {
+              "from": "step_49",
+              "to": "success",
+              "port": "next"
+            },
+            {
+              "from": "step_50",
+              "to": "success",
+              "port": "next"
+            }
+          ]
+        }
+      },
+      "mobs": [
+        {
+          "id": "ZOMBIE",
+          "provider": "VANILLA",
+          "group-id": "square_watch",
+          "group-name": "Патруль у входа",
+          "name": "&7Безмолвный горожанин",
+          "weight": 1,
+          "wave": 0,
+          "boss": false,
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 1
+        },
+        {
+          "id": "HUSK",
+          "provider": "VANILLA",
+          "group-id": "grid_workers",
+          "group-name": "Сторожа электросети",
+          "name": "&8Обугленный рабочий",
+          "weight": 1,
+          "wave": 0,
+          "boss": false,
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 1
+        },
+        {
+          "id": "PILLAGER",
+          "provider": "VANILLA",
+          "group-id": "grid_archers",
+          "group-name": "Стрелки на набережной",
+          "name": "&7Сторож линии",
+          "weight": 1,
+          "wave": 0,
+          "boss": false,
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 1
+        },
+        {
+          "id": "HUSK",
+          "provider": "VANILLA",
+          "group-id": "outage_workers",
+          "group-name": "Натиск при включении",
+          "name": "&8Тень электросети",
+          "weight": 1,
+          "wave": 0,
+          "boss": false,
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 1
+        },
+        {
+          "id": "STRAY",
+          "provider": "VANILLA",
+          "group-id": "outage_archers",
+          "group-name": "Стрелки во время сбоя",
+          "name": "&bХолодный наблюдатель",
+          "weight": 1,
+          "wave": 0,
+          "boss": false,
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 1
+        },
+        {
+          "id": "ZOMBIE",
+          "provider": "VANILLA",
+          "group-id": "park_shadows",
+          "group-name": "Засада на дорожке парка",
+          "name": "&2Тень аллеи",
+          "weight": 1,
+          "wave": 0,
+          "boss": false,
+          "spawn-mode": "ROUND_ROBIN",
+          "extra-spawns": 1
+        },
+        {
+          "id": "voidrift_city_warden.yml",
+          "provider": "ELITEMOBS",
+          "group-id": "last_hour_warden",
+          "group-name": "Смотритель последнего часа",
+          "weight": 1,
+          "wave": 0,
+          "boss": true,
+          "spawn-mode": "RANDOM"
+        }
+      ],
+      "loot": [],
+      "boss": {
+        "enabled": false,
+        "mode": "NONE",
+        "recipients": "PARTICIPANTS",
+        "rewards": {
+          "money": 0,
+          "commands": []
+        },
+        "table": [],
+        "types": {}
+      },
+      "chests": {
+        "enabled": true,
+        "mode": "POINTS",
+        "access": "PERSONAL",
+        "rolls": 1,
+        "placements": [
+          {
+            "id": "archive_cache",
+            "type": "archive"
+          },
+          {
+            "id": "clinic_cache",
+            "type": "clinic"
+          },
+          {
+            "id": "station_cache",
+            "type": "station"
+          },
+          {
+            "id": "legacy_cache",
+            "type": "legacy"
+          }
+        ],
+        "types": {}
+      },
+      "chest-types": {
+        "archive": {
+          "name": "Архив городской сети",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_common",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_archive",
+                "title": "Архив: цвета и цифры",
+                "author": "Архивист",
+                "pages": [
+                  "Код не записывали целиком. Его собирали из четырёх цветов.\n\nЖёлтый — 1.\nКрасный — 7.\nСиний — 3.\nЗелёный — 9.",
+                  "У каждого свидетеля осталась только часть порядка включения. Найдите журнал аптекаря на центральной улице и запись у стадиона. После трёх свидетельств введите код: /event answer circuit <код>."
+                ],
+                "repeat": "RUN"
+              }
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "clinic": {
+          "name": "Журнал аптекаря",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_common",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_clinic",
+                "title": "Журнал аптекаря",
+                "author": "Дежурный аптекарь",
+                "pages": [
+                  "Когда гасли окна, зелёная линия оставалась последней. Красную я видел уже после первого сигнала. Значит, красный цвет не открывал цепь, а зелёный её замыкал.",
+                  "Это свидетельство о порядке цветов. Цифры хранятся в городском архиве. Ещё одну запись оставили у стадиона. Все четыре цвета используются ровно один раз."
+                ],
+                "repeat": "RUN"
+              }
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "station": {
+          "name": "Запись смотрителя стадиона",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_common",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_station",
+                "title": "Запись у стадиона",
+                "author": "Смотритель трибун",
+                "pages": [
+                  "Первой мигнула жёлтая линия. Синий свет появился позднее красного. Потом город замолчал, а стрелки застыли.",
+                  "Не пытайтесь угадать цифры. Сопоставьте эту запись с архивом сети и журналом аптекаря. Порядок единственный: четыре разных цвета, каждый ровно один раз."
+                ],
+                "repeat": "RUN"
+              }
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "legacy": {
+          "name": "Заброшенный тайник парка",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_rare",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_legacy",
+                "title": "Неофициальная запись",
+                "author": "Иллар",
+                "pages": [
+                  "Я отказался переводить часы на ноль. Пока живёт память о людях, рассвет ещё возможен. Смотритель приказал стереть моё имя из официального архива.",
+                  "Моё имя — Иллар. Если будете у старого памятника, назовите его: /event answer legacy Иллар. Это необязательная тайна; она меняет последний трофей."
+                ],
+                "repeat": "RUN"
+              }
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "engineering": {
+          "name": "Комплект восстановления",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_common",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_engineering",
+                "title": "Запуск городской сети",
+                "author": "Инженер",
+                "pages": [
+                  "Поставьте верстак из этого ящика. Соберите одни контрольные часы и три красных факела. Материалы в ящике личные — другому участнику они не исчезнут.",
+                  "Часы: красная пыль в центре, четыре золотых слитка сверху, снизу, слева и справа. Красный факел: красная пыль над палкой. Нужны три факела.",
+                  "Когда детали будут готовы, начнётся включение. Выживите 90 секунд. Подкрепления прекратятся после включения; затем зачистите оставшихся врагов. Найдите хронику у высокой круглой башни в центре города."
+                ],
+                "repeat": "RUN"
+              }
+            },
+            {
+              "material": "GOLD_INGOT",
+              "amount": 4,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "REDSTONE",
+              "amount": 4,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "STICK",
+              "amount": 3,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "CRAFTING_TABLE",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "chronicle": {
+          "name": "Хроника у башни",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_rare",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_chronicle",
+                "title": "Песня будущего утра",
+                "author": "Неизвестный поэт",
+                "pages": [
+                  "Ржавые стрелки замерли над площадью.\nАллеи помнят шаги тех, кто ушёл.\nСвет растворился в холодных окнах.\nСнова молчит городская сеть.\nВетер уносит последние голоса.\nЕсли услышишь их — не сворачивай.\nТолько начало покажет дорогу.",
+                  "Семь строк прячут слово. Сам смысл предложений не откроет ворота: посмотри, с чего начинается каждая строка.\n\n/event answer morning <слово>"
+                ],
+                "repeat": "RUN"
+              }
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "gate": {
+          "name": "Механизм у памятника",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_rare",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "WRITTEN_BOOK",
+              "amount": 1,
+              "chance": 100,
+              "weight": 1,
+              "book": {
+                "id": "city_gate",
+                "title": "Обратный ход",
+                "author": "Иллар",
+                "pages": [
+                  "Тот же контур, который питал город, удерживает Смотрителя. Нужны четыре цифры первого кода, но теперь часы идут в обратную сторону.",
+                  "Не меняйте сами цифры и не складывайте их. Измените только порядок чтения.\n\n/event answer gate <код>\n\nПосле верного ответа будьте готовы к бою."
+                ],
+                "repeat": "RUN"
+              }
+            }
+          ],
+          "rewards": {
+            "money": 0,
+            "commands": []
+          }
+        },
+        "city_rare": {
+          "name": "Трофей освобождённого города",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_rare",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "DIAMOND",
+              "amount": 2,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "IRON_INGOT",
+              "amount": 10,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "COOKED_BEEF",
+              "amount": 12,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "GOLD_INGOT",
+              "amount": 4,
+              "chance": 50,
+              "weight": 1
+            }
+          ],
+          "rewards": {
+            "money": 300,
+            "commands": []
+          }
+        },
+        "city_legendary": {
+          "name": "Наследие хранителя рассвета",
+          "visual": "SOP_CUSTOM_BLOCKS",
+          "model": "voidrift_crate_legendary",
+          "roll-mode": "CHANCE",
+          "rolls": 1,
+          "table": [
+            {
+              "material": "DIAMOND",
+              "amount": 4,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "IRON_INGOT",
+              "amount": 12,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "COOKED_BEEF",
+              "amount": 16,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "GOLD_INGOT",
+              "amount": 6,
+              "chance": 100,
+              "weight": 1
+            },
+            {
+              "material": "ANCIENT_DEBRIS",
+              "amount": 1,
+              "chance": 10,
+              "weight": 1
+            }
+          ],
+          "rewards": {
+            "money": 500,
+            "commands": []
+          }
+        }
+      },
+      "arena-settings": {
+        "max-mobs": 14,
+        "boss-count": 1,
+        "interval": 2
+      },
+      "arena-options": {
+        "modifiers": {
+          "mode": "DISABLED"
+        },
+        "loot-cleanup-delay-seconds": 0
+      }
+    }
+  ]
+}

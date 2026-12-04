@@ -90,6 +90,14 @@ public class EventNavigationTest {
             when(plugin.getLootChestManager().navigationBookChests("event", id, "journal"))
                     .thenReturn(Collections.singletonList(new Location(world, 55, 64, 10)));
             assertEquals(55, ((Location) target.invoke(navigation, event, player)).getX(), 0);
+            when(plugin.getObjectiveTracker().getCurrentObjectives(event, id))
+                    .thenReturn(
+                            Arrays.asList(
+                                    new Objective(ObjectiveType.CUSTOM, 1, "book:journal"),
+                                    new Objective(ObjectiveType.CUSTOM, 1, "book:nearby")));
+            when(plugin.getLootChestManager().navigationBookChests("event", id, "nearby"))
+                    .thenReturn(Collections.singletonList(new Location(world, 5, 64, 0)));
+            assertEquals(5, ((Location) target.invoke(navigation, event, player)).getX(), 0);
             ItemStack personal = mock(ItemStack.class);
             ItemStack temporary = mock(ItemStack.class, RETURNS_DEEP_STUBS);
             when(temporary.hasItemMeta()).thenReturn(true);

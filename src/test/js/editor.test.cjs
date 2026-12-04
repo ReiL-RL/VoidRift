@@ -519,3 +519,22 @@ test('book editor exposes pages and per-player receipt controls',()=>{
  assert.ok(app.document.body.textContent.includes('Страница 1'));
  assert.ok(app.document.body.textContent.includes('Добавить этап открытия этой книги'));
 });
+
+test('city investigation round-trips all riddles and preserves parallel and optional branches',()=>{
+ const d=C.parse(fs.readFileSync('src/main/resources/examples/city-without-dawn.json','utf8'))[0];
+ assert.deepEqual(C.validate(d),[]);assert.equal(C.bundle([d]).version,6);assert.equal(C.orderedScenario(d),null);
+ const copy=C.parse(JSON.stringify(C.bundle([d])))[0];assert.deepEqual(copy.event.puzzles,d.event.puzzles);
+ assert.equal(d.event['quest-chain'].length,27);assert.equal(d.chests.placements.length,4);
+ const joined=d.event.graph.nodes.find(n=>n['input-mode']==='ALL');assert.ok(joined);
+ assert.equal(d.event.graph.edges.filter(e=>e.to===joined.id).length,3);
+ assert.ok(d.event.graph.nodes.some(n=>n.type==='CONDITION'&&n.conditions?.key==='secret_found'));
+ copy.event.puzzles.circuit.answers=[];assert.ok(C.validate(copy).some(e=>e.includes('ответ')));
+});
+test('web puzzle settings create a usable answer goal and persist accepted answers',()=>{
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
+ click(app.document,'3. Этапы события');field(app.document,'ID новой головоломки','city_code');click(app.document,'+ Головоломка с ответом');
+ field(app.document,'Вопрос','Какой код?');field(app.document,'Допустимые ответы','1739');click(app.document,'Добавить задание ответа');
+ const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.deepEqual(d.event.puzzles.city_code.answers,['1739']);
+ assert.ok(d.event['quest-chain'].some(s=>s.objectives.some(g=>g.target==='answer:city_code'&&g.amount===1)));
+ assert.deepEqual(C.puzzleErrors(d.event.puzzles),[]);
+});

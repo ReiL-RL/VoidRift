@@ -486,6 +486,7 @@ public final class EventManager {
         plugin.getObjectiveTracker().onEventEnding(event);
         activeEvents.remove(eventId);
         completionStopScheduled.remove(eventId);
+        if (plugin.getPuzzles() != null) plugin.getPuzzles().clear(eventId);
         completionExitOpened.remove(eventId);
 
         event.finish();
@@ -755,7 +756,7 @@ public final class EventManager {
         }
 
         event.addParticipant(player.getUniqueId());
-        if(portalManager!=null)portalManager.rememberJoin(event,player);
+        if (portalManager != null) portalManager.rememberJoin(event, player);
         plugin.getObjectiveTracker().onPlayerJoin(eventId, player.getUniqueId());
         if (!event.getDefinition().isGlobal()) waveSpawner.spawnNow(event);
         // Apply modifiers to player
@@ -969,6 +970,8 @@ public final class EventManager {
             def.setPreviewSeconds(es.getInt("preview.seconds", -1));
             def.setAnnouncementsEnabled(es.getBoolean("announcements.enabled", true));
             def.setWarningSeconds(readWarningSeconds(es));
+            def.setPuzzles(
+                    me.reil.voidrift.draft.DraftSpec.plain(es.getConfigurationSection("puzzles")));
             def.setReturnMode(es.getString("return-mode", "ORIGIN"));
             def.setVanillaMobDrops(es.getBoolean("vanilla-mob-drops", true));
             def.setBlockNaturalSpawns(es.getBoolean("block-natural-spawns", false));
@@ -1360,6 +1363,16 @@ public final class EventManager {
             return issues;
         }
 
+        List<me.reil.voidrift.objective.Objective> puzzleGoals =
+                new ArrayList<>(def.getObjectives());
+        for (me.reil.voidrift.objective.QuestStage stage : def.getQuestChain())
+            puzzleGoals.addAll(stage.getObjectives());
+        for (me.reil.voidrift.objective.Objective goal : puzzleGoals)
+            if (goal.getType() == me.reil.voidrift.objective.ObjectiveType.CUSTOM
+                    && goal.getTarget() != null
+                    && goal.getTarget().startsWith("answer:")
+                    && !def.getPuzzles().containsKey(goal.getTarget().substring(7)))
+                issues.add("Не настроена головоломка: " + goal.getTarget().substring(7));
         if (def.getDurationSeconds() <= 0) issues.add("duration-seconds must be greater than 0");
         if (def.getMaxPlayers() < 1) issues.add("max-players must be at least 1");
         if (def.getMinPlayers() < 0) issues.add("min-players cannot be negative");

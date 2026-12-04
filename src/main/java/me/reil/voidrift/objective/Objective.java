@@ -18,6 +18,11 @@ public final class Objective {
                 && target.startsWith("book:")
                 && (amount != 1 || !target.substring(5).matches("[a-z0-9][a-z0-9_-]{0,47}")))
             throw new IllegalArgumentException("Открытие книги: book:ID_книги, количество 1");
+        if (type == ObjectiveType.CUSTOM
+                && target != null
+                && target.startsWith("answer:")
+                && (amount != 1 || !target.substring(7).matches("[a-z0-9][a-z0-9_-]{0,47}")))
+            throw new IllegalArgumentException("Ответ головоломки: answer:ID, количество 1");
         this.type = type;
         this.amount = amount;
         this.target = target;
