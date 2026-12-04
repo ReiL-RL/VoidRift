@@ -30,6 +30,8 @@ public class BlackTideScenarioTest {
         when(plugin.getEventManager().getActiveEvents()).thenReturn(Collections.emptyList());
         World world = mock(World.class);
         when(world.getName()).thenReturn("Amberlight");
+        World lobby = mock(World.class);
+        when(lobby.getName()).thenReturn("world");
         DraftRepository repo = new DraftRepository(plugin);
         repo.importBundle(
                 StrictYaml.load(new File("src/main/resources/examples/black-tide.json")), false);
@@ -43,7 +45,7 @@ public class BlackTideScenarioTest {
                     "black_tide",
                     key,
                     new Location(
-                            world,
+                            bindings.getString(key + ".world").equals("world") ? lobby : world,
                             bindings.getDouble(key + ".x"),
                             bindings.getDouble(key + ".y"),
                             bindings.getDouble(key + ".z"),
@@ -58,6 +60,10 @@ public class BlackTideScenarioTest {
         assertFalse(events.getBoolean("events.black_tide.enabled"));
         assertFalse(events.getBoolean("events.black_tide.vanilla-mob-drops", true));
 
+        YamlConfiguration portals = StrictYaml.load(new File(temp.getRoot(), "portals.yml"));
+        assertEquals("world", portals.getString("portals.black_tide.entry.world"));
+        assertEquals("Amberlight", portals.getString("portals.black_tide.entry.destination.world"));
+        assertEquals("world", portals.getString("portals.black_tide.exit.destination.world"));
         YamlConfiguration arenas = StrictYaml.load(new File(temp.getRoot(), "arenas.yml"));
         assertFalse(arenas.getBoolean("arenas.vr_black_tide.loot.random.enabled"));
         assertEquals(
