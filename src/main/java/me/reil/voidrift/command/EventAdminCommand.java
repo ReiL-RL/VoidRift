@@ -3194,12 +3194,12 @@ public final class EventAdminCommand implements CommandExecutor, TabCompleter {
         if (def.getRewardMoney() > 0 && !plugin.getRewardManager().isEconomyAvailable()) {
             warnings.add(
                     "money reward is configured but no SkyBound/Vault economy provider is"
-                        + " available; money will be skipped");
+                            + " available; money will be skipped");
         }
         if (def.getRewardIslandXp() > 0 && !plugin.getSkyBoundHook().isAvailable()) {
             warnings.add(
                     "island-xp reward is configured but SkyBound is unavailable; XP will be"
-                        + " skipped");
+                            + " skipped");
         }
         return warnings;
     }
@@ -3284,15 +3284,14 @@ public final class EventAdminCommand implements CommandExecutor, TabCompleter {
             issues.addAll(validateMobPoolEntry(zone.getId(), "mobs.list[" + index + "]", mob));
             if (mob != null && mob.getMobId() != null && !mob.getMobId().trim().isEmpty()) {
                 List<ArenaDefinition.SpawnPoint> points =
-                        zone.getMobSpawnPoints()
-                                .get(mob.getMobId().toLowerCase(java.util.Locale.ROOT));
+                        zone.getMobSpawnPoints().get(mob.getSpawnKey());
                 if (points == null || points.isEmpty()) {
                     issues.add(
                             zone.getId()
                                     + " mobs.list["
                                     + index
                                     + "]: no spawn points in spawns.by-mob."
-                                    + mob.getMobId());
+                                    + mob.getSpawnKey());
                 }
             }
             index++;

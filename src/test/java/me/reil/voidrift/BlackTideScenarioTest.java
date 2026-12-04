@@ -24,6 +24,9 @@ public class BlackTideScenarioTest {
             throws Exception {
         VoidRiftPlugin plugin = mock(VoidRiftPlugin.class, RETURNS_DEEP_STUBS);
         when(plugin.getDataFolder()).thenReturn(temp.getRoot());
+        when(plugin.getEliteMobsHook().isAvailable()).thenReturn(true);
+        when(plugin.getEliteMobsHook().canCreateBoss("voidrift_black_tide_captain.yml"))
+                .thenReturn(true);
         when(plugin.getEventManager().getActiveEvents()).thenReturn(Collections.emptyList());
         World world = mock(World.class);
         when(world.getName()).thenReturn("Amberlight");
@@ -58,6 +61,23 @@ public class BlackTideScenarioTest {
         assertEquals(
                 "SOP_CUSTOM_BLOCKS",
                 arenas.getString("arenas.vr_black_tide.loot.types.mythic.visual"));
+        try (org.mockito.MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getWorld("Amberlight")).thenReturn(world);
+            me.reil.voidrift.arena.ArenaManager manager =
+                    new me.reil.voidrift.arena.ArenaManager(plugin, plugin.getEventsConfig());
+            me.reil.voidrift.command.EventAdminCommand command =
+                    new me.reil.voidrift.command.EventAdminCommand(plugin);
+            java.lang.reflect.Method validate =
+                    command.getClass()
+                            .getDeclaredMethod(
+                                    "validateArenaMobs",
+                                    me.reil.voidrift.arena.ArenaDefinition.class,
+                                    boolean.class);
+            validate.setAccessible(true);
+            me.reil.voidrift.arena.ArenaDefinition arena = manager.getArena("vr_black_tide");
+            assertEquals(4, arena.getMobPools().size());
+            assertEquals(Collections.emptyList(), validate.invoke(command, arena, true));
+        }
         Map<String, Object> compiled =
                 DraftSpec.map(
                         (Map<?, ?>)
