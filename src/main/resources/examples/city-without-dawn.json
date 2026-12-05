@@ -1,6 +1,6 @@
 {
   "format": "voidrift-drafts",
-  "version": 6,
+  "version": 8,
   "drafts": [
     {
       "id": "city_without_dawn",
@@ -1091,7 +1091,7 @@
               "port": "next"
             },
             {
-              "from": "start",
+              "from": "step_31",
               "to": "step_43",
               "port": "next"
             },

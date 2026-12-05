@@ -118,9 +118,9 @@ index.final_rare=rare.id;index.final_legendary=legendary.id;
 const success=graph.nodes.find(n=>n.type==='SUCCESS');
 const removeFrom=new Set([before.id,...evidence.map(n=>n.id),finalGoal.id]);graph.edges=graph.edges.filter(e=>!removeFrom.has(e.from));
 const edge=(from,to,port='next')=>graph.edges.push({from:from.id||from,to:to.id||to,port});
-for(const n of evidence){edge(before,n);edge(n,joined);}edge(graph.nodes.find(n=>n.type==='START'),secret);edge(secret,mark);edge(mark,secretMessage);edge(secretMessage,secretWait);edge(secretWait,choice);
+for(const n of evidence){edge(before,n);edge(n,joined);}edge(index.park,secret);edge(secret,mark);edge(mark,secretMessage);edge(secretMessage,secretWait);edge(secretWait,choice);
 edge(finalGoal,mainDone);edge(mainDone,choice);edge(choice,legendary,'yes');edge(choice,rare,'no');edge(rare,success);edge(legendary,success);
-// Layout: vertical main route with evidence branches and an independent optional secret.
+// Layout: vertical main route with evidence branches and an optional secret unlocked on arrival in the park.
 let y=80;for(const n of graph.nodes){n.x=520;n.y=y;y+=190;}
 evidence.forEach((n,i)=>{n.x=220+i*330;n.y=before.y+190;});joined.y=before.y+410;
 secret.x=1450;secret.y=160;mark.x=1450;mark.y=350;secretMessage.x=1450;secretMessage.y=540;secretWait.x=1450;secretWait.y=730;
