@@ -64,6 +64,12 @@ public final class StagePanel {
             List<String> progress,
             String footer,
             boolean packed) {
+        return rows(pages, index, progress, footer, packed, null);
+    }
+
+    public static List<String> rows(
+            List<List<String>> pages, int index, List<String> progress,
+            String footer, boolean packed, Integer lives) {
         List<String> rows = new ArrayList<>();
         rows.add(packed ? "§f\ue460" : "§8──────────────────────────────");
         rows.add(
@@ -81,6 +87,7 @@ public final class StagePanel {
         for (String line : progress.subList(0, Math.min(2, progress.size())))
             rows.add(body("§a" + crop(line, 22), packed));
         rows.add(body("§7" + crop(footer, 22), packed));
+        if (lives != null) rows.add(body("§fЖизни: " + Math.max(0, lives), packed));
         rows.add(packed ? "§f\ue462" : "§8──────────────────────────────");
         return rows;
     }

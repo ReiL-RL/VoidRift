@@ -41,6 +41,9 @@ for(const [id,name,money,diamond,chance] of [['common','Обычный',100,0,0]
 const trophy=C.appendScenarioStep(d,'REWARD');trophy.message='&aПорт освобождён! Личный трофей ждёт у груза: &fX −418, Z −757&a. Заберите его и выходите через разлом у X −425, Z −765.';
 trophy.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'PERSONAL','location-mode':'POINT',types:{common:35,rare:45,legendary:17,mythic:3},table:[],money:0,commands:[]};
 d.event["return-mode"]="SPAWN";d.event["vanilla-mob-drops"]=false;d.event["block-natural-spawns"]=true;d.event["navigation-compass"]=true;
+// Keep existing point IDs stable while removing the old static lives announcement.
+d.event.graph.nodes=d.event.graph.nodes.filter(n=>n.id!=='step_1');
+d.event.graph.edges=d.event.graph.edges.filter(e=>e.from!=='step_1').map(e=>({...e,to:e.to==='step_1'?'step_2':e.to}));
 const errors=C.validate(d);if(errors.length)throw Error(errors.join('\n'));
 fs.writeFileSync('src/main/resources/examples/black-tide.json',JSON.stringify(C.bundle([d]),null,2)+'\n');
 const pos=(x,y,z,yaw=0)=>({world:'Amberlight',x,y,z,yaw,pitch:0});

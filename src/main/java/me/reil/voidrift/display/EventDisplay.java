@@ -211,10 +211,14 @@ public final class EventDisplay {
             clock = next;
             panelClocks.put(player.getUniqueId(), clock);
         }
+        int lifeLimit = event.getDefinition().getAdmission().lives;
+        Integer lives = lifeLimit > 0
+                ? Math.max(0, lifeLimit - event.getDeaths(player.getUniqueId())) : null;
         List<List<String>> pages =
                 StagePanel.pages(
                         messages,
-                        plugin.getConfig().getInt("display.stage-panel.lines-per-page", 6));
+                        Math.min(lives == null ? 7 : 6,
+                                plugin.getConfig().getInt("display.stage-panel.lines-per-page", 6)));
         long period =
                 Math.max(
                                 3,
@@ -245,7 +249,7 @@ public final class EventDisplay {
                         page,
                         progressLines,
                         "Осталось " + formatTime(event.getRemainingSeconds()),
-                        packed);
+                        packed, lives);
         if (seamless) rows = new java.util.ArrayList<>(rows.subList(2, rows.size()));
         if (clock.rows != 0 && clock.rows != rows.size()) {
             objective.unregister();

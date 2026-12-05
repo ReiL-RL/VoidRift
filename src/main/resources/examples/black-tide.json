@@ -149,13 +149,6 @@
               "y": 80
             },
             {
-              "id": "step_1",
-              "type": "MESSAGE",
-              "x": 620,
-              "y": 40,
-              "message": "&7На игрока — 3 жизни."
-            },
-            {
               "id": "step_2",
               "type": "GOAL",
               "x": 40,
@@ -314,11 +307,6 @@
           "edges": [
             {
               "from": "start",
-              "to": "step_1",
-              "port": "next"
-            },
-            {
-              "from": "step_1",
               "to": "step_2",
               "port": "next"
             },
