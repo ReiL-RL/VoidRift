@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const C=require('../src/main/resources/editor/core.js');
 const d=C.create('boss',[]);d.id='city_without_dawn';
-Object.assign(d.event,{type:'CUSTOM','display-name':'Город без рассвета',description:'Найдите три свидетельства, раскройте шифр погасшего города, восстановите питание и остановите Смотрителя последнего часа. Есть необязательная тайна и улучшенный финал.','duration-seconds':3000,'min-players':1,'max-players':4,'quest-progress':'TEAM',schedule:'MANUAL',enabled:false,'exit-required':true,'exit-opens-on-complete':true,'return-mode':'SPAWN','navigation-compass':true,'block-natural-spawns':true,'vanilla-mob-drops':false,'finish-mode':'OBJECTIVE','winner-mode':'COMPLETERS',mechanics:{'mob-spawning':'DUNGEON_RUN'},admission:{'join-window-seconds':600,'max-entries':6,lives:5},preview:{enabled:true,seconds:5},rewards:{money:0,commands:[]}});
+Object.assign(d.event,{type:'CUSTOM','display-name':'Город без рассвета',description:'Найдите три свидетельства, раскройте шифр погасшего города, восстановите питание и остановите Смотрителя последнего часа. Есть необязательная тайна и улучшенный финал.','duration-seconds':3000,'min-players':1,'max-players':4,'quest-progress':'TEAM',schedule:'MANUAL',enabled:false,'exit-required':true,'exit-opens-on-complete':true,'return-mode':'SPAWN','navigation-compass':true,'navigation-mode':'HUD','scenario-display':'PANEL','hint-display':'CHAT','block-natural-spawns':true,'vanilla-mob-drops':false,'finish-mode':'OBJECTIVE','winner-mode':'COMPLETERS',mechanics:{'mob-spawning':'DUNGEON_RUN'},admission:{'join-window-seconds':600,'max-entries':6,lives:5},preview:{enabled:true,seconds:5},rewards:{money:0,commands:[]}});
 d['arena-settings']={'max-mobs':14,'boss-count':1,interval:2};d['arena-options']={modifiers:{mode:'DISABLED'},'loot-cleanup-delay-seconds':0};
 d.mobs=[
  {id:'ZOMBIE',provider:'VANILLA','group-id':'square_watch','group-name':'Патруль у входа',name:'&7Безмолвный горожанин',weight:1,wave:0,boss:false,'spawn-mode':'ROUND_ROBIN','extra-spawns':1},
@@ -52,7 +52,7 @@ d.event.puzzles={
  circuit:{question:'В каком порядке включались четыре цвета? Введите четыре цифры.',answers:['1739'],'cooldown-seconds':8,hint:'Жёлтый первый, зелёный последний, красный раньше синего. Подставьте цифры из архива.','success-message':'Контур узнал код. Ищите узел сети на южной набережной.'},
  morning:{question:'Какое слово прячут семь строк хроники?',answers:['рассвет','rassvet'],'cooldown-seconds':8,hint:'Прочитайте первые буквы семи строк сверху вниз.','success-message':'Слово принято. Открылся путь через мост в городской парк.'},
  gate:{question:'Введите код обратного хода у старого памятника.',answers:['9371'],'cooldown-seconds':8,hint:'Первый код был 1739. Теперь прочитайте его справа налево.','success-message':'Последний затвор открыт. Смотритель приближается.'},
- legacy:{question:'Необязательная тайна: кто отказался переводить часы на ноль?',answers:['иллар','illar'],'cooldown-seconds':8,hint:'Ищите неофициальный журнал на западной дорожке городского парка. Компас не отмечает этот тайник.','success-message':'Город вспомнил Иллара. В финале доступен улучшенный трофей.'}
+ legacy:{question:'Необязательная тайна: кто отказался переводить часы на ноль?',answers:['иллар','illar'],'cooldown-seconds':8,hint:'Ищите неофициальный журнал на западной дорожке городского парка. Указатель не отмечает этот тайник.','success-message':'Город вспомнил Иллара. В финале доступен улучшенный трофей.'}
 };
 d.chests={enabled:true,mode:'POINTS',access:'PERSONAL',rolls:1,placements:[{id:'archive_cache',type:'archive'},{id:'clinic_cache',type:'clinic'},{id:'station_cache',type:'station'},{id:'legacy_cache',type:'legacy'}],types:{}};
 d.boss={enabled:false,mode:'NONE',recipients:'PARTICIPANTS',rewards:{money:0,commands:[]},table:[],types:{}};d.loot=[];
@@ -63,8 +63,8 @@ const goal=(key,message,objectives)=>{const n=C.appendScenarioStep(d,'GOAL');con
 const spawn=(key,group,count,refill=false)=>{const n=C.appendScenarioStep(d,'SPAWN_MOBS');Object.assign(n,{'mob-group':group,count,'spawn-mode':refill?'REFILL':'ONCE'});index[key]=n.id;return n;};
 const chest=(key,type,message)=>{const n=C.appendScenarioStep(d,'REWARD');n.message=message;n.reward={delivery:'CHEST',recipients:'PARTICIPANTS',access:'PERSONAL','location-mode':'POINT',types:{[type]:1},table:[],money:0,commands:[]};index[key]=n.id;return n;};
 const reach=(key,message)=>goal(key,message,[{type:'REACH_LOCATION',amount:1,target:'@'+key}]);
-say('intro','&6Город без рассвета &8• &7На улицах остановилось время. Пять жизней на игрока. Сначала найдите входную площадь; затем исследуйте город. /event puzzle — активные шифры, /event hint ID — подсказка.');
-reach('square','&eГлава I. Пройдите на небольшую площадь перед высокой круглой башней. Компас ведёт к цели.');
+say('intro','&7На улицах остановилось время.');
+reach('square','&eДоберитесь до площади\nперед круглой башней.\nСледуйте за указателем.');
 spawn('spawn_square','square_watch',6);
 goal('clear_square','&cПобедите шесть безмолвных горожан. Эта группа конечная, без пополнения.',[{type:'KILL_MOBS',amount:6,target:'ZOMBIE'}]);
 goal('square_safe','&7Убедитесь, что все появившиеся противники побеждены.',[{type:'ALL_MOBS_DEAD',amount:1}]);
