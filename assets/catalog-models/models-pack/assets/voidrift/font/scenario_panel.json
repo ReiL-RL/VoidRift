@@ -6,9 +6,18 @@
       "height": 9,
       "ascent": 7,
       "chars": [
-        "",
+        "",
         "",
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "voidrift:gui/scenario_panel_header.png",
+      "height": 13,
+      "ascent": 11,
+      "chars": [
+        ""
       ]
     },
     {

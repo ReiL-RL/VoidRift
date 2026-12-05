@@ -33,6 +33,15 @@ for row in range(4):
         panel.putpixel((x,row),(0,0,0,0))
         panel.putpixel((x,26-row),(0,0,0,0))
 panel.save(gui / 'scenario_panel.png')
+# Extend only the header artwork upward; text and body baselines stay aligned.
+header = Image.new('RGBA', (154, 13), (21, 26, 34, 238))
+h = ImageDraw.Draw(header)
+h.line((0,0,0,12), fill=(191,148,74,230))
+h.line((4,0,153,0), fill=(255,255,255,32))
+for row in range(4):
+    for x in range(4-row):
+        header.putpixel((x,row),(0,0,0,0))
+header.save(gui / 'scenario_panel_header.png')
 
 # A shared underline gives every ruler cell exactly the same glyph advance.
 atlas = Image.new('RGBA', (30, 8), (0, 0, 0, 0))
@@ -62,7 +71,9 @@ write('voidrift/font/navigation.json', {'providers': [
      'chars': ['\ue420\ue421\ue422\ue423\ue424\ue425']}]})
 write('voidrift/font/scenario_panel.json', {'providers': [
     {'type': 'bitmap', 'file': 'voidrift:gui/scenario_panel.png', 'height': 9, 'ascent': 7,
-     'chars': ['\ue460', '\ue461', '\ue462']},
+     'chars': ['\ue464', '\ue461', '\ue462']},
+    {'type': 'bitmap', 'file': 'voidrift:gui/scenario_panel_header.png',
+     'height': 13, 'ascent': 11, 'chars': ['\ue460']},
     {'type': 'space', 'advances': {'\ue463': -155}}]})
 # Vanilla 1.21.11 references are retained; administrators merge this extra reference
 # into their own default font if another plugin already supplies default.json.
