@@ -20,14 +20,18 @@ for x in [2, 107]:
         draw.rectangle((x, y, x+2, y+2), fill='#8e6e3a')
 page.save(gui / 'journal_page.png')
 
-panel = Image.new('RGBA', (192, 27), (21, 26, 34, 238))
+panel = Image.new('RGBA', (154, 27), (21, 26, 34, 238))
 p = ImageDraw.Draw(panel)
 for row in range(3):
     y = row*9
     p.line((0,y,0,y+8),fill=(191,148,74,230))
-    p.line((191,y,191,y+8),fill=(255,255,255,24))
-p.line((1,0,190,0),fill=(255,255,255,32))
-p.line((1,26,190,26),fill=(0,0,0,100))
+p.line((4,0,153,0),fill=(255,255,255,32))
+p.line((4,26,153,26),fill=(0,0,0,100))
+# The left corners are cut; the right edge is attached to the screen.
+for row in range(4):
+    for x in range(4-row):
+        panel.putpixel((x,row),(0,0,0,0))
+        panel.putpixel((x,26-row),(0,0,0,0))
 panel.save(gui / 'scenario_panel.png')
 
 # A shared underline gives every ruler cell exactly the same glyph advance.
@@ -59,7 +63,7 @@ write('voidrift/font/navigation.json', {'providers': [
 write('voidrift/font/scenario_panel.json', {'providers': [
     {'type': 'bitmap', 'file': 'voidrift:gui/scenario_panel.png', 'height': 9, 'ascent': 7,
      'chars': ['\ue460', '\ue461', '\ue462']},
-    {'type': 'space', 'advances': {'\ue463': -193}}]})
+    {'type': 'space', 'advances': {'\ue463': -155}}]})
 # Vanilla 1.21.11 references are retained; administrators merge this extra reference
 # into their own default font if another plugin already supplies default.json.
 write('minecraft/font/default.json', {'providers': [

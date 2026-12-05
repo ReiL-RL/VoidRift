@@ -42,7 +42,7 @@ public final class StagePanel {
     }
 
     private static int glyphWidth(int cp) {
-        return cp == ' ' ? 4 : cp > 0x052f ? 9 : 6;
+        return PanelHud.advance(cp);
     }
 
     private static int pixels(CharSequence text) {
@@ -51,7 +51,7 @@ public final class StagePanel {
 
     public static List<List<String>> pages(List<String> messages, int maxLines) {
         maxLines = Math.max(1, Math.min(7, maxLines));
-        List<String> lines = wrap(String.join("\n\n", messages), 29);
+        List<String> lines = wrap(String.join("\n\n", messages), 22);
         List<List<String>> pages = new ArrayList<>();
         for (int i = 0; i < lines.size(); i += maxLines)
             pages.add(new ArrayList<>(lines.subList(i, Math.min(i + maxLines, lines.size()))));
@@ -79,8 +79,8 @@ public final class StagePanel {
         for (int i = pages.get(index).size(); i < height; i++) rows.add(body("", packed));
         rows.add(body("", packed));
         for (String line : progress.subList(0, Math.min(2, progress.size())))
-            rows.add(body("§a" + crop(line, 29), packed));
-        rows.add(body("§7" + crop(footer, 29), packed));
+            rows.add(body("§a" + crop(line, 22), packed));
+        rows.add(body("§7" + crop(footer, 22), packed));
         rows.add(packed ? "§f\ue462" : "§8──────────────────────────────");
         return rows;
     }

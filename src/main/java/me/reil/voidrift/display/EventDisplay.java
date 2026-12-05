@@ -233,39 +233,61 @@ public final class EventDisplay {
                                     .getObjectiveProgress(event, player.getUniqueId(), i)
                             + "/"
                             + goals.get(i).getAmount();
-            progressLines.add(
-                    StagePanel.crop(
-                                    goals.size() == 1 ? "Прогресс" : objectiveName(goals.get(i)),
-                                    Math.max(3, 27 - ratio.length()))
-                            + ": "
-                            + ratio);
+            String label = goals.size() == 1 ? "Прогресс" : objectiveName(goals.get(i));
+            int budget = 132 - PanelHud.width(ratio) - 8;
+            progressLines.add(budget >= 18 ? PanelHud.crop(label, budget) + ": " + ratio : ratio);
         }
+        boolean packed = plugin.getLootChestManager().hasAcceptedVisualPack(player);
+        boolean seamless = packed && PanelHud.available();
         List<String> rows =
                 StagePanel.rows(
                         pages,
                         page,
                         progressLines,
                         "Осталось " + formatTime(event.getRemainingSeconds()),
-                        plugin.getLootChestManager().hasAcceptedVisualPack(player));
+                        packed);
+        if (seamless) rows = new java.util.ArrayList<>(rows.subList(2, rows.size()));
         if (clock.rows != 0 && clock.rows != rows.size()) {
             objective.unregister();
             objective = board.registerNewObjective("voidrift", "dummy", "VoidRift");
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         }
         clock.rows = rows.size();
-        objective.setDisplayName(
-                ChatColor.GOLD
-                        + "✦ "
-                        + StagePanel.crop(event.getDefinition().getDisplayName(), 28));
         StagePanel.hideNumbers(objective);
-        for (int i = 0; i < rows.size(); i++) {
-            String name = "vrhint_" + i;
-            org.bukkit.scoreboard.Team team = board.getTeam(name);
-            if (team == null) team = board.registerNewTeam(name);
-            String entry = ChatColor.values()[i].toString();
-            team.addEntry(entry);
-            team.setPrefix(rows.get(i));
-            objective.getScore(entry).setScore(15 - i);
+        try {
+            if (seamless) PanelHud.title(objective, event.getDefinition().getDisplayName());
+            else
+                objective.setDisplayName(
+                        ChatColor.GOLD
+                                + "✦ "
+                                + StagePanel.crop(event.getDefinition().getDisplayName(), 22));
+            for (int i = 0; i < rows.size(); i++) {
+                String name = "vrhint_" + i;
+                org.bukkit.scoreboard.Team team = board.getTeam(name);
+                if (team == null) team = board.registerNewTeam(name);
+                String entry = ChatColor.values()[i].toString();
+                team.addEntry(entry);
+                if (seamless) {
+                    String raw = rows.get(i);
+                    if (raw.equals("§f\ue462")) PanelHud.row(team, "", 0xe462);
+                    else {
+                        String prefix = "§f\ue461\ue463§f  ";
+                        PanelHud.row(
+                                team,
+                                raw.startsWith(prefix) ? raw.substring(prefix.length()) : raw,
+                                0xe461);
+                    }
+                } else team.setPrefix(rows.get(i));
+                objective.getScore(entry).setScore(15 - i);
+            }
+        } catch (ReflectiveOperationException failed) {
+            PanelHud.disable();
+            plugin.getLogger()
+                    .warning(
+                            "Custom panel HUD unavailable; using legacy sidebar: "
+                                    + failed.getMessage());
+            renderStagePanel(player, event, board, objective);
+            return;
         }
         for (int i = rows.size(); i < 15; i++) {
             org.bukkit.scoreboard.Team team = board.getTeam("vrhint_" + i);
