@@ -20,7 +20,7 @@ public final class PanelHud {
     private static final int LEFT = 141, BACKGROUND = 155;
     private static Method prefix, title, deserialize;
     private static Object serializer;
-    private static Method prefixValue;
+    private static Method prefixValue, titleValue;
     private static final Map<String, Object> COMPONENTS =
             Collections.synchronizedMap(
                     new LinkedHashMap<String, Object>(128, .75f, true) {
@@ -42,6 +42,7 @@ public final class PanelHud {
             prefix = Team.class.getMethod("prefix", component);
             prefixValue = Team.class.getMethod("prefix");
             title = org.bukkit.scoreboard.Objective.class.getMethod("displayName", component);
+            titleValue = org.bukkit.scoreboard.Objective.class.getMethod("displayName");
             Class<?> numbers = Class.forName("io.papermc.paper.scoreboard.numbers.NumberFormat");
             org.bukkit.scoreboard.Objective.class.getMethod("numberFormat", numbers);
         } catch (ReflectiveOperationException | LinkageError unsupported) {
@@ -206,8 +207,27 @@ public final class PanelHud {
 
     public static void title(org.bukkit.scoreboard.Objective objective, String text, boolean paper)
             throws ReflectiveOperationException {
-        String ink = "§6§l" + crop(StagePanel.crop(text, 22), 110);
-        title.invoke(objective, component(row(paper ? paperText(ink) : ink, 0xe460, 8), paper));
+        title(objective, text, paper, 0, 1);
+    }
+
+    public static void title(
+            org.bukkit.scoreboard.Objective objective,
+            String text,
+            boolean paper,
+            int page,
+            int total)
+            throws ReflectiveOperationException {
+        String ink = caption(text, page, total);
+        Object value = component(row(paper ? paperText(ink) : ink, 0xe460, 8), paper);
+        if (!value.equals(titleValue.invoke(objective))) title.invoke(objective, value);
+    }
+
+    public static String caption(String text, int page, int total) {
+        String suffix = total > 1 ? "§r§7 " + (page + 1) + "/" + total : "";
+        int available = 132 - width(suffix), budget = available;
+        String label = crop(StagePanel.crop(text, 22), budget);
+        while (width("§6§l" + label) > available && budget > 0) label = crop(text, --budget);
+        return "§6§l" + label + suffix;
     }
 
     public static void row(Team team, String text, int sprite) throws ReflectiveOperationException {

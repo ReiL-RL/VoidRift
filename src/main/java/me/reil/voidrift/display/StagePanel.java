@@ -51,10 +51,30 @@ public final class StagePanel {
 
     public static List<List<String>> pages(List<String> messages, int maxLines) {
         maxLines = Math.max(1, Math.min(7, maxLines));
-        List<String> lines = wrap(String.join("\n\n", messages), 22);
         List<List<String>> pages = new ArrayList<>();
-        for (int i = 0; i < lines.size(); i += maxLines)
-            pages.add(new ArrayList<>(lines.subList(i, Math.min(i + maxLines, lines.size()))));
+        List<String> current = new ArrayList<>();
+        for (String message : messages) {
+            List<String> lines = wrap(message, 22);
+            while (!lines.isEmpty() && lines.get(0).trim().isEmpty()) lines.remove(0);
+            while (!lines.isEmpty() && lines.get(lines.size() - 1).trim().isEmpty())
+                lines.remove(lines.size() - 1);
+            if (lines.isEmpty()) continue;
+            // Keep a task together when it fits; a side quest starts its own page if necessary.
+            if (!current.isEmpty() && current.size() + 1 + lines.size() > maxLines) {
+                pages.add(current);
+                current = new ArrayList<>();
+            }
+            if (!current.isEmpty()) current.add("");
+            for (String line : lines) {
+                if (current.size() == maxLines) {
+                    pages.add(current);
+                    current = new ArrayList<>();
+                }
+                current.add(line);
+            }
+        }
+        if (!current.isEmpty()) pages.add(current);
+        if (pages.isEmpty()) pages.add(Collections.singletonList(""));
         return pages;
     }
 
@@ -68,8 +88,12 @@ public final class StagePanel {
     }
 
     public static List<String> rows(
-            List<List<String>> pages, int index, List<String> progress,
-            String footer, boolean packed, Integer lives) {
+            List<List<String>> pages,
+            int index,
+            List<String> progress,
+            String footer,
+            boolean packed,
+            Integer lives) {
         List<String> rows = new ArrayList<>();
         rows.add(packed ? "§f\ue460" : "§8──────────────────────────────");
         rows.add(

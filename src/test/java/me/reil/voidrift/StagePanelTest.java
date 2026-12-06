@@ -63,6 +63,16 @@ public class StagePanelTest {
             Scoreboard board = mock(Scoreboard.class, RETURNS_DEEP_STUBS);
             org.bukkit.scoreboard.Objective objective =
                     mock(org.bukkit.scoreboard.Objective.class, RETURNS_DEEP_STUBS);
+            java.util.concurrent.atomic.AtomicReference<org.bukkit.scoreboard.DisplaySlot> slot =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            when(objective.getDisplaySlot()).thenAnswer(call -> slot.get());
+            doAnswer(
+                            call -> {
+                                slot.set(call.getArgument(0));
+                                return null;
+                            })
+                    .when(objective)
+                    .setDisplaySlot(any());
             when(board.getObjective("voidrift")).thenReturn(null);
             when(board.registerNewObjective(eq("voidrift"), eq("dummy"), anyString()))
                     .thenReturn(objective);
@@ -86,6 +96,20 @@ public class StagePanelTest {
             update.invoke(display);
             verify(board, times(1)).registerNewObjective(eq("voidrift"), eq("dummy"), anyString());
             verify(board.getTeam("vrhint_3"), times(2)).setPrefix(contains("Идите к маяку"));
+            when(plugin.getObjectiveTracker().getCurrentScenarioMessages(event, id))
+                    .thenReturn(
+                            Arrays.asList(
+                                    "Первая задача",
+                                    String.join(
+                                            " ", Collections.nCopies(24, "Необязательная цель"))));
+            update.invoke(display);
+            when(plugin.getObjectiveTracker().getCurrentScenarioMessages(event, id))
+                    .thenReturn(Collections.singletonList("Снова короткий текст"));
+            update.invoke(display);
+            verify(board, times(1)).registerNewObjective(eq("voidrift"), eq("dummy"), anyString());
+            verify(objective, never()).unregister();
+            verify(objective, times(1)).setDisplaySlot(org.bukkit.scoreboard.DisplaySlot.SIDEBAR);
+            verify(board, atLeastOnce()).resetScores(endsWith("§r§0"));
             verify(player, never()).openBook(any());
             display.stop();
             verify(board.getTeam("vrhint_3")).unregister();
@@ -105,5 +129,32 @@ public class StagePanelTest {
                 0,
                 me.reil.voidrift.display.PanelHud.width(
                         me.reil.voidrift.display.PanelHud.row(ink, 0xe461, 0)));
+    }
+
+    @Test
+    public void secondaryTaskDoesNotSplitThePrimaryTaskAndEveryLineFits() {
+        List<List<String>> pages =
+                StagePanel.pages(
+                        Arrays.asList(
+                                "Первое действие\nВторое действие\nТретье действие",
+                                "Необязательная тайна\n"
+                                        + "Откройте найденную книгу\n"
+                                        + "Ищите спрятанное имя"),
+                        4);
+        assertEquals(2, pages.size());
+        assertEquals("Первое действие", pages.get(0).get(0));
+        assertEquals("Необязательная тайна", pages.get(1).get(0));
+        for (List<String> page : pages)
+            for (String line : page) assertTrue(PanelHud.width(line) <= 132);
+        assertEquals(1, StagePanel.pages(Collections.emptyList(), 6).size());
+    }
+
+    @Test
+    public void pageIndicatorStaysVisibleInsideTheNarrowHeader() {
+        String caption =
+                PanelHud.caption("Очень длинное название события с необязательным заданием", 1, 3);
+        assertTrue(org.bukkit.ChatColor.stripColor(caption).endsWith("2/3"));
+        assertTrue(PanelHud.width(caption) <= 132);
+        assertFalse(PanelHud.caption("Событие", 0, 1).contains("1/1"));
     }
 }

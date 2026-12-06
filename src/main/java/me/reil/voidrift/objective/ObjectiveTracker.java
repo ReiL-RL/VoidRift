@@ -813,7 +813,12 @@ public final class ObjectiveTracker {
         EventDefinition def=event.getDefinition();
         Set<String> messages=new java.util.LinkedHashSet<>();
         if(def.getGraph()!=null) {
-            for(String id:graphRun(event,player).active()) {
+            List<String> displayNodes = new ArrayList<>(graphRun(event,player).active());
+            displayNodes.sort(java.util.Comparator.comparingInt(id -> {
+                int stage = def.getGraph().nodes.get(id).stage;
+                return stage < 0 ? Integer.MAX_VALUE : stage;
+            }));
+            for(String id:displayNodes) {
                 me.reil.voidrift.graph.ScenarioGraph.Node node=def.getGraph().nodes.get(id);
                 String text=node.message;
                 if(text.isEmpty() && node.type.equals("GOAL"))text=def.getQuestChain().get(node.stage).getMessage();
@@ -1282,6 +1287,7 @@ public final class ObjectiveTracker {
                                     .size();
                     i++) indices.add(node.offset + i);
         }
+        java.util.Collections.sort(indices);
         return indices;
     }
 

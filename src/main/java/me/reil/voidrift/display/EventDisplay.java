@@ -30,7 +30,6 @@ public final class EventDisplay {
     private final Map<UUID, PanelClock> panelClocks = new HashMap<>();
 
     private static final class PanelClock {
-        int rows;
         final String text;
         final long since = System.currentTimeMillis();
 
@@ -148,7 +147,7 @@ public final class EventDisplay {
                                     + ChatColor.BOLD
                                     + "✦ "
                                     + event.getDefinition().getDisplayName());
-        obj.setDisplaySlot(DisplaySlot.SIDEBAR);
+        if (obj.getDisplaySlot() != DisplaySlot.SIDEBAR) obj.setDisplaySlot(DisplaySlot.SIDEBAR);
 
         if (panel(event)) {
             renderStagePanel(player, event, board, obj);
@@ -207,7 +206,6 @@ public final class EventDisplay {
         PanelClock clock = panelClocks.get(player.getUniqueId());
         if (clock == null || !clock.text.equals(signature)) {
             PanelClock next = new PanelClock(signature);
-            if (clock != null) next.rows = clock.rows;
             clock = next;
             panelClocks.put(player.getUniqueId(), clock);
         }
@@ -260,15 +258,15 @@ public final class EventDisplay {
                         packed,
                         lives);
         if (seamless) rows = new java.util.ArrayList<>(rows.subList(2, rows.size()));
-        if (clock.rows != 0 && clock.rows != rows.size()) {
-            objective.unregister();
-            objective = board.registerNewObjective("voidrift", "dummy", "VoidRift");
-            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-        }
-        clock.rows = rows.size();
         StagePanel.hideNumbers(objective);
         try {
-            if (seamless) PanelHud.title(objective, event.getDefinition().getDisplayName(), paper);
+            if (seamless)
+                PanelHud.title(
+                        objective,
+                        event.getDefinition().getDisplayName(),
+                        paper,
+                        page,
+                        pages.size());
             else
                 objective.setDisplayName(
                         ChatColor.GOLD
@@ -278,8 +276,8 @@ public final class EventDisplay {
                 String name = "vrhint_" + i;
                 org.bukkit.scoreboard.Team team = board.getTeam(name);
                 if (team == null) team = board.registerNewTeam(name);
-                String entry = ChatColor.values()[i].toString();
-                team.addEntry(entry);
+                String entry = panelEntry(i);
+                if (!team.hasEntry(entry)) team.addEntry(entry);
                 if (seamless) {
                     String raw = rows.get(i);
                     if (raw.equals("§f\ue462")) PanelHud.row(team, "", 0xe462, paper);
@@ -291,7 +289,7 @@ public final class EventDisplay {
                                 0xe461,
                                 paper);
                     }
-                } else team.setPrefix(rows.get(i));
+                } else if (!rows.get(i).equals(team.getPrefix())) team.setPrefix(rows.get(i));
                 objective.getScore(entry).setScore(15 - i);
             }
         } catch (ReflectiveOperationException failed) {
@@ -304,9 +302,14 @@ public final class EventDisplay {
             return;
         }
         for (int i = rows.size(); i < 15; i++) {
+            board.resetScores(panelEntry(i));
             org.bukkit.scoreboard.Team team = board.getTeam("vrhint_" + i);
             if (team != null) team.unregister();
         }
+    }
+
+    private static String panelEntry(int index) {
+        return ChatColor.values()[index].toString() + "§r§0";
     }
 
     private void clearPanelTeams(Scoreboard board) {

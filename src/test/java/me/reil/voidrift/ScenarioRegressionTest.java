@@ -130,6 +130,29 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void optionalTaskActivatedFirstDoesNotReorderPrimaryTextOrProgress() {
+        EventDefinition def=definition();def.setSharedQuest(false);
+        def.setQuestChain(Arrays.asList(
+            new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,2,"main")),"Основная задача"),
+            new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,1,"secret")),"Необязательная задача")));
+        List<Map<String,Object>> chain=Arrays.asList(
+            ScenarioGraphTest.map("graph-id","main","objectives",Collections.singletonList(ScenarioGraphTest.map("type","CUSTOM"))),
+            ScenarioGraphTest.map("graph-id","secret","objectives",Collections.singletonList(ScenarioGraphTest.map("type","CUSTOM"))));
+        def.setGraph(new me.reil.voidrift.graph.ScenarioGraph(
+            ScenarioGraphTest.map("nodes",Arrays.asList(ScenarioGraphTest.node("start","START"),
+                ScenarioGraphTest.map("id","main","type","GOAL","stage","main"),
+                ScenarioGraphTest.map("id","secret","type","GOAL","stage","secret"),ScenarioGraphTest.node("win","SUCCESS")),
+                "edges",Arrays.asList(ScenarioGraphTest.link("start","secret"),ScenarioGraphTest.link("start","main"),
+                    ScenarioGraphTest.link("secret","win"),ScenarioGraphTest.link("main","win"))),chain));
+        start(def);
+        assertEquals(Arrays.asList("Основная задача","Необязательная задача"),tracker.getCurrentScenarioMessages(event,first.getUniqueId()));
+        tracker.onCustom("probe",first.getUniqueId(),"main");
+        assertEquals("main",tracker.getCurrentObjectives(event,first.getUniqueId()).get(0).getTarget());
+        assertEquals(1,tracker.getObjectiveProgress(event,first.getUniqueId(),0));
+        assertEquals(0,tracker.getObjectiveProgress(event,first.getUniqueId(),1));
+    }
+
+    @Test
     public void persistentPanelFollowsEachPlayersStageWithoutFutureTextOrChat() {
         EventDefinition def=definition();def.setSharedQuest(false);def.setScenarioDisplay("PANEL");
         def.setQuestChain(Arrays.asList(
