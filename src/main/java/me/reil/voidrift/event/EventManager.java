@@ -979,6 +979,7 @@ public final class EventManager {
             if (es.contains("navigation-mode")) def.setNavigationMode(es.getString("navigation-mode"));
             def.setHintDisplay(es.getString("hint-display", "CHAT"));
             def.setScenarioDisplay(es.getString("scenario-display", "CHAT"));
+            def.setStageNotification(es.getString("stage-notification", "DEFAULT"));
             def.setExitRequired(es.getBoolean("exit-required", !def.isGlobal()));
             def.setExitOpensOnComplete(es.getBoolean("exit-opens-on-complete", false));
             def.setDefaultKillScore(es.getInt("scoring.default-kill", 1));

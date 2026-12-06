@@ -98,6 +98,38 @@ public class ScenarioRegressionTest {
     }
 
     @Test
+    public void taskCueSkipsJoinAndCounterUpdatesAndNotifiesTheWholeTeamOnce() {
+        org.bukkit.configuration.file.YamlConfiguration config = new org.bukkit.configuration.file.YamlConfiguration();
+        when(plugin.getConfig()).thenReturn(config);
+        for (boolean graph : new boolean[]{false,true}) {
+            clearInvocations(first,second);
+            EventDefinition def=definition();def.setSharedQuest(true);def.setStageNotification("SOUND");
+            def.setQuestChain(Arrays.asList(
+                new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,2,"one")),"Найдите два ключа"),
+                new QuestStage(Collections.singletonList(new Objective(ObjectiveType.CUSTOM,1,"two")),"Откройте ворота")));
+            if(graph) {
+                List<Map<String,Object>> chain=Arrays.asList(
+                    ScenarioGraphTest.map("graph-id","first","objectives",Collections.singletonList(ScenarioGraphTest.map("type","CUSTOM"))),
+                    ScenarioGraphTest.map("graph-id","second","objectives",Collections.singletonList(ScenarioGraphTest.map("type","CUSTOM"))));
+                def.setGraph(new me.reil.voidrift.graph.ScenarioGraph(
+                    ScenarioGraphTest.map("nodes",Arrays.asList(ScenarioGraphTest.node("start","START"),
+                        ScenarioGraphTest.map("id","first","type","GOAL","stage","first"),
+                        ScenarioGraphTest.map("id","second","type","GOAL","stage","second"),ScenarioGraphTest.node("win","SUCCESS")),
+                        "edges",Arrays.asList(ScenarioGraphTest.link("start","first"),ScenarioGraphTest.link("first","second"),ScenarioGraphTest.link("second","win"))),chain));
+            }
+            start(def);
+            tracker.getCurrentObjectives(event,first.getUniqueId());
+            tracker.onCustom("probe",first.getUniqueId(),"one");
+            verify(first,never()).playSound(any(Location.class),any(Sound.class),anyFloat(),anyFloat());
+            tracker.onCustom("probe",second.getUniqueId(),"one");
+            verify(first,times(1)).playSound(any(Location.class),eq(Sound.BLOCK_NOTE_BLOCK_CHIME),anyFloat(),anyFloat());
+            verify(second,times(1)).playSound(any(Location.class),eq(Sound.BLOCK_NOTE_BLOCK_CHIME),anyFloat(),anyFloat());
+            tracker.tick(event);
+            verify(first,times(1)).playSound(any(Location.class),eq(Sound.BLOCK_NOTE_BLOCK_CHIME),anyFloat(),anyFloat());
+        }
+    }
+
+    @Test
     public void persistentPanelFollowsEachPlayersStageWithoutFutureTextOrChat() {
         EventDefinition def=definition();def.setSharedQuest(false);def.setScenarioDisplay("PANEL");
         def.setQuestChain(Arrays.asList(

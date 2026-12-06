@@ -11,6 +11,8 @@ public final class EventOptions {
     private EventOptions() {}
 
     public static void validate(ConfigurationSection s) {
+        if (s.contains("stage-notification") && !Arrays.asList("DEFAULT", "NONE", "TITLE", "SOUND", "BOTH").contains(s.getString("stage-notification")))
+            fail("stage-notification: DEFAULT / NONE / TITLE / SOUND / BOTH");
         if(s.contains("scenario-display") && !Arrays.asList("CHAT","PANEL","BOTH").contains(s.getString("scenario-display")))
             fail("scenario-display: CHAT / PANEL / BOTH");
         if (s.contains("navigation-mode") && !Arrays.asList("NONE", "COMPASS", "HUD").contains(s.getString("navigation-mode")))

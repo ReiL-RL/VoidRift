@@ -24,6 +24,7 @@ import java.util.UUID;
 public final class ObjectiveTracker {
 
     private final VoidRiftPlugin plugin;
+    private final me.reil.voidrift.display.StageNotifications stageNotifications;
     private final Map<String, Map<UUID, PlayerProgress>> eventProgress =
             new LinkedHashMap<String, Map<UUID, PlayerProgress>>();
     // Track players who already completed (don't reward twice)
@@ -39,11 +40,13 @@ public final class ObjectiveTracker {
 
     public ObjectiveTracker(VoidRiftPlugin plugin) {
         this.plugin = plugin;
+        this.stageNotifications = new me.reil.voidrift.display.StageNotifications(plugin);
     }
 
     // === Lifecycle ===
 
     public void onEventStart(String eventId) {
+        stageNotifications.clear(eventId);
         scenarioMessages.remove(eventId);
         scenarioHints.remove(eventId);
         pendingNarratives.remove(eventId);visibleNarratives.remove(eventId);
@@ -53,6 +56,7 @@ public final class ObjectiveTracker {
     }
 
     public void onEventEnd(String eventId) {
+        stageNotifications.clear(eventId);
         scenarioMessages.remove(eventId);
         scenarioHints.remove(eventId);
         pendingNarratives.remove(eventId);visibleNarratives.remove(eventId);
@@ -743,6 +747,9 @@ public final class ObjectiveTracker {
                 if (message != null && !message.isEmpty()) announceScenario(event, player, message);
             }
         }
+        if (nextStage < chain.size())
+            stageNotifications.show(event, playerId, true, chain.get(nextStage).getMessage(), 1);
+        else stageNotifications.cancel(event, playerId);
         if (nextStage >= chain.size() && !def.isTimerFinishMode())
             plugin.getEventManager().scheduleCompletionStop(event);
     }
@@ -1033,6 +1040,9 @@ public final class ObjectiveTracker {
     private void advanceGraph(
             final ActiveEvent event, final UUID actor, me.reil.voidrift.graph.GraphRun run) {
         final EventDefinition def = event.getDefinition();
+        final boolean initialized = !run.active().isEmpty() || !run.completed().isEmpty();
+        final Set<String> beforeGoals = activeGoalNodes(def, run);
+        final Set<String> metGoals = new HashSet<>();
         run.advance(
                 System.currentTimeMillis(),
                 new me.reil.voidrift.graph.GraphRun.Host() {
@@ -1088,11 +1098,10 @@ public final class ObjectiveTracker {
                             if (goal.getType() == ObjectiveType.NO_DEATH && value >= 0) value = 1;
                             combined.setProgress(index, value);
                         }
-                        return objectivesMet(
-                                stage.getObjectives(),
-                                combined,
-                                node.offset,
-                                stage.isCompleteOnAll());
+                        boolean met = objectivesMet(
+                                stage.getObjectives(), combined, node.offset, stage.isCompleteOnAll());
+                        if (met) metGoals.add(node.id);
+                        return met;
                     }
 
                     public boolean condition(me.reil.voidrift.graph.ScenarioGraph.Node node) {
@@ -1197,6 +1206,25 @@ public final class ObjectiveTracker {
                         }
                     }
                 });
+        if (run.finished()) { stageNotifications.cancel(event, actor); return; }
+        if (!initialized) return;
+        Set<String> afterGoals = activeGoalNodes(def, run);
+        List<String> entered = new ArrayList<>();
+        for (String id : afterGoals) if (!beforeGoals.contains(id)) entered.add(id);
+        if (!metGoals.isEmpty() || !entered.isEmpty()) {
+            String next = "";
+            if (!entered.isEmpty()) {
+                me.reil.voidrift.graph.ScenarioGraph.Node node = def.getGraph().nodes.get(entered.get(0));
+                next = node.message.isEmpty() ? def.getQuestChain().get(node.stage).getMessage() : node.message;
+            }
+            stageNotifications.show(event, actor, !metGoals.isEmpty(), next, afterGoals.size());
+        }
+    }
+
+    private Set<String> activeGoalNodes(EventDefinition def, me.reil.voidrift.graph.GraphRun run) {
+        Set<String> goals = new java.util.LinkedHashSet<>();
+        for (String id : run.active()) if ("GOAL".equals(def.getGraph().nodes.get(id).type)) goals.add(id);
+        return goals;
     }
 
     private Set<UUID> graphMembers(ActiveEvent event, UUID actor) {

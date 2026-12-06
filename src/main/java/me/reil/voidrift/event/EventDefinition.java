@@ -41,6 +41,13 @@ public final class EventDefinition {
 
     private boolean blockNaturalSpawns, navigationCompass;
     private String navigationMode, hintDisplay = "CHAT";
+    private String stageNotification = "DEFAULT";
+    public String getStageNotification() { return stageNotification; }
+    public void setStageNotification(String mode) {
+        if (!java.util.Arrays.asList("DEFAULT", "NONE", "TITLE", "SOUND", "BOTH").contains(mode))
+            throw new IllegalArgumentException("stage-notification: DEFAULT / NONE / TITLE / SOUND / BOTH");
+        stageNotification = mode;
+    }
     private String scenarioDisplay = "CHAT";
     public String getScenarioDisplay() { return scenarioDisplay; }
     public void setScenarioDisplay(String mode) {

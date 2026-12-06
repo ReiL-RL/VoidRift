@@ -169,6 +169,19 @@ sounds:
 display:
   # Постоянная панель текста этапа включается у события: scenario-display: PANEL.
   # Она заменяет обычный sidebar; для длинного текста страницы чередуются автоматически.
+  # Сигнал только при переходе между заданиями. Для отдельного события: stage-notification.
+  stage-notifications:
+    # NONE / TITLE / SOUND / BOTH. DEFAULT в событии использует это значение.
+    mode: BOTH
+    # Общая длительность двух частей: завершено → новая задача.
+    duration-seconds: 2
+    completed-title: '&aЗадание выполнено'
+    new-title: '&6Новое задание'
+    subtitle: '&f{task}'
+    # Отдельный короткий звук, не финальный звук победы в событии.
+    sound: BLOCK_NOTE_BLOCK_CHIME
+    volume: 0.7
+    pitch: 1.2
   stage-panel:
     # DARK — тёмная панель; PARCHMENT — состаренная бумага с тёмными чернилами.
     theme: DARK

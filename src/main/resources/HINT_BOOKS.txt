@@ -108,3 +108,9 @@ scenario-display: PANEL постоянно показывает текущие �
 
 Оформление панели: display.stage-panel.theme в config.yml. DARK — тёмная панель;
 PARCHMENT — состаренная бумага с тёмными чернилами. Обе темы входят в ресурспак.
+
+Сигнал смены задания: stage-notification в событии (веб-редактор и меню Minecraft).
+DEFAULT — как в config.yml; TITLE — текст в центре; SOUND — звук; BOTH — оба; NONE — выключено.
+Общие параметры display.stage-notifications: mode, duration-seconds, sound, volume, pitch,
+completed-title, new-title и subtitle с {task}. При входе и росте счётчика сигнал не повторяется.
+После завершения всего события сигнал этапа не перекрывает финальное уведомление.

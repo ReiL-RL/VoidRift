@@ -522,7 +522,7 @@ test('book editor exposes pages and per-player receipt controls',()=>{
 
 test('city investigation round-trips all riddles and preserves parallel and optional branches',()=>{
  const d=C.parse(fs.readFileSync('src/main/resources/examples/city-without-dawn.json','utf8'))[0];
- assert.deepEqual(C.validate(d),[]);assert.equal(C.bundle([d]).version,6);assert.equal(C.orderedScenario(d),null);
+ assert.deepEqual(C.validate(d),[]);assert.equal(C.bundle([d]).version,8);assert.equal(C.orderedScenario(d),null);
  const copy=C.parse(JSON.stringify(C.bundle([d])))[0];assert.deepEqual(copy.event.puzzles,d.event.puzzles);
  assert.equal(d.event['quest-chain'].length,27);assert.equal(d.chests.placements.length,4);
  const joined=d.event.graph.nodes.find(n=>n['input-mode']==='ALL');assert.ok(joined);
@@ -542,6 +542,7 @@ test('web puzzle settings create a usable answer goal and persist accepted answe
 
 test('journal and navigation modes round-trip in version seven and reject unsupported values',()=>{
  const d=C.parse(fs.readFileSync('src/main/resources/examples/city-without-dawn.json','utf8'))[0];
+ delete d.event['scenario-display'];
  d.event['navigation-mode']='HUD';d.event['hint-display']='JOURNAL';
  assert.deepEqual(C.validate(d),[]);const bundle=C.bundle([d]);assert.equal(bundle.version,7);
  const restored=C.parse(JSON.stringify(bundle))[0];assert.equal(restored.event['navigation-mode'],'HUD');assert.equal(restored.event['hint-display'],'JOURNAL');
@@ -565,4 +566,15 @@ test('current scenario messages can use a persistent panel without changing book
  const panel=group.querySelector('input[value="PANEL"]');panel.checked=true;panel.dispatchEvent(new app.window.Event('change'));
  const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['scenario-display'],'PANEL');assert.equal(C.bundle([d]).version,8);
  const copy=C.parse(JSON.stringify(C.bundle([d])))[0];assert.equal(copy.event['scenario-display'],'PANEL');d.event['scenario-display']='WRONG';assert.ok(C.validate(d).some(e=>e.includes('Текст сценария')));
+});
+
+test('stage transition cue exposes all modes and round-trips with format 9',()=>{
+ const app=boot();app.document.querySelectorAll('.template')[C.TEMPLATES.findIndex(t=>t[0]==='boss')].click();
+ const group=[...app.document.querySelectorAll('fieldset')].find(e=>e.querySelector('legend')?.textContent==='Сигнал смены задания');assert.ok(group);
+ for(const mode of ['DEFAULT','NONE','TITLE','SOUND','BOTH']){
+  const radio=group.querySelector(`input[value="${mode}"]`);assert.ok(radio);radio.checked=true;radio.dispatchEvent(new app.window.Event('change'));
+  const d=C.parse(app.storage.get('voidrift:editor:v1')).find(d=>d.id==='boss');assert.equal(d.event['stage-notification'],mode);
+  assert.equal(C.bundle([d]).version,9);assert.equal(C.parse(JSON.stringify(C.bundle([d])))[0].event['stage-notification'],mode);
+ }
+ const d=C.create('boss',[]);d.event['stage-notification']='BAD';assert.ok(C.validate(d).some(e=>e.includes('Сигнал смены задания')));
 });

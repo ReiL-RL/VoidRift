@@ -76,7 +76,7 @@ public final class DraftRepository {
     public List<String> inspectImportFile(String name) throws IOException {
         YamlConfiguration bundle = readImportFile(name);
         if (!"voidrift-drafts".equals(bundle.getString("format"))
-                || !Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8).contains(bundle.getInt("version")))
+                || !Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9).contains(bundle.getInt("version")))
             throw new IllegalArgumentException("Ожидается пакет voidrift-drafts версии 1–8");
         List<Map<?, ?>> values = bundle.getMapList("drafts");
         if (values.isEmpty() || values.size() > 64)
@@ -106,7 +106,7 @@ public final class DraftRepository {
 
     public List<String> importBundle(YamlConfiguration bundle, boolean replace) throws IOException {
         if (!"voidrift-drafts".equals(bundle.getString("format"))
-                || !Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8).contains(bundle.getInt("version")))
+                || !Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9).contains(bundle.getInt("version")))
             throw new IllegalArgumentException("Ожидается пакет voidrift-drafts версии 1–8");
         Object raw = bundle.get("drafts");
         if (!(raw instanceof List) || ((List<?>) raw).isEmpty() || ((List<?>) raw).size() > 64)

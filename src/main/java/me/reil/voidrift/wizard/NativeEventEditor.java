@@ -1761,6 +1761,10 @@ public final class NativeEventEditor implements Listener {
         choice(v,p,c,"Текст текущего этапа",e,"scenario-display",
                 options("CHAT","В чат","PANEL","Постоянная панель справа","BOTH","Панель и чат"),
                 "Текущие указания постоянно видны без открытия чата. Длинный текст показывается страницами; будущие этапы не видны.",back);
+        e.putIfAbsent("stage-notification", "DEFAULT");
+        choice(v,p,c,"Сигнал смены задания",e,"stage-notification",
+                options("DEFAULT","Как в config.yml","NONE","Выключено","TITLE","Текст в центре","SOUND","Только звук","BOTH","Текст и звук"),
+                "Только при смене задания: сначала завершение, затем кратко новая задача. Счётчики не вызывают сигнал. Длительность и звук — в config.yml.",back);
         e.putIfAbsent("hint-display", "CHAT");
         choice(v, p, c, "Книги и дневник", e, "hint-display",
                 options("CHAT", "Обычные книги и чат", "JOURNAL", "Дневник на экране", "BOTH", "Обычный вид и архив дневника"),
