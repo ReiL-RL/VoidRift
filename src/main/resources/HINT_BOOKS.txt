@@ -114,3 +114,9 @@ DEFAULT — как в config.yml; TITLE — текст в центре; SOUND �
 Общие параметры display.stage-notifications: mode, duration-seconds, sound, volume, pitch,
 completed-title, new-title и subtitle с {task}. При входе и росте счётчика сигнал не повторяется.
 После завершения всего события сигнал этапа не перекрывает финальное уведомление.
+
+Панель автоматически растёт под текст: display.stage-panel.auto-height: true.
+Под указания используются все оставшиеся строки после прогресса, времени и жизней.
+Лимит обычного Minecraft — 15 строк табло; страницы нужны только при превышении лимита.
+page-seconds задаёт минимум чтения; adaptive-page-time увеличивает его для длинного текста.
+Для ручной высоты: auto-height: false и lines-per-page (в пределах оставшегося места).

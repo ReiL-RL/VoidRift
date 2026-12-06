@@ -57,6 +57,8 @@ public class StagePanelTest {
             throws Exception {
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class, RETURNS_DEEP_STUBS)) {
             VoidRiftPlugin plugin = mock(VoidRiftPlugin.class, RETURNS_DEEP_STUBS);
+            when(plugin.getConfig().getBoolean("display.stage-panel.auto-height", true))
+                    .thenReturn(true);
             Player player = mock(Player.class);
             UUID id = UUID.randomUUID();
             when(player.getUniqueId()).thenReturn(id);
@@ -156,5 +158,78 @@ public class StagePanelTest {
         assertTrue(org.bukkit.ChatColor.stripColor(caption).endsWith("2/3"));
         assertTrue(PanelHud.width(caption) <= 132);
         assertFalse(PanelHud.caption("Событие", 0, 1).contains("1/1"));
+    }
+
+    @Test
+    public void automaticHeightUsesSpaceBeforeSplittingAndAllLayoutsFitFifteenRows() {
+        List<String> text =
+                Collections.singletonList(
+                        String.join("\n", Collections.nCopies(10, "Строка задания")));
+        assertEquals(1, StagePanel.pages(text, StagePanel.capacity(2, true, true)).size());
+        List<List<String>> packedTasks =
+                StagePanel.pages(
+                        Arrays.asList(
+                                "Первая задача",
+                                "Вторая задача",
+                                String.join("\n", Collections.nCopies(8, "Строка задания"))),
+                        10);
+        assertEquals(1, packedTasks.size());
+        assertEquals(10, packedTasks.get(0).size());
+        for (boolean seamless : new boolean[] {false, true})
+            for (boolean lives : new boolean[] {false, true})
+                for (int progress = 0; progress <= 2; progress++) {
+                    int capacity = StagePanel.capacity(progress, lives, seamless);
+                    List<String> counters =
+                            new ArrayList<>(Collections.nCopies(progress, "Прогресс: 0/1"));
+                    List<List<String>> pages =
+                            StagePanel.pages(
+                                    Collections.singletonList(
+                                            String.join(
+                                                    "\n",
+                                                    Collections.nCopies(
+                                                            capacity + 2, "Строка задания"))),
+                                    capacity);
+                    assertEquals(2, pages.size());
+                    for (int page = 0; page < pages.size(); page++)
+                        assertEquals(
+                                15,
+                                StagePanel.rows(
+                                                pages,
+                                                page,
+                                                counters,
+                                                "Осталось 12:00",
+                                                true,
+                                                lives ? 3 : null,
+                                                seamless)
+                                        .size());
+                }
+        List<List<String>> shortPage =
+                StagePanel.pages(
+                        Collections.singletonList("Короткое задание"),
+                        StagePanel.capacity(1, true, true));
+        assertTrue(
+                StagePanel.rows(
+                                        shortPage,
+                                        0,
+                                        Collections.singletonList("0/1"),
+                                        "Осталось 12:00",
+                                        true,
+                                        3,
+                                        true)
+                                .size()
+                        < 15);
+    }
+
+    @Test
+    public void longPageGetsTimeToReadAndShortPageDoesNotAdvanceOnLongPagesOldTimer() {
+        List<String> longPage = Collections.nCopies(10, "Достаточно длинная строка");
+        List<String> shortPage = Collections.singletonList("Короткая задача");
+        int seconds = StagePanel.readingSeconds(longPage, 12, true);
+        assertTrue(seconds >= 20);
+        List<List<String>> pages = Arrays.asList(longPage, shortPage);
+        assertEquals(0, StagePanel.pageIndex(pages, 12000, 12, true));
+        assertEquals(1, StagePanel.pageIndex(pages, seconds * 1000L, 12, true));
+        assertEquals(0, StagePanel.pageIndex(pages, (seconds + 12) * 1000L, 12, true));
+        assertEquals(12, StagePanel.readingSeconds(longPage, 12, false));
     }
 }

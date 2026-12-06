@@ -214,22 +214,6 @@ public final class EventDisplay {
                 lifeLimit > 0
                         ? Math.max(0, lifeLimit - event.getDeaths(player.getUniqueId()))
                         : null;
-        List<List<String>> pages =
-                StagePanel.pages(
-                        messages,
-                        Math.min(
-                                lives == null ? 7 : 6,
-                                plugin.getConfig()
-                                        .getInt("display.stage-panel.lines-per-page", 6)));
-        long period =
-                Math.max(
-                                3,
-                                Math.min(
-                                        120,
-                                        plugin.getConfig()
-                                                .getInt("display.stage-panel.page-seconds", 12)))
-                        * 1000L;
-        int page = (int) (((System.currentTimeMillis() - clock.since) / period) % pages.size());
         List<String> progressLines = new java.util.ArrayList<>();
         List<Objective> goals =
                 plugin.getObjectiveTracker().getCurrentObjectives(event, player.getUniqueId());
@@ -249,6 +233,20 @@ public final class EventDisplay {
                 "PARCHMENT"
                         .equalsIgnoreCase(
                                 plugin.getConfig().getString("display.stage-panel.theme", "DARK"));
+        int capacity = StagePanel.capacity(progressLines.size(), lives != null, seamless);
+        int requestedLines =
+                plugin.getConfig().getBoolean("display.stage-panel.auto-height", true)
+                        ? capacity
+                        : plugin.getConfig().getInt("display.stage-panel.lines-per-page", 6);
+        List<List<String>> pages =
+                StagePanel.pages(messages, Math.max(1, Math.min(capacity, requestedLines)));
+        int page =
+                StagePanel.pageIndex(
+                        pages,
+                        System.currentTimeMillis() - clock.since,
+                        plugin.getConfig().getInt("display.stage-panel.page-seconds", 12),
+                        plugin.getConfig()
+                                .getBoolean("display.stage-panel.adaptive-page-time", true));
         List<String> rows =
                 StagePanel.rows(
                         pages,
@@ -256,8 +254,8 @@ public final class EventDisplay {
                         progressLines,
                         "Осталось " + formatTime(event.getRemainingSeconds()),
                         packed,
-                        lives);
-        if (seamless) rows = new java.util.ArrayList<>(rows.subList(2, rows.size()));
+                        lives,
+                        seamless);
         StagePanel.hideNumbers(objective);
         try {
             if (seamless)
