@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 from PIL import Image, ImageDraw
+from build_parchment import paper
 
 root = Path(__file__).resolve().parents[1]
 assets = root / 'assets/catalog-models/models-pack/assets'
@@ -42,6 +43,12 @@ for row in range(4):
     for x in range(4-row):
         header.putpixel((x,row),(0,0,0,0))
 header.save(gui / 'scenario_panel_header.png')
+paper_atlas = Image.new('RGBA', (154, 27))
+for i, edge in enumerate(['body', 'body', 'bottom']):
+    paper_atlas.paste(paper(154, 9, edge), (0, i*9))
+paper_atlas.save(gui / 'scenario_panel_paper.png')
+paper(154, 13, 'header').save(gui / 'scenario_panel_paper_header.png')
+
 
 # A shared underline gives every ruler cell exactly the same glyph advance.
 atlas = Image.new('RGBA', (30, 8), (0, 0, 0, 0))
@@ -84,3 +91,10 @@ write('minecraft/font/default.json', {'providers': [
     {'type': 'reference', 'id': 'minecraft:include/default', 'filter': {'uniform': False}},
     {'type': 'reference', 'id': 'minecraft:include/unifont'}]})
 print('Created journal page font and navigation ribbon glyphs for Minecraft 1.21.11.')
+
+write('voidrift/font/scenario_panel_paper.json', {'providers': [
+    {'type': 'bitmap', 'file': 'voidrift:gui/scenario_panel_paper.png', 'height': 9, 'ascent': 7,
+     'chars': ['\ue464', '\ue461', '\ue462']},
+    {'type': 'bitmap', 'file': 'voidrift:gui/scenario_panel_paper_header.png',
+     'height': 13, 'ascent': 11, 'chars': ['\ue460']},
+    {'type': 'space', 'advances': {'\ue463': -155}}]})

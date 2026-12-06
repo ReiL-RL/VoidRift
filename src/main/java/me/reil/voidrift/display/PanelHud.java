@@ -132,6 +132,33 @@ public final class PanelHud {
                 + space(LEFT - 8 - content + finalWidth);
     }
 
+    /** Dark inks retain the color meaning of old formatting codes on a light paper surface. */
+    public static String paperText(String text) {
+        String[] inks = {
+            "18130e", "1b2c48", "214025", "1c4545", "5f281f", "4b314d", "573a18", "4a3e31",
+            "3a2e22", "233f5a", "264728", "1d4847", "6b2c23", "563656", "5c471e", "231b16"
+        };
+        StringBuilder out =
+                new StringBuilder(net.md_5.bungee.api.ChatColor.of("#30261e").toString());
+        for (int i = 0; i < text.length(); i++) {
+            char cp = text.charAt(i);
+            if (cp == '§' && i + 1 < text.length()) {
+                char code = Character.toLowerCase(text.charAt(++i));
+                int color = "0123456789abcdef".indexOf(code);
+                // Preserve an explicit hex color as a unit rather than rewriting its six digits.
+                if (code == 'x' && i + 12 < text.length()) {
+                    out.append('§').append(code).append(text, i + 1, i + 13);
+                    i += 12;
+                } else if (color >= 0)
+                    out.append(net.md_5.bungee.api.ChatColor.of("#" + inks[color]));
+                else if (code == 'r')
+                    out.append("§r").append(net.md_5.bungee.api.ChatColor.of("#30261e"));
+                else out.append('§').append(code);
+            } else out.append(cp);
+        }
+        return out.toString();
+    }
+
     public static String crop(String text, int maxWidth) {
         String plain =
                 org.bukkit.ChatColor.stripColor(
@@ -150,30 +177,46 @@ public final class PanelHud {
     }
 
     private static Object component(String text) throws ReflectiveOperationException {
-        Object cached = COMPONENTS.get(text);
+        return component(text, false);
+    }
+
+    private static Object component(String text, boolean paper)
+            throws ReflectiveOperationException {
+        String font = paper ? "voidrift:panel_hud_paper" : "voidrift:panel_hud";
+        String key = font + ":" + text;
+        Object cached = COMPONENTS.get(key);
         if (cached != null) return cached;
         TextComponent root = new TextComponent();
-        root.setFont("voidrift:panel_hud");
+        root.setFont(font);
         for (BaseComponent part : TextComponent.fromLegacyText(text)) {
-            part.setFont("voidrift:panel_hud");
+            part.setFont(font);
             part.setBold(part.isBold());
             part.setItalic(part.isItalic());
             root.addExtra(part);
         }
         Object value = deserialize.invoke(serializer, ComponentSerializer.toString(root));
-        COMPONENTS.put(text, value);
+        COMPONENTS.put(key, value);
         return value;
     }
 
     public static void title(org.bukkit.scoreboard.Objective objective, String text)
             throws ReflectiveOperationException {
-        title.invoke(
-                objective,
-                component(row("§6§l" + crop(StagePanel.crop(text, 22), 110), 0xe460, 8)));
+        title(objective, text, false);
+    }
+
+    public static void title(org.bukkit.scoreboard.Objective objective, String text, boolean paper)
+            throws ReflectiveOperationException {
+        String ink = "§6§l" + crop(StagePanel.crop(text, 22), 110);
+        title.invoke(objective, component(row(paper ? paperText(ink) : ink, 0xe460, 8), paper));
     }
 
     public static void row(Team team, String text, int sprite) throws ReflectiveOperationException {
-        Object value = component(row(text, sprite, 0));
+        row(team, text, sprite, false);
+    }
+
+    public static void row(Team team, String text, int sprite, boolean paper)
+            throws ReflectiveOperationException {
+        Object value = component(row(paper ? paperText(text) : text, sprite, 0), paper);
         if (!value.equals(prefixValue.invoke(team))) prefix.invoke(team, value);
     }
 }

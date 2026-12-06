@@ -212,13 +212,17 @@ public final class EventDisplay {
             panelClocks.put(player.getUniqueId(), clock);
         }
         int lifeLimit = event.getDefinition().getAdmission().lives;
-        Integer lives = lifeLimit > 0
-                ? Math.max(0, lifeLimit - event.getDeaths(player.getUniqueId())) : null;
+        Integer lives =
+                lifeLimit > 0
+                        ? Math.max(0, lifeLimit - event.getDeaths(player.getUniqueId()))
+                        : null;
         List<List<String>> pages =
                 StagePanel.pages(
                         messages,
-                        Math.min(lives == null ? 7 : 6,
-                                plugin.getConfig().getInt("display.stage-panel.lines-per-page", 6)));
+                        Math.min(
+                                lives == null ? 7 : 6,
+                                plugin.getConfig()
+                                        .getInt("display.stage-panel.lines-per-page", 6)));
         long period =
                 Math.max(
                                 3,
@@ -243,13 +247,18 @@ public final class EventDisplay {
         }
         boolean packed = plugin.getLootChestManager().hasAcceptedVisualPack(player);
         boolean seamless = packed && PanelHud.available();
+        boolean paper =
+                "PARCHMENT"
+                        .equalsIgnoreCase(
+                                plugin.getConfig().getString("display.stage-panel.theme", "DARK"));
         List<String> rows =
                 StagePanel.rows(
                         pages,
                         page,
                         progressLines,
                         "Осталось " + formatTime(event.getRemainingSeconds()),
-                        packed, lives);
+                        packed,
+                        lives);
         if (seamless) rows = new java.util.ArrayList<>(rows.subList(2, rows.size()));
         if (clock.rows != 0 && clock.rows != rows.size()) {
             objective.unregister();
@@ -259,7 +268,7 @@ public final class EventDisplay {
         clock.rows = rows.size();
         StagePanel.hideNumbers(objective);
         try {
-            if (seamless) PanelHud.title(objective, event.getDefinition().getDisplayName());
+            if (seamless) PanelHud.title(objective, event.getDefinition().getDisplayName(), paper);
             else
                 objective.setDisplayName(
                         ChatColor.GOLD
@@ -273,13 +282,14 @@ public final class EventDisplay {
                 team.addEntry(entry);
                 if (seamless) {
                     String raw = rows.get(i);
-                    if (raw.equals("§f\ue462")) PanelHud.row(team, "", 0xe462);
+                    if (raw.equals("§f\ue462")) PanelHud.row(team, "", 0xe462, paper);
                     else {
                         String prefix = "§f\ue461\ue463§f  ";
                         PanelHud.row(
                                 team,
                                 raw.startsWith(prefix) ? raw.substring(prefix.length()) : raw,
-                                0xe461);
+                                0xe461,
+                                paper);
                     }
                 } else team.setPrefix(rows.get(i));
                 objective.getScore(entry).setScore(15 - i);

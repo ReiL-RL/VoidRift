@@ -53,6 +53,13 @@ font = {'providers': [
     {'type': 'reference', 'id': 'minecraft:include/unifont'}]}
 path = root / 'assets/catalog-models/models-pack/assets/voidrift/font/panel_hud.json'
 path.write_text(json.dumps(font, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+paper_font = json.loads(json.dumps(font))
+for provider in paper_font['providers']:
+    if provider.get('id') == 'voidrift:scenario_panel':
+        provider['id'] = 'voidrift:scenario_panel_paper'
+(path.parent / 'panel_hud_paper.json').write_text(
+    json.dumps(paper_font, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+
 metrics = root / 'src/main/resources/ui/panel-font-metrics.json'
 metrics.parent.mkdir(parents=True, exist_ok=True)
 metrics.write_text(json.dumps({'advances': advances}, sort_keys=True, indent=2)+'\n', encoding='utf-8')

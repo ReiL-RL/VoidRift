@@ -105,3 +105,6 @@ scenario-display: PANEL постоянно показывает текущие �
 Это не предмет и не окно книги. Настройки книг через hint-display не включают эту панель.
 В режиме PANEL/BOTH запрос /event hint или /event puzzle также показывается в панели;
 сама книга остаётся обычной, если hint-display: CHAT. Полный порядок — START_HERE.txt.
+
+Оформление панели: display.stage-panel.theme в config.yml. DARK — тёмная панель;
+PARCHMENT — состаренная бумага с тёмными чернилами. Обе темы входят в ресурспак.

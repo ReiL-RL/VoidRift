@@ -17,14 +17,20 @@ import java.util.*;
 public class StagePanelTest {
     @Test
     public void seamlessRowsHaveZeroNativeWidthAndTheHeaderHasOnlyItsAnchorWidth() {
-        assertEquals(6,PanelHud.advance('А'));
-        assertEquals(155,PanelHud.advance(0xe461));
-        for(String text:Arrays.asList("Доберитесь до причала.","Следуйте за указателем.","§aПрогресс: 0/1","§7Осталось 11:08",""))
-            assertEquals(text,0,PanelHud.width(PanelHud.row(text,0xe461,0)));
-        assertEquals(8,PanelHud.width(PanelHud.row("§6§lЧёрный прилив",0xe460,8)));
-        assertEquals(-1023,PanelHud.width(PanelHud.space(-1023)));
-        assertEquals(1023,PanelHud.width(PanelHud.space(1023)));
+        assertEquals(6, PanelHud.advance('А'));
+        assertEquals(155, PanelHud.advance(0xe461));
+        for (String text :
+                Arrays.asList(
+                        "Доберитесь до причала.",
+                        "Следуйте за указателем.",
+                        "§aПрогресс: 0/1",
+                        "§7Осталось 11:08",
+                        "")) assertEquals(text, 0, PanelHud.width(PanelHud.row(text, 0xe461, 0)));
+        assertEquals(8, PanelHud.width(PanelHud.row("§6§lЧёрный прилив", 0xe460, 8)));
+        assertEquals(-1023, PanelHud.width(PanelHud.space(-1023)));
+        assertEquals(1023, PanelHud.width(PanelHud.space(1023)));
     }
+
     @Test
     public void allInstructionTextSurvivesPaginationAndRowsFitNativeLimits() {
         String text = String.join(" ", Collections.nCopies(100, "Длинная подсказка😀"));
@@ -84,5 +90,20 @@ public class StagePanelTest {
             display.stop();
             verify(board.getTeam("vrhint_3")).unregister();
         }
+    }
+
+    @Test
+    public void parchmentInkPreservesTextAndNativeLayoutWidth() {
+        String original = "§fТекущий этап §a0/1 §6§lНазвание";
+        String ink = me.reil.voidrift.display.PanelHud.paperText(original);
+        assertEquals(
+                org.bukkit.ChatColor.stripColor(original), org.bukkit.ChatColor.stripColor(ink));
+        assertEquals(
+                me.reil.voidrift.display.PanelHud.width(original),
+                me.reil.voidrift.display.PanelHud.width(ink));
+        assertEquals(
+                0,
+                me.reil.voidrift.display.PanelHud.width(
+                        me.reil.voidrift.display.PanelHud.row(ink, 0xe461, 0)));
     }
 }
